@@ -6,8 +6,11 @@ export const auditLink: (a: number, b: number, c: number, d: number, e: number) 
 export const decide: (a: number, b: number, c: number) => void;
 export const decideAcross: (a: number, b: number, c: number) => void;
 export const decideGrant: (a: number, b: number, c: number) => void;
+export const electionRules: (a: number, b: number, c: number) => void;
 export const minUmpires: () => number;
+export const normalizeMembers: (a: number, b: number, c: number) => void;
 export const permissionsAt: (a: number, b: number, c: number) => void;
+export const phoneRegions: (a: number) => void;
 export const __wbindgen_externrefs: WebAssembly.Table;
 export const __wbindgen_add_to_stack_pointer: (a: number) => number;
 export const __wbindgen_export: (a: number, b: number, c: number) => void;

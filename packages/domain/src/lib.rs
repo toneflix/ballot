@@ -2,4 +2,6 @@
 
 pub mod audit;
 pub mod canonical;
+pub mod election;
 pub mod rbac;
+pub mod registry;

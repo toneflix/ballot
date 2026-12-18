@@ -1,9 +1,11 @@
 //! JSON-in, JSON-out bindings so JavaScript hosts call the domain core without sharing Rust types.
 
 use ballot_domain::audit::AuditChain;
+use ballot_domain::election::ElectionStatus;
 use ballot_domain::rbac::{
     Authorizer, GrantRequest, Permission, RoleAssignment, Scope, UmpireQuorum,
 };
+use ballot_domain::registry::{MemberInput, MemberRecord, PhoneRegion};
 use serde::Deserialize;
 use wasm_bindgen::prelude::*;
 
@@ -31,6 +33,12 @@ struct PermissionsAtInput {
 struct DecideGrantInput {
     actor: Vec<RoleAssignment>,
     request: GrantRequest,
+}
+
+#[derive(Deserialize)]
+struct NormalizeMembersInput {
+    region: String,
+    members: Vec<MemberInput>,
 }
 
 fn parse<'a, T: Deserialize<'a>>(json: &'a str) -> Result<T, JsError> {
@@ -84,4 +92,33 @@ pub fn audit_genesis() -> String {
 #[wasm_bindgen(js_name = minUmpires)]
 pub fn min_umpires() -> u32 {
     UmpireQuorum::MIN_UMPIRES
+}
+
+#[wasm_bindgen(js_name = electionRules)]
+pub fn election_rules(status: &str) -> Result<String, JsError> {
+    let status: ElectionStatus = parse(&format!("\"{status}\""))?;
+
+    to_json(&status.rules())
+}
+
+/// Cleans and checks a batch of members, reading national phone numbers in `region`.
+#[wasm_bindgen(js_name = normalizeMembers)]
+pub fn normalize_members(input: &str) -> Result<String, JsError> {
+    let input: NormalizeMembersInput = parse(input)?;
+    let region = PhoneRegion::find(&input.region);
+    let records: Vec<MemberRecord> = input
+        .members
+        .iter()
+        .map(|member| MemberRecord::normalize(member, region))
+        .collect();
+
+    to_json(&records)
+}
+
+/// Region codes whose national phone numbers the domain core can read.
+#[wasm_bindgen(js_name = phoneRegions)]
+pub fn phone_regions() -> Result<String, JsError> {
+    let codes: Vec<&str> = PhoneRegion::ALL.iter().map(|region| region.code).collect();
+
+    to_json(&codes)
 }

@@ -11,9 +11,21 @@ export function decideAcross(input: string): string;
 
 export function decideGrant(input: string): string;
 
+export function electionRules(status: string): string;
+
 export function minUmpires(): number;
 
+/**
+ * Cleans and checks a batch of members, reading national phone numbers in `region`.
+ */
+export function normalizeMembers(input: string): string;
+
 export function permissionsAt(input: string): string;
+
+/**
+ * Region codes whose national phone numbers the domain core can read.
+ */
+export function phoneRegions(): string;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
@@ -24,8 +36,11 @@ export interface InitOutput {
     readonly decide: (a: number, b: number, c: number) => void;
     readonly decideAcross: (a: number, b: number, c: number) => void;
     readonly decideGrant: (a: number, b: number, c: number) => void;
+    readonly electionRules: (a: number, b: number, c: number) => void;
     readonly minUmpires: () => number;
+    readonly normalizeMembers: (a: number, b: number, c: number) => void;
     readonly permissionsAt: (a: number, b: number, c: number) => void;
+    readonly phoneRegions: (a: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
     readonly __wbindgen_export: (a: number, b: number, c: number) => void;
