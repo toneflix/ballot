@@ -79,6 +79,14 @@ pub fn audit_link(prev_hash: &str, event: &str) -> Result<String, JsError> {
     Ok(AuditChain::link(prev_hash, &event))
 }
 
+/// Index of the first broken link in a JSON array of `[event, hash]` pairs, or -1 when all follow.
+#[wasm_bindgen(js_name = auditFirstBreak)]
+pub fn audit_first_break(prev_hash: &str, links: &str) -> Result<i32, JsError> {
+    let links: Vec<(serde_json::Value, String)> = parse(links)?;
+
+    Ok(AuditChain::first_break(prev_hash, &links).map_or(-1, |index| index as i32))
+}
+
 #[wasm_bindgen(js_name = auditGenesis)]
 pub fn audit_genesis() -> String {
     AuditChain::GENESIS.to_string()

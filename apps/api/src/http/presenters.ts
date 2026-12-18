@@ -1,4 +1,4 @@
-import type { Election, Page, RoleGrant, User, Workspace } from '@ballot/app';
+import type { AuditEvent, Election, Page, RoleGrant, User, Workspace } from '@ballot/app';
 
 /** Turns domain entities into the snake_case shapes the OpenAPI contract publishes. */
 export const Present = {
@@ -32,6 +32,20 @@ export const Present = {
     scope_id: grant.scopeId,
     scope_name: grant.scopeName,
     workspace_id: grant.workspaceId,
+  }),
+
+  auditEvent: (event: AuditEvent) => ({
+    seq: event.seq,
+    id: event.id,
+    actor_id: event.actorId,
+    actor_name: event.actorName,
+    action: event.action,
+    target_type: event.targetType,
+    target_id: event.targetId,
+    payload: event.payload,
+    occurred_at: event.occurredAt,
+    prev_hash: event.prevHash,
+    hash: event.hash,
   }),
 
   page: <T, R>(page: Page<T>, item: (value: T) => R) => ({

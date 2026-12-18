@@ -1,4 +1,5 @@
 import {
+  D1AuditLog,
   D1AuditTrail,
   D1ElectionRepository,
   D1RoleAssignmentRepository,
@@ -9,6 +10,7 @@ import {
   LogNotifier,
   SystemClock,
   UuidV7,
+  WasmAuditChainChecker,
   WasmAuthorizer,
 } from '@ballot/adapters-cloudflare';
 import {
@@ -18,11 +20,13 @@ import {
   EndSession,
   GetWorkspace,
   ListMyRoles,
+  ListWorkspaceAudit,
   ListWorkspaceElections,
   ListWorkspaces,
   PurgeExpiredSignIns,
   RequestSignInLink,
   StartSession,
+  VerifyAuditChain,
 } from '@ballot/app';
 import type { Bindings } from './env';
 import type { Services } from './services';
@@ -56,6 +60,7 @@ export function buildServices(env: Bindings): Services {
   const audit = new D1AuditTrail(env.DB, ids, clock);
   const access = new AccessControl(assignments, authorizer);
   const getWorkspace = new GetWorkspace(workspaces, access);
+  const auditLog = new D1AuditLog(env.DB);
 
   return {
     authenticate: new Authenticate(sessions, users, clock),
@@ -75,5 +80,7 @@ export function buildServices(env: Bindings): Services {
     getWorkspace,
     listWorkspaceElections: new ListWorkspaceElections(getWorkspace, elections, access),
     purgeExpiredSignIns: new PurgeExpiredSignIns(sessions, links, clock),
+    listWorkspaceAudit: new ListWorkspaceAudit(getWorkspace, auditLog, access),
+    verifyAuditChain: new VerifyAuditChain(getWorkspace, auditLog, new WasmAuditChainChecker(), access),
   };
 }

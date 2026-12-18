@@ -1,6 +1,11 @@
 /* tslint:disable */
 /* eslint-disable */
 
+/**
+ * Index of the first broken link in a JSON array of `[event, hash]` pairs, or -1 when all follow.
+ */
+export function auditFirstBreak(prev_hash: string, links: string): number;
+
 export function auditGenesis(): string;
 
 export function auditLink(prev_hash: string, event: string): string;
@@ -45,6 +50,7 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly auditFirstBreak: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly auditGenesis: (a: number) => void;
     readonly auditLink: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly ballotLeafHash: (a: number, b: number, c: number) => void;
@@ -64,9 +70,9 @@ export interface InitOutput {
     readonly verifyInclusion: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
-    readonly __wbindgen_export: (a: number, b: number, c: number) => void;
-    readonly __wbindgen_export2: (a: number, b: number) => number;
-    readonly __wbindgen_export3: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export: (a: number, b: number) => number;
+    readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
     readonly __wbindgen_export4: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }

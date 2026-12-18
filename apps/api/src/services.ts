@@ -3,11 +3,13 @@ import type {
   EndSession,
   GetWorkspace,
   ListMyRoles,
+  ListWorkspaceAudit,
   ListWorkspaceElections,
   ListWorkspaces,
   PurgeExpiredSignIns,
   RequestSignInLink,
   StartSession,
+  VerifyAuditChain,
 } from '@ballot/app';
 import type { Bindings } from './env';
 
@@ -22,6 +24,8 @@ export interface Services {
   getWorkspace: GetWorkspace;
   listWorkspaceElections: ListWorkspaceElections;
   purgeExpiredSignIns: PurgeExpiredSignIns;
+  listWorkspaceAudit: ListWorkspaceAudit;
+  verifyAuditChain: VerifyAuditChain;
 }
 
 export type ServicesFactory = (env: Bindings) => Services;

@@ -1,5 +1,8 @@
 export { AccessControl } from './access/access-control';
 export * from './access/rbac';
+export type * from './audit/audit-event';
+export { ListWorkspaceAudit } from './audit/list-workspace-audit';
+export { type ChainCheck, VerifyAuditChain } from './audit/verify-audit-chain';
 export { Authenticate, type Authenticated } from './auth/authenticate';
 export { EndSession } from './auth/end-session';
 export { ListMyRoles } from './auth/list-my-roles';

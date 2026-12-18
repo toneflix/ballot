@@ -1,4 +1,5 @@
 export { BallotBox } from './ballot-box';
+export { D1AuditLog } from './d1/d1-audit-log';
 export { D1AuditTrail } from './d1/d1-audit-trail';
 export { D1ElectionRepository } from './d1/d1-election-repository';
 export { D1RoleAssignmentRepository } from './d1/d1-role-assignment-repository';
@@ -7,6 +8,7 @@ export { D1SignInLinkRepository } from './d1/d1-sign-in-link-repository';
 export { D1UserRepository } from './d1/d1-user-repository';
 export { D1WorkspaceRepository } from './d1/d1-workspace-repository';
 export { domainCore } from './domain/domain-core';
+export { WasmAuditChainChecker } from './domain/wasm-audit-chain-checker';
 export { WasmAuthorizer } from './domain/wasm-authorizer';
 export { LogNotifier } from './log-notifier';
 export { SystemClock } from './system-clock';
