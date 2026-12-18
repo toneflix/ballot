@@ -1,13 +1,36 @@
 import type {
+  AddCandidate,
   Authenticate,
+  CreateElection,
+  CreateWorkspace,
   EndSession,
+  GetBallot,
+  GetElection,
+  GetImport,
   GetWorkspace,
+  GrantRole,
+  ImportProblemReport,
+  ListImports,
   ListMyRoles,
+  ListRoleAssignments,
+  ListSystemPermissions,
   ListWorkspaceElections,
   ListWorkspaces,
+  ManageCandidates,
+  ManageOffices,
+  MapImport,
+  MemberNormalizer,
+  MemberRegistry,
+  ProcessImportBatch,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ReviewImport,
+  RevokeRole,
+  StartImport,
   StartSession,
+  UpdateElection,
+  UpdateWorkspace,
+  VoterList,
 } from '@ballot/app';
 import type { Bindings } from './env';
 
@@ -22,6 +45,29 @@ export interface Services {
   getWorkspace: GetWorkspace;
   listWorkspaceElections: ListWorkspaceElections;
   purgeExpiredSignIns: PurgeExpiredSignIns;
+  listSystemPermissions: ListSystemPermissions;
+  createWorkspace: CreateWorkspace;
+  updateWorkspace: UpdateWorkspace;
+  memberNormalizer: MemberNormalizer;
+  listRoleAssignments: ListRoleAssignments;
+  grantRole: GrantRole;
+  revokeRole: RevokeRole;
+  createElection: CreateElection;
+  getElection: GetElection;
+  updateElection: UpdateElection;
+  getBallot: GetBallot;
+  manageOffices: ManageOffices;
+  addCandidate: AddCandidate;
+  manageCandidates: ManageCandidates;
+  memberRegistry: MemberRegistry;
+  voterList: VoterList;
+  startImport: StartImport;
+  getImport: GetImport;
+  mapImport: MapImport;
+  reviewImport: ReviewImport;
+  listImports: ListImports;
+  importProblemReport: ImportProblemReport;
+  processImportBatch: ProcessImportBatch;
 }
 
 export type ServicesFactory = (env: Bindings) => Services;

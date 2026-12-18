@@ -1,4 +1,4 @@
-import type { Authenticated } from '@ballot/app';
+import type { Authenticated, ImportQueueMessage } from '@ballot/app';
 import type { Services } from './services';
 
 export interface Bindings {
@@ -9,7 +9,7 @@ export interface Bindings {
   SIGN_IN_LINKS_PER_HOUR: string;
   DB: D1Database;
   FILES: R2Bucket;
-  IMPORTS: Queue;
+  IMPORTS: Queue<ImportQueueMessage>;
   NOTIFICATIONS: Queue;
   BALLOT_BOX: DurableObjectNamespace;
 }

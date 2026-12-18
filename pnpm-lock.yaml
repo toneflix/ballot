@@ -45,6 +45,9 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.8
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
       tsx:
         specifier: ^4
         version: 4.23.16
@@ -146,6 +149,10 @@ importers:
         version: 5.9.3
 
   packages/app:
+    dependencies:
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
     devDependencies:
       '@ballot/domain-wasm':
         specifier: workspace:*
@@ -1286,6 +1293,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  fflate@0.8.2:
+    resolution: {integrity: sha512-cPJU47OaAoCbg0pBvzsgpTPhmhqI5eJjh/JIu8tPj5q+T7iLvW/JAYUqmE7KOB4R1ZyEhzBaIQpQpardBF5z8A==}
 
   form-data-encoder@1.7.2:
     resolution: {integrity: sha512-qfqtYan3rxrnCk1VYaA4H+Ms9xdpPqvLZa6xmMgFvhO32x7/3J/ExcTd6qpxM0vH2GdMI+poehyBZvqfMTto8A==}
@@ -2864,6 +2874,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  fflate@0.8.2: {}
 
   form-data-encoder@1.7.2: {}
 
