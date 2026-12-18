@@ -41,7 +41,12 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 pnpm lint && pnpm typecheck && pnpm test
 pnpm build:domain && pnpm generate   # regenerate Wasm, contract and client; CI fails if they drift
 pnpm screenshots milestone-1         # desktop and mobile screenshots into docs/screenshots/
+pnpm screenshots:results milestone-6 # results, branding and audit screens from a fresh local database
 ```
+
+`screenshots:results` resets the local D1 and Durable Object state, opens the sample exco election and casts
+sample ballots through `apps/api/scripts/fixture-worker.ts`. That worker adds one development-only route to the
+API and is never deployed.
 
 ## Deploying
 
@@ -49,7 +54,9 @@ Both Workers deploy from the Cloudflare dashboard (Workers Builds) or with `wran
 committed: Wrangler provisions D1, R2 and Queues on the first deploy.
 
 - **API** (`apps/api`): `pnpm --filter @ballot/api deploy`, then `wrangler d1 migrations apply DB --remote`.
-  Set `APP_URL` to the app's URL.
+  Set `APP_URL` to the app's URL, and the secret `RESULT_SIGNING_KEY` (at least 32 random bytes, for example
+  `openssl rand -hex 32 | wrangler secret put RESULT_SIGNING_KEY`). Each election's signing key is derived from
+  it, so changing it later breaks the check of results already published.
 - **App** (`apps/web`): `pnpm --filter @ballot/web deploy` ships a static SPA. `deploy:ssr` ships the same app as
   a server-rendering Worker instead. Nothing in the code changes between the two.
 - The session cookie is `SameSite=Strict`, so the app and API must be on the same site. Either add a route
