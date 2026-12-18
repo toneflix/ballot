@@ -1,6 +1,7 @@
 export { BallotBox } from './ballot-box';
 export { D1AuditLog } from './d1/d1-audit-log';
 export { D1AuditTrail } from './d1/d1-audit-trail';
+export { D1BrandingRepository } from './d1/d1-branding-repository';
 export { D1ElectionRepository } from './d1/d1-election-repository';
 export { D1ElectionResultsRepository, D1VoterListCounter } from './d1/d1-election-results-repository';
 export { D1RoleAssignmentRepository } from './d1/d1-role-assignment-repository';
@@ -13,6 +14,7 @@ export { WasmAuditChainChecker } from './domain/wasm-audit-chain-checker';
 export { WasmAuthorizer } from './domain/wasm-authorizer';
 export { WasmResultsCrypto } from './domain/wasm-results-crypto';
 export { LogNotifier } from './log-notifier';
+export { R2LogoStore } from './r2-logo-store';
 export { DurableBallotLedger } from './results/durable-ballot-ledger';
 export { ResultsDesk, type ResultsDeskEnv } from './results/results-desk';
 export { SystemClock } from './system-clock';

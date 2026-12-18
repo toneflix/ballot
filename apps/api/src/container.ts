@@ -1,6 +1,7 @@
 import {
   D1AuditLog,
   D1AuditTrail,
+  D1BrandingRepository,
   D1ElectionRepository,
   D1ElectionResultsRepository,
   D1RoleAssignmentRepository,
@@ -12,6 +13,7 @@ import {
   DurableBallotLedger,
   domainCore,
   LogNotifier,
+  R2LogoStore,
   SystemClock,
   UuidV7,
   WasmAuditChainChecker,
@@ -26,8 +28,10 @@ import {
   CloseElection,
   ElectionCloser,
   EndSession,
+  GetBranding,
   GetElectionOverview,
   GetLiveResults,
+  GetLogo,
   GetOfficialTallies,
   GetWorkspace,
   ListCommitments,
@@ -44,6 +48,8 @@ import {
   RequestSignInLink,
   ResultsElections,
   ScheduledResults,
+  SetColorScheme,
+  SetLogo,
   SetResultsVisibility,
   SignResult,
   StartSession,
@@ -90,6 +96,9 @@ export function buildServices(env: Bindings): Services {
   const ledger = new DurableBallotLedger(env.BALLOT_BOX);
   const voters = new D1VoterListCounter(env.DB);
   const resultsCrypto = new WasmResultsCrypto(env.RESULT_SIGNING_KEY);
+  const branding = new D1BrandingRepository(env.DB);
+  const logos = new R2LogoStore(env.FILES);
+  const getBranding = new GetBranding(getWorkspace, branding);
   const closer = new ElectionCloser(resultsElections, results, ledger, audit, clock);
 
   return {
@@ -135,5 +144,9 @@ export function buildServices(env: Bindings): Services {
     ),
     setResultsVisibility: new SetResultsVisibility(managedElection, results, access, audit),
     scheduledResults: new ScheduledResults(results, ledger, closer),
+    getBranding,
+    setColorScheme: new SetColorScheme(getWorkspace, access, branding, getBranding, audit),
+    setLogo: new SetLogo(getWorkspace, access, branding, logos, getBranding, ids, audit),
+    getLogo: new GetLogo(branding, logos),
   };
 }

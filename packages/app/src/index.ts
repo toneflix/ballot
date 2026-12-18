@@ -9,6 +9,7 @@ export { ListMyRoles } from './auth/list-my-roles';
 export { PurgeExpiredSignIns } from './auth/purge-expired-sign-ins';
 export { RequestSignInLink } from './auth/request-sign-in-link';
 export { type StartedSession, StartSession } from './auth/start-session';
+export * from './branding';
 export * from './results';
 export * from './shared/entities';
 export * from './shared/errors';

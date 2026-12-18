@@ -2,6 +2,7 @@ import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
 import { registerAuditRoutes } from './audit';
 import { registerAuthRoutes } from './auth';
+import { registerBrandingRoutes } from './branding';
 import { registerHealthRoutes } from './health';
 import { registerMeRoutes } from './me';
 import { registerResultsRoutes } from './results';
@@ -15,4 +16,5 @@ export function registerRoutes(app: OpenAPIHono<AppEnv>) {
   registerWorkspaceRoutes(app);
   registerAuditRoutes(app);
   registerResultsRoutes(app);
+  registerBrandingRoutes(app);
 }

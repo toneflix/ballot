@@ -3,8 +3,10 @@ import type {
   CheckReceipt,
   CloseElection,
   EndSession,
+  GetBranding,
   GetElectionOverview,
   GetLiveResults,
+  GetLogo,
   GetOfficialTallies,
   GetWorkspace,
   ListCommitments,
@@ -18,6 +20,8 @@ import type {
   PurgeExpiredSignIns,
   RequestSignInLink,
   ScheduledResults,
+  SetColorScheme,
+  SetLogo,
   SetResultsVisibility,
   SignResult,
   StartSession,
@@ -52,6 +56,10 @@ export interface Services {
   signResult: SignResult;
   setResultsVisibility: SetResultsVisibility;
   scheduledResults: ScheduledResults;
+  getBranding: GetBranding;
+  setColorScheme: SetColorScheme;
+  setLogo: SetLogo;
+  getLogo: GetLogo;
 }
 
 export type ServicesFactory = (env: Bindings) => Services;
