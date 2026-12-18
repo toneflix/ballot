@@ -33,9 +33,9 @@ async function runResultsCron() {
 }
 
 const votes = [
-  { 'office-president': 'cand-a', 'office-treasurer': 'cand-c' },
+  { 'office-president': 'cand-a', 'office-treasurer': 'cand-h' },
   { 'office-president': 'cand-a', 'office-treasurer': null },
-  { 'office-president': 'cand-b', 'office-treasurer': 'cand-c' },
+  { 'office-president': 'cand-b', 'office-treasurer': 'cand-h' },
 ];
 
 describe('public results', () => {
@@ -58,7 +58,7 @@ describe('public results', () => {
       `/public/elections/${EXCO}/results`,
     );
     expect(live.tallies).toHaveLength(4);
-    expect(live.definition.offices).toHaveLength(2);
+    expect(live.definition.offices).toHaveLength(4);
 
     await runResultsCron();
     await runResultsCron();
