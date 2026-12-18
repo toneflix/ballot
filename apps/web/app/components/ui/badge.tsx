@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 const TONES = {
   accent: 'bg-accent-tint text-accent-strong',
   warn: 'bg-warn-bg text-warn-fg',
+  danger: 'bg-danger-bg text-danger-fg',
   neutral: 'bg-canvas text-muted',
   dark: 'bg-white/10 text-accent',
 } as const;

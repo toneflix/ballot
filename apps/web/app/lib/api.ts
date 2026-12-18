@@ -4,6 +4,9 @@ import { data, redirect } from 'react-router';
 /** The API is same-origin at /api unless the deployment points VITE_API_URL elsewhere on the same site. */
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
+/** An absolute API path for plain links and images, such as photos and CSV downloads. */
+export const apiUrl = (path: string) => `${API_BASE}${path}`;
+
 export const api: ApiClient = createApiClient({ baseUrl: API_BASE, credentials: 'include' });
 
 /**
