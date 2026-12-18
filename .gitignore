@@ -1,0 +1,15 @@
+node_modules/
+.pnpm-store/
+target/
+dist/
+.next/
+.open-next/
+.wrangler/
+.dev.vars
+.env*
+!.env.example
+*.log
+coverage/
+test-results/
+playwright-report/
+.DS_Store
