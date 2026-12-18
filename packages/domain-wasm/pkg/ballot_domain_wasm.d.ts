@@ -19,18 +19,19 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
-    readonly auditGenesis: () => [number, number];
-    readonly auditLink: (a: number, b: number, c: number, d: number) => [number, number, number, number];
-    readonly decide: (a: number, b: number) => [number, number, number, number];
-    readonly decideAcross: (a: number, b: number) => [number, number, number, number];
-    readonly decideGrant: (a: number, b: number) => [number, number, number, number];
+    readonly auditGenesis: (a: number) => void;
+    readonly auditLink: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly decide: (a: number, b: number, c: number) => void;
+    readonly decideAcross: (a: number, b: number, c: number) => void;
+    readonly decideGrant: (a: number, b: number, c: number) => void;
     readonly minUmpires: () => number;
-    readonly permissionsAt: (a: number, b: number) => [number, number, number, number];
+    readonly permissionsAt: (a: number, b: number, c: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;
-    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
-    readonly __wbindgen_malloc: (a: number, b: number) => number;
-    readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
-    readonly __externref_table_dealloc: (a: number) => void;
+    readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
+    readonly __wbindgen_export: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export2: (a: number, b: number) => number;
+    readonly __wbindgen_export3: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export4: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 
