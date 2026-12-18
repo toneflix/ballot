@@ -10,7 +10,7 @@ export {
   ListPublishedReceipts,
   type ReceiptCheck,
 } from './list-ledger';
-export { ListResultSignatures, ManagedElection, SetResultsVisibility } from './manage-results';
+export { ListResultSignatures, ManagedElection, ResultPermissions, SetResultsVisibility } from './manage-results';
 export { PublicElection } from './public-election';
 export * from './results-election';
 export { ScheduledResults } from './scheduled-results';

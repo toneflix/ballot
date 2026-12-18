@@ -14,14 +14,27 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     api.GET('/workspaces', { params: { query: { limit: SWITCHER_LIMIT } } }).then(expectData),
   ]);
 
-  return { user: me.user, view, workspaces: workspaces.items };
+  const systemPermissions = (me as { permissions?: string[] }).permissions ?? [];
+
+  return {
+    user: me.user,
+    view,
+    workspaces: workspaces.items,
+    canCreateWorkspace: systemPermissions.includes('create_workspace'),
+  };
 }
 
 export default function WorkspaceLayout({ loaderData }: Route.ComponentProps) {
-  const { user, view, workspaces } = loaderData;
+  const { user, view, workspaces, canCreateWorkspace } = loaderData;
 
   return (
-    <AppShell user={user} workspace={view.workspace} workspaces={workspaces} permissions={view.permissions}>
+    <AppShell
+      user={user}
+      workspace={view.workspace}
+      workspaces={workspaces}
+      permissions={view.permissions}
+      canCreateWorkspace={canCreateWorkspace}
+    >
       <Outlet />
     </AppShell>
   );

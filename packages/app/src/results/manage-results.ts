@@ -1,5 +1,5 @@
 import type { AccessControl } from '../access/access-control';
-import { Scopes } from '../access/rbac';
+import { type Permission, Scopes } from '../access/rbac';
 import type { User } from '../shared/entities';
 import { InvalidInputError, NotFoundError } from '../shared/errors';
 import type { Page, PageRequest } from '../shared/pagination';
@@ -26,6 +26,23 @@ export class ManagedElection {
     }
 
     return found;
+  }
+}
+
+/** What the user may do with one election's results. */
+export class ResultPermissions {
+  private static readonly RELEVANT: readonly Permission[] = ['open_close_election', 'sign_result', 'watch_tallies'];
+
+  constructor(
+    private readonly managed: ManagedElection,
+    private readonly access: AccessControl,
+  ) {}
+
+  async execute(user: User, electionId: string): Promise<Permission[]> {
+    const { election } = await this.managed.load(user, electionId);
+    const granted = await this.access.permissionsAt(user, Scopes.forElection(election));
+
+    return ResultPermissions.RELEVANT.filter((permission) => granted.includes(permission));
   }
 }
 

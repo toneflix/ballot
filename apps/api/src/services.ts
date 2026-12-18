@@ -19,6 +19,7 @@ import type {
   ListWorkspaces,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ResultPermissions,
   ScheduledResults,
   SetColorScheme,
   SetLogo,
@@ -53,6 +54,7 @@ export interface Services {
   checkReceipt: CheckReceipt;
   closeElection: CloseElection;
   listResultSignatures: ListResultSignatures;
+  resultPermissions: ResultPermissions;
   signResult: SignResult;
   setResultsVisibility: SetResultsVisibility;
   scheduledResults: ScheduledResults;

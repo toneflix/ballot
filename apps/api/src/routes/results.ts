@@ -12,7 +12,8 @@ import {
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
 import { requireSession } from '../http/require-session';
-import { ErrorSchema, errorResponses, json, PageQuerySchema, pageOf } from '../http/schemas';
+import { ErrorSchema, errorResponses, json, PageQuerySchema, PermissionSchema, pageOf } from '../http/schemas';
+import { BrandingSchema, presentBranding } from './branding';
 
 const ElectionParams = z.object({ election: z.string().min(1).openapi({ description: 'Election id.' }) });
 
@@ -69,6 +70,7 @@ const PublicElectionSchema = z
       sample: z.boolean(),
     }),
     workspace: z.object({ id: z.string(), slug: z.string(), name: z.string() }),
+    branding: BrandingSchema,
     public_key: z.string().openapi({ description: "Hex Ed25519 key that signs this election's commitments." }),
     eligible: z.number().int().nullable(),
     ballot_count: z.number().int(),
@@ -82,8 +84,8 @@ const LiveResultsSchema = z
     ballot_count: z.number().int(),
     eligible: z.number().int().nullable(),
     tallies: z.array(TallyRowSchema).nullable(),
-    definition: BallotDefinitionSchema.nullable(),
-    latest: SignedCommitmentSchema.nullable(),
+    definition: z.union([BallotDefinitionSchema, z.null()]),
+    latest: z.union([SignedCommitmentSchema, z.null()]),
   })
   .openapi('LiveResults');
 
@@ -138,6 +140,7 @@ const Wire = {
         sample: election.sample,
       },
       workspace: { id: workspace.id, slug: workspace.slug, name: workspace.name },
+      branding: presentBranding(view.branding),
       public_key: view.publicKey,
       eligible: view.eligible,
       ballot_count: view.ballotCount,
@@ -319,6 +322,21 @@ const listSignatures = createRoute({
   },
 });
 
+const resultPermissions = createRoute({
+  tags: ['Results'],
+  security: [{ session: [] }],
+  middleware: [requireSession] as const,
+  method: 'get',
+  path: '/elections/{election}/result-permissions',
+  summary: 'What the signed-in user may do with these results',
+  request: { params: ElectionParams },
+  responses: {
+    200: json(z.object({ permissions: z.array(PermissionSchema) }).openapi('ResultPermissions'), 'The permissions.'),
+    401: errorResponses[401],
+    404: errorResponses[404],
+  },
+});
+
 const sign = createRoute({
   tags: ['Results'],
   security: [{ session: [] }],
@@ -446,6 +464,12 @@ export function registerResultsRoutes(app: OpenAPIHono<AppEnv>) {
     );
 
     return c.json({ items: page.items.map(Wire.signature), next_cursor: page.nextCursor }, 200);
+  });
+
+  app.openapi(resultPermissions, async (c) => {
+    const permissions = await c.var.services.resultPermissions.execute(c.var.auth.user, c.req.valid('param').election);
+
+    return c.json({ permissions }, 200);
   });
 
   app.openapi(sign, async (c) => {

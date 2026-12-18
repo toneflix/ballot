@@ -2,7 +2,7 @@ import { type ApiClient, createApiClient } from '@ballot/api-client';
 import { data, redirect } from 'react-router';
 
 /** The API is same-origin at /api unless the deployment points VITE_API_URL elsewhere on the same site. */
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+export const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export const api: ApiClient = createApiClient({ baseUrl: API_BASE, credentials: 'include' });
 
