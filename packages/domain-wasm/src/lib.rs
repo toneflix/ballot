@@ -1,13 +1,16 @@
 //! JSON-in, JSON-out bindings so JavaScript hosts call the domain core without sharing Rust types.
 
+use ballot_domain::accreditation::{AccreditationPolicy, CodeRules, HeldContacts};
 use ballot_domain::audit::AuditChain;
 use ballot_domain::ledger::{
     Ballot, Commitment, ElectionKey, InclusionProof, MerkleTree, ReceiptCode, Tally,
 };
+use ballot_domain::nomination::{NominationFacts, NominationRules, SecondAttempt};
 use ballot_domain::rbac::{
     Authorizer, GrantRequest, Permission, RoleAssignment, Scope, UmpireQuorum,
 };
-use serde::Deserialize;
+use ballot_domain::voting::{BallotDefinition, Choice};
+use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
 #[derive(Deserialize)]
@@ -34,6 +37,62 @@ struct PermissionsAtInput {
 struct DecideGrantInput {
     actor: Vec<RoleAssignment>,
     request: GrantRequest,
+}
+
+#[derive(Deserialize)]
+struct RouteInput {
+    policy: AccreditationPolicy,
+    held: HeldContacts,
+}
+
+#[derive(Deserialize)]
+struct NewNominationInput {
+    rules: NominationRules,
+    nominator_is_nominee: bool,
+    made_for_office: u32,
+}
+
+#[derive(Deserialize)]
+struct SecondInput {
+    rules: NominationRules,
+    facts: NominationFacts,
+    attempt: SecondAttempt,
+}
+
+#[derive(Deserialize)]
+struct StageInput {
+    rules: NominationRules,
+    facts: NominationFacts,
+}
+
+#[derive(Deserialize)]
+struct DecisionInput {
+    rules: NominationRules,
+    facts: NominationFacts,
+    approve: bool,
+}
+
+#[derive(Deserialize)]
+struct BallotInput {
+    definition: BallotDefinition,
+    choices: Vec<Choice>,
+}
+
+/// A rule check's answer as `{"ok": value}` or `{"error": reason}`.
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Checked<T, E> {
+    Ok(T),
+    Error(E),
+}
+
+impl<T, E> From<Result<T, E>> for Checked<T, E> {
+    fn from(result: Result<T, E>) -> Self {
+        match result {
+            Ok(value) => Checked::Ok(value),
+            Err(error) => Checked::Error(error),
+        }
+    }
 }
 
 fn parse<'a, T: Deserialize<'a>>(json: &'a str) -> Result<T, JsError> {
@@ -192,4 +251,78 @@ pub fn verify_commitment(
     let commitment: Commitment = parse(commitment)?;
 
     Ok(commitment.verify(public_key, signature).is_ok())
+}
+
+#[wasm_bindgen(js_name = accreditationRoute)]
+pub fn accreditation_route(input: &str) -> Result<String, JsError> {
+    let input: RouteInput = parse(input)?;
+    let route = input
+        .policy
+        .validate()
+        .map(|()| input.policy.route(input.held));
+
+    to_json(&Checked::from(route))
+}
+
+#[wasm_bindgen(js_name = codeRules)]
+pub fn code_rules() -> Result<String, JsError> {
+    to_json(&CodeRules::STANDARD)
+}
+
+#[wasm_bindgen(js_name = nominationCheckNew)]
+pub fn nomination_check_new(input: &str) -> Result<String, JsError> {
+    let input: NewNominationInput = parse(input)?;
+
+    let checked = input.rules.validate().and_then(|()| {
+        input
+            .rules
+            .check_new(input.nominator_is_nominee, input.made_for_office)
+    });
+
+    to_json(&Checked::from(checked))
+}
+
+#[wasm_bindgen(js_name = nominationCheckSecond)]
+pub fn nomination_check_second(input: &str) -> Result<String, JsError> {
+    let input: SecondInput = parse(input)?;
+
+    let checked = input
+        .rules
+        .validate()
+        .and_then(|()| input.rules.check_second(input.facts, input.attempt));
+
+    to_json(&Checked::from(checked))
+}
+
+#[wasm_bindgen(js_name = nominationCheckDecision)]
+pub fn nomination_check_decision(input: &str) -> Result<String, JsError> {
+    let input: DecisionInput = parse(input)?;
+
+    let checked = input
+        .rules
+        .validate()
+        .and_then(|()| input.rules.check_decision(input.facts, input.approve));
+
+    to_json(&Checked::from(checked))
+}
+
+#[wasm_bindgen(js_name = nominationStage)]
+pub fn nomination_stage(input: &str) -> Result<String, JsError> {
+    let input: StageInput = parse(input)?;
+
+    to_json(&input.rules.stage(input.facts))
+}
+
+#[wasm_bindgen(js_name = validateNominationRules)]
+pub fn validate_nomination_rules(input: &str) -> Result<String, JsError> {
+    let rules: NominationRules = parse(input)?;
+
+    to_json(&Checked::from(rules.validate()))
+}
+
+#[wasm_bindgen(js_name = validateBallot)]
+pub fn validate_ballot(input: &str) -> Result<String, JsError> {
+    let input: BallotInput = parse(input)?;
+
+    to_json(&Checked::from(input.definition.validate(&input.choices)))
 }
