@@ -106,21 +106,23 @@ export default function ResultsLayout() {
                 {eligible ? ` of ${eligible.toLocaleString()}` : ' ballots'}
               </span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${turnout ?? 0}%` }} />
-            </div>
+            {turnout !== null && (
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${turnout}%` }} />
+              </div>
+            )}
           </div>
         </div>
       }
     >
-      <nav className="mb-4 flex gap-1 rounded-xl bg-white/80 p-1 shadow-card backdrop-blur sm:inline-flex">
+      <nav className="mb-4 flex gap-1 rounded-xl bg-white p-1 shadow-card sm:inline-flex">
         {TABS.map((tab) => (
           <NavLink
             key={tab.label}
             to={tab.to ? `${base}/${tab.to}` : base}
             end
             className={({ isActive }) =>
-              `flex-1 rounded-lg px-4 py-2 text-center text-[13px] font-medium ${
+              `flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-center text-[13px] font-medium ${
                 isActive ? 'bg-graphite-950 text-white' : 'text-muted hover:text-ink'
               }`
             }
