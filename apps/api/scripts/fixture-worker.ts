@@ -7,8 +7,8 @@ import api from '../src/index';
 import { sampleVotes, writeBallots } from './ballot-fixture';
 
 export class BallotBox extends ResultsBallotBox {
-  castSample(count: number, seed: number): number {
-    return writeBallots(this.ctx.storage.sql, sampleVotes(count, seed)).length;
+  castSample(count: number, seed: number): string[] {
+    return writeBallots(this.ctx.storage.sql, sampleVotes(count, seed));
   }
 }
 
@@ -24,6 +24,8 @@ export default {
     const count = Number(url.searchParams.get('count') ?? 0);
     const stub = env.BALLOT_BOX.get(env.BALLOT_BOX.idFromName(election)) as unknown as BallotBox;
 
-    return Response.json({ cast: await stub.castSample(count, Number(url.searchParams.get('seed') ?? 7)) });
+    const receipts = await stub.castSample(count, Number(url.searchParams.get('seed') ?? 7));
+
+    return Response.json({ cast: receipts.length, receipt: receipts[0] ?? null });
   },
 } satisfies ExportedHandler<Bindings>;

@@ -16,7 +16,8 @@
     "test": "pnpm -r test",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "screenshots:results": "node scripts/screenshots-results.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

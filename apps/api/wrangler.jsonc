@@ -46,6 +46,6 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BallotBox"] }]
   // Secrets, set with `wrangler secret put`: TURNSTILE_SECRET_KEY, EMAIL_API_KEY, SMS_API_KEY, and
-  // RESULT_SIGNING_KEY (at least 32 random characters; every election's signing key derives from it, so never rotate
+  // RESULT_SIGNING_KEY (at least 32 random bytes; every election's signing key derives from it, so never rotate
   // it while an election's results still need verifying).
 }
