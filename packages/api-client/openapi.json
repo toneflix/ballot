@@ -575,6 +575,10 @@
               "member_number"
             ]
           },
+          "id_review": {
+            "type": "boolean",
+            "description": "Whether voters without a usable contact can ask an umpire to check their ID."
+          },
           "nominations": {
             "type": [
               "object",
@@ -615,6 +619,7 @@
           "accreditation_open",
           "voting_open",
           "identity_check",
+          "id_review",
           "nominations"
         ]
       },
@@ -1655,13 +1660,32 @@
           },
           "approved": {
             "type": "integer"
+          },
+          "offices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ]
+            }
           }
         },
         "required": [
           "total",
           "waiting",
           "ready",
-          "approved"
+          "approved",
+          "offices"
         ]
       },
       "NominationsClosed": {
@@ -4217,7 +4241,7 @@
         "tags": [
           "Nominations"
         ],
-        "summary": "Nomination counts by stage",
+        "summary": "Nomination counts by stage, and the offices open for nomination",
         "security": [
           {
             "session": []

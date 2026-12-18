@@ -25,7 +25,12 @@ export { PurgeExpiredSignIns } from './auth/purge-expired-sign-ins';
 export { RequestSignInLink } from './auth/request-sign-in-link';
 export { type StartedSession, StartSession } from './auth/start-session';
 export * from './nominations/entities';
-export { NominationDesk, type SettingsInput, type StagedNomination } from './nominations/nomination-desk';
+export {
+  NominationDesk,
+  type NominationSummary,
+  type SettingsInput,
+  type StagedNomination,
+} from './nominations/nomination-desk';
 export { NominationWindow } from './nominations/nomination-window';
 export type * from './nominations/ports';
 export { type NominationForm, type NominationInput, VoterNominations } from './nominations/voter-nominations';

@@ -14,6 +14,7 @@ export interface PublicElection {
   accreditationOpen: boolean;
   votingOpen: boolean;
   identityCheck: IdentityCheck;
+  idReview: boolean;
   nominations: (Pick<NominationSettings, 'who' | 'secondersRequired' | 'closesAt'> & { open: boolean }) | null;
 }
 
@@ -38,6 +39,7 @@ export class GetPublicElection {
       accreditationOpen: this.calendar.accreditationOpen(election, policy),
       votingOpen: this.calendar.votingOpen(election),
       identityCheck: policy.identityCheck,
+      idReview: policy.methods.includes('id_review'),
       nominations: settings
         ? {
             who: settings.who,

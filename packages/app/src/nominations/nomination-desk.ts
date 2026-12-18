@@ -3,11 +3,21 @@ import type { User } from '../shared/entities';
 import { InvalidInputError, NotFoundError } from '../shared/errors';
 import type { Page, PageRequest } from '../shared/pagination';
 import type { AuditTrail, Clock } from '../shared/ports';
-import type { NominationCounts, NominationSettings, NominationStage, NominationView } from './entities';
-import type { CandidateWriter, NominationRepository, NominationRules, NominationSettingsRepository } from './ports';
-import { facts } from './voter-nominations';
+import type { NominationCounts, NominationSettings, NominationStage, NominationView, Office } from './entities';
+import type {
+  CandidateWriter,
+  NominationRepository,
+  NominationRules,
+  NominationSettingsRepository,
+  OfficeReader,
+} from './ports';
+import { facts, MAX_OFFICES } from './voter-nominations';
 
 export type SettingsInput = Omit<NominationSettings, 'electionId' | 'closedAt' | 'updatedAt'>;
+
+export interface NominationSummary extends NominationCounts {
+  offices: Office[];
+}
 
 export interface StagedNomination {
   nomination: NominationView;
@@ -28,6 +38,7 @@ export class NominationDesk {
     private readonly elections: ElectionAccess,
     private readonly settings: NominationSettingsRepository,
     private readonly nominations: NominationRepository,
+    private readonly offices: OfficeReader,
     private readonly candidates: CandidateWriter,
     private readonly rules: NominationRules,
     private readonly audit: AuditTrail,
@@ -101,11 +112,16 @@ export class NominationDesk {
     return { settings, page: staged };
   }
 
-  async counts(user: User, electionId: string): Promise<NominationCounts> {
+  async counts(user: User, electionId: string): Promise<NominationSummary> {
     const election = await this.elections.require(user, electionId, 'run_nominations');
     const settings = await this.mustHaveSettings(election.id);
 
-    return this.nominations.counts(election.id, settings.secondersRequired);
+    const [counts, offices] = await Promise.all([
+      this.nominations.counts(election.id, settings.secondersRequired),
+      this.offices.listForElection(election.id, MAX_OFFICES),
+    ]);
+
+    return { ...counts, offices };
   }
 
   async decide(

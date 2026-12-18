@@ -213,7 +213,7 @@ const counts = createRoute({
   method: 'get',
   path: '/elections/{election}/nominations/summary',
   tags: ['Nominations'],
-  summary: 'Nomination counts by stage',
+  summary: 'Nomination counts by stage, and the offices open for nomination',
   security: [{ session: [] }],
   middleware: [requireSession] as const,
   request: { params: ElectionParams },
@@ -401,10 +401,9 @@ export function registerNominationRoutes(app: OpenAPIHono<AppEnv>) {
   });
 
   app.openapi(counts, async (c) => {
-    return c.json(
-      await c.var.services.voting.nominationDesk.counts(c.var.auth.user, c.req.valid('param').election),
-      200,
-    );
+    const summary = await c.var.services.voting.nominationDesk.counts(c.var.auth.user, c.req.valid('param').election);
+
+    return c.json(PresentVoting.nominationSummary(summary), 200);
   });
 
   app.openapi(decide, async (c) => {

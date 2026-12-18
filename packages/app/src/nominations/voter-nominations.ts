@@ -38,7 +38,7 @@ const RULE_ERRORS: Record<string, string> = {
 
 const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-const MAX_OFFICES = 50;
+export const MAX_OFFICES = 50;
 
 /** The voter side of nominations: nominating, seconding, and the nominee's answer. */
 export class VoterNominations {

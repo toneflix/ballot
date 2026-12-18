@@ -57,5 +57,6 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BallotBox"] }]
   // Secrets, set with `wrangler secret put`: TURNSTILE_SECRET_KEY, EMAIL_API_KEY (Resend), SMS_API_KEY (Kudisms
-  // token or Africa's Talking API key). Without TURNSTILE_SECRET_KEY the bot check is skipped.
+  // token or Africa's Talking API key). Without TURNSTILE_SECRET_KEY the bot check passes only when ENVIRONMENT is
+  // development or test, and fails everywhere else.
 }

@@ -112,7 +112,16 @@ describe('nominations', () => {
     expect(await accepted.json()).toMatchObject({ stage: { stage: 'ready_for_review' }, accepted: true });
 
     const summary = await api(`/elections/${electionId}/nominations/summary`, { token: manager });
-    expect(await summary.json()).toEqual({ total: 1, waiting: 0, ready: 1, approved: 0 });
+    expect(await summary.json()).toEqual({
+      total: 1,
+      waiting: 0,
+      ready: 1,
+      approved: 0,
+      offices: [
+        { id: president.id, title: 'President' },
+        { id: expect.any(String), title: 'Treasurer' },
+      ],
+    });
 
     const approved = await api(`/elections/${electionId}/nominations/${nomination.id}/decision`, {
       method: 'POST',

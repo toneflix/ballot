@@ -35,6 +35,9 @@ export const PublicElectionSchema = z
     accreditation_open: z.boolean(),
     voting_open: z.boolean(),
     identity_check: z.enum(IDENTITY_CHECKS),
+    id_review: z
+      .boolean()
+      .openapi({ description: 'Whether voters without a usable contact can ask an umpire to check their ID.' }),
     nominations: z
       .object({
         open: z.boolean(),
@@ -216,7 +219,13 @@ export const NominationSettingsViewSchema = NominationSettingsSchema.extend({
 }).openapi('NominationSettings');
 
 export const NominationCountsSchema = z
-  .object({ total: z.number().int(), waiting: z.number().int(), ready: z.number().int(), approved: z.number().int() })
+  .object({
+    total: z.number().int(),
+    waiting: z.number().int(),
+    ready: z.number().int(),
+    approved: z.number().int(),
+    offices: z.array(z.object({ id: z.string(), title: z.string() })),
+  })
   .openapi('NominationCounts');
 
 export const NominationRequestSchema = z

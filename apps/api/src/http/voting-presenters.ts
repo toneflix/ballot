@@ -4,6 +4,7 @@ import type {
   IdReviewView,
   NominationSettings,
   NominationStage,
+  NominationSummary,
   NominationView,
   PublicElection,
   RosterEntry,
@@ -22,6 +23,7 @@ export const PresentVoting = {
     accreditation_open: view.accreditationOpen,
     voting_open: view.votingOpen,
     identity_check: view.identityCheck,
+    id_review: view.idReview,
     nominations: view.nominations
       ? {
           open: view.nominations.open,
@@ -110,6 +112,11 @@ export const PresentVoting = {
     candidate_id: nomination.candidateId,
     has_photo: nomination.photoKey !== null,
     created_at: nomination.createdAt,
+  }),
+
+  nominationSummary: ({ offices, ...counts }: NominationSummary) => ({
+    ...counts,
+    offices: offices.map((office) => ({ id: office.id, title: office.title })),
   }),
 
   nominationSettings: (settings: NominationSettings) => ({

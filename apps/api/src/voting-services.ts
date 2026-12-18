@@ -172,6 +172,7 @@ export function buildVotingServices(env: Bindings, shared: SharedServices): Voti
       electionAccess,
       nominationSettings,
       nominations,
+      sheets,
       new D1CandidateWriter(env.DB, ids, clock),
       nominationRules,
       audit,

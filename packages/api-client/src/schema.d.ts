@@ -2373,7 +2373,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Nomination counts by stage */
+        /** Nomination counts by stage, and the offices open for nomination */
         get: {
             parameters: {
                 query?: never;
@@ -2716,6 +2716,8 @@ export interface components {
             voting_open: boolean;
             /** @enum {string} */
             identity_check: "none" | "member_number";
+            /** @description Whether voters without a usable contact can ask an umpire to check their ID. */
+            id_review: boolean;
             nominations: {
                 open: boolean;
                 who: components["schemas"]["WhoCanNominate"];
@@ -2957,6 +2959,10 @@ export interface components {
             waiting: number;
             ready: number;
             approved: number;
+            offices: {
+                id: string;
+                title: string;
+            }[];
         };
         NominationsClosed: {
             candidates_added: number;

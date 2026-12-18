@@ -85,6 +85,9 @@ describe('accreditation by one-time code', () => {
     });
     expect(saved.status).toBe(200);
 
+    const election = await api(`/public/elections/${electionId}`);
+    expect(await election.json()).toMatchObject({ id_review: true, identity_check: 'none' });
+
     const { sent } = await requestCode(electionId, members[1]?.phone ?? '', null);
     expect(sent).toMatchObject({ challenge_id: null, needs_id_review: true });
   });
