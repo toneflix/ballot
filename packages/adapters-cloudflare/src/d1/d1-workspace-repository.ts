@@ -68,4 +68,28 @@ export class D1WorkspaceRepository implements WorkspaceRepository {
 
     return Pagination.fromRows(results.map(toWorkspace), page);
   }
+
+  async create(workspace: Workspace): Promise<void> {
+    await this.db
+      .prepare(
+        'INSERT INTO workspaces (id, slug, name, country, phone_region, sample, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      )
+      .bind(
+        workspace.id,
+        workspace.slug,
+        workspace.name,
+        workspace.country,
+        workspace.phoneRegion,
+        workspace.sample ? 1 : 0,
+        workspace.createdAt,
+      )
+      .run();
+  }
+
+  async updateProfile(workspace: Workspace): Promise<void> {
+    await this.db
+      .prepare('UPDATE workspaces SET name = ?, country = ?, phone_region = ? WHERE id = ?')
+      .bind(workspace.name, workspace.country, workspace.phoneRegion, workspace.id)
+      .run();
+  }
 }

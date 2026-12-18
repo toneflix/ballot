@@ -1,6 +1,6 @@
 /** Base class for failures a use case reports to its caller. The API maps `code` to an HTTP status. */
 export abstract class AppError extends Error {
-  abstract readonly code: 'unauthenticated' | 'forbidden' | 'not_found' | 'invalid' | 'rate_limited';
+  abstract readonly code: 'unauthenticated' | 'forbidden' | 'not_found' | 'invalid' | 'conflict' | 'rate_limited';
 }
 
 export class UnauthenticatedError extends AppError {
@@ -29,6 +29,25 @@ export class NotFoundError extends AppError {
 
 export class InvalidInputError extends AppError {
   readonly code = 'invalid';
+
+  constructor(
+    message: string,
+    readonly details?: Record<string, unknown>,
+  ) {
+    super(message);
+  }
+}
+
+/** The change clashes with data that already exists, such as a duplicate slug or member. */
+export class ConflictError extends AppError {
+  readonly code = 'conflict';
+
+  constructor(
+    message: string,
+    readonly details?: Record<string, unknown>,
+  ) {
+    super(message);
+  }
 }
 
 export class RateLimitedError extends AppError {

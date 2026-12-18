@@ -3,7 +3,15 @@ import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
 import { Present } from '../http/presenters';
 import { requireSession } from '../http/require-session';
-import { errorResponses, json, PageQuerySchema, pageOf, RoleGrantSchema, UserSchema } from '../http/schemas';
+import {
+  errorResponses,
+  json,
+  PageQuerySchema,
+  PermissionSchema,
+  pageOf,
+  RoleGrantSchema,
+  UserSchema,
+} from '../http/schemas';
 
 const me = createRoute({
   method: 'get',
@@ -13,7 +21,15 @@ const me = createRoute({
   security: [{ session: [] }],
   middleware: [requireSession] as const,
   responses: {
-    200: json(z.object({ user: UserSchema }).openapi('Me'), 'The signed-in user.'),
+    200: json(
+      z
+        .object({
+          user: UserSchema,
+          permissions: z.array(PermissionSchema).openapi({ description: 'What the user may do system-wide.' }),
+        })
+        .openapi('Me'),
+      'The signed-in user.',
+    ),
     401: errorResponses[401],
   },
 });
@@ -38,7 +54,11 @@ const myRoles = createRoute({
 });
 
 export function registerMeRoutes(app: OpenAPIHono<AppEnv>) {
-  app.openapi(me, (c) => c.json({ user: Present.user(c.var.auth.user) }, 200));
+  app.openapi(me, async (c) => {
+    const permissions = await c.var.services.listSystemPermissions.execute(c.var.auth.user);
+
+    return c.json({ user: Present.user(c.var.auth.user), permissions }, 200);
+  });
 
   app.openapi(myRoles, async (c) => {
     const { limit, cursor, workspace } = c.req.valid('query');

@@ -6,6 +6,7 @@ export const ErrorSchema = z
     error: z.object({
       code: z.string().openapi({ example: 'forbidden' }),
       message: z.string(),
+      details: z.record(z.string(), z.unknown()).optional(),
     }),
   })
   .openapi('Error');
@@ -82,6 +83,7 @@ export const errorResponses = {
   401: { description: 'Not signed in.', content: { 'application/json': { schema: ErrorSchema } } },
   403: { description: 'Signed in without access.', content: { 'application/json': { schema: ErrorSchema } } },
   404: { description: 'Not found.', content: { 'application/json': { schema: ErrorSchema } } },
+  409: { description: 'Clashes with existing data.', content: { 'application/json': { schema: ErrorSchema } } },
   422: { description: 'Invalid input.', content: { 'application/json': { schema: ErrorSchema } } },
 } as const;
 

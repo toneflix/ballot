@@ -31,4 +31,11 @@ export class D1UserRepository implements UserRepository {
 
     return row ? toUser(row) : null;
   }
+
+  async create(user: User): Promise<void> {
+    await this.db
+      .prepare('INSERT INTO users (id, email, name, sample, created_at) VALUES (?, ?, ?, ?, ?)')
+      .bind(user.id, user.email, user.name, user.sample ? 1 : 0, user.createdAt)
+      .run();
+  }
 }

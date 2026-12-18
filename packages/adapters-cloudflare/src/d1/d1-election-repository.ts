@@ -59,4 +59,30 @@ export class D1ElectionRepository implements ElectionRepository {
 
     return Pagination.fromRows(results.map(toElection), page);
   }
+
+  async create(election: Election): Promise<void> {
+    await this.db
+      .prepare(
+        `INSERT INTO elections (id, workspace_id, title, status, opens_at, closes_at, sample, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        election.id,
+        election.workspaceId,
+        election.title,
+        election.status,
+        election.opensAt,
+        election.closesAt,
+        election.sample ? 1 : 0,
+        election.createdAt,
+      )
+      .run();
+  }
+
+  async updateDetails(election: Election): Promise<void> {
+    await this.db
+      .prepare('UPDATE elections SET title = ?, opens_at = ?, closes_at = ? WHERE id = ?')
+      .bind(election.title, election.opensAt, election.closesAt, election.id)
+      .run();
+  }
 }
