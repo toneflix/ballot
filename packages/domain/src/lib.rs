@@ -2,4 +2,5 @@
 
 pub mod audit;
 pub mod canonical;
+pub mod ledger;
 pub mod rbac;
