@@ -9,7 +9,12 @@ export default defineConfig(async () => {
       cloudflareTest({
         wrangler: { configPath: './wrangler.jsonc' },
         miniflare: {
-          bindings: { TEST_MIGRATIONS: migrations, ENVIRONMENT: 'test', APP_URL: 'http://app.test' },
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            ENVIRONMENT: 'test',
+            APP_URL: 'http://app.test',
+            RESULT_SIGNING_KEY: 'test-signing-key-of-at-least-32-bytes',
+          },
         },
       }),
     ],

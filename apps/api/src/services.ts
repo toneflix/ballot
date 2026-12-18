@@ -1,15 +1,28 @@
 import type {
   Authenticate,
+  CheckReceipt,
+  CloseElection,
   EndSession,
+  GetElectionOverview,
+  GetLiveResults,
+  GetOfficialTallies,
   GetWorkspace,
+  ListCommitments,
   ListMyRoles,
+  ListPublishedBallots,
+  ListPublishedReceipts,
+  ListResultSignatures,
   ListWorkspaceAudit,
   ListWorkspaceElections,
   ListWorkspaces,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ScheduledResults,
+  SetResultsVisibility,
+  SignResult,
   StartSession,
   VerifyAuditChain,
+  WatchResults,
 } from '@ballot/app';
 import type { Bindings } from './env';
 
@@ -26,6 +39,19 @@ export interface Services {
   purgeExpiredSignIns: PurgeExpiredSignIns;
   listWorkspaceAudit: ListWorkspaceAudit;
   verifyAuditChain: VerifyAuditChain;
+  getElectionOverview: GetElectionOverview;
+  getLiveResults: GetLiveResults;
+  getOfficialTallies: GetOfficialTallies;
+  watchResults: WatchResults;
+  listCommitments: ListCommitments;
+  listPublishedBallots: ListPublishedBallots;
+  listPublishedReceipts: ListPublishedReceipts;
+  checkReceipt: CheckReceipt;
+  closeElection: CloseElection;
+  listResultSignatures: ListResultSignatures;
+  signResult: SignResult;
+  setResultsVisibility: SetResultsVisibility;
+  scheduledResults: ScheduledResults;
 }
 
 export type ServicesFactory = (env: Bindings) => Services;

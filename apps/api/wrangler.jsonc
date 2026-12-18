@@ -5,8 +5,8 @@
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
   "minify": true,
-  // Daily clean-up of expired sessions and sign-in links.
-  "triggers": { "crons": ["17 3 * * *"] },
+  // Daily clean-up of expired sessions and sign-in links; every five minutes, closing and interim commitments.
+  "triggers": { "crons": ["17 3 * * *", "*/5 * * * *"] },
   "vars": {
     "ENVIRONMENT": "production",
     // Required: the app's public URL. Used for CORS and for links in emails.
@@ -45,5 +45,7 @@
     "bindings": [{ "name": "BALLOT_BOX", "class_name": "BallotBox" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BallotBox"] }]
-  // Secrets, set with `wrangler secret put`: TURNSTILE_SECRET_KEY, EMAIL_API_KEY, SMS_API_KEY.
+  // Secrets, set with `wrangler secret put`: TURNSTILE_SECRET_KEY, EMAIL_API_KEY, SMS_API_KEY, and
+  // RESULT_SIGNING_KEY (at least 32 random characters; every election's signing key derives from it, so never rotate
+  // it while an election's results still need verifying).
 }

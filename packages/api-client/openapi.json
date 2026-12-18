@@ -514,6 +514,536 @@
           "broken_at",
           "next_after"
         ]
+      },
+      "PublicElection": {
+        "type": "object",
+        "properties": {
+          "election": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "nomination",
+                  "accreditation",
+                  "open",
+                  "closed",
+                  "published"
+                ]
+              },
+              "opens_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "closes_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "closed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "published_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "results_visibility": {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "after_close"
+                ]
+              },
+              "sample": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "status",
+              "opens_at",
+              "closes_at",
+              "closed_at",
+              "published_at",
+              "results_visibility",
+              "sample"
+            ]
+          },
+          "workspace": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name"
+            ]
+          },
+          "public_key": {
+            "type": "string",
+            "description": "Hex Ed25519 key that signs this election's commitments."
+          },
+          "eligible": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ballot_count": {
+            "type": "integer"
+          },
+          "signature_count": {
+            "type": "integer"
+          },
+          "final_sequence": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "election",
+          "workspace",
+          "public_key",
+          "eligible",
+          "ballot_count",
+          "signature_count",
+          "final_sequence"
+        ]
+      },
+      "LiveResults": {
+        "type": "object",
+        "properties": {
+          "ballot_count": {
+            "type": "integer"
+          },
+          "eligible": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tallies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TallyRow"
+            }
+          },
+          "definition": {
+            "$ref": "#/components/schemas/BallotDefinition"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/SignedCommitment"
+          }
+        },
+        "required": [
+          "ballot_count",
+          "eligible",
+          "tallies",
+          "definition",
+          "latest"
+        ]
+      },
+      "TallyRow": {
+        "type": "object",
+        "properties": {
+          "office_id": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "office_id",
+          "candidate_id",
+          "count"
+        ]
+      },
+      "BallotDefinition": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "offices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "seats": {
+                  "type": "integer"
+                },
+                "allow_abstain": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "integer"
+                },
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "seats",
+                "allow_abstain",
+                "position",
+                "candidates"
+              ]
+            }
+          }
+        },
+        "required": [
+          "offices"
+        ]
+      },
+      "SignedCommitment": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "commitment": {
+            "$ref": "#/components/schemas/Commitment"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commitment",
+          "signature"
+        ]
+      },
+      "Commitment": {
+        "type": "object",
+        "properties": {
+          "election_id": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "ballot_count": {
+            "type": "integer"
+          },
+          "ballot_root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receipt_root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tallies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TallyRow"
+            }
+          },
+          "is_final": {
+            "type": "boolean"
+          },
+          "published_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "election_id",
+          "sequence",
+          "ballot_count",
+          "ballot_root",
+          "receipt_root",
+          "tallies",
+          "is_final",
+          "published_at"
+        ],
+        "description": "Signed as canonical JSON of this object prefixed with \"ballot-commitment\\n\". Roots are present only on the final commitment; interim ones carry tallies only when the election shows live results."
+      },
+      "SignedCommitmentPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignedCommitment"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "PublishedBallotPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedBallot"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "PublishedBallot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "office_id": {
+                  "type": "string"
+                },
+                "candidate_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "office_id",
+                "candidate_id"
+              ]
+            }
+          },
+          "leaf_hash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "choices",
+          "leaf_hash"
+        ]
+      },
+      "ReceiptHashPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "ReceiptCheck": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "malformed",
+              "not_found",
+              "included"
+            ]
+          },
+          "proof": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "leaf": {
+                "type": "string"
+              },
+              "index": {
+                "type": "integer"
+              },
+              "tree_size": {
+                "type": "integer"
+              },
+              "path": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "leaf",
+              "index",
+              "tree_size",
+              "path"
+            ]
+          },
+          "sequence": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "receipt_root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "proof",
+          "sequence",
+          "receipt_root"
+        ]
+      },
+      "ResultSignaturePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultSignature"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "ResultSignature": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "ballot_root": {
+            "type": "string"
+          },
+          "signed_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "sequence",
+          "ballot_root",
+          "signed_at"
+        ]
+      },
+      "SignedResult": {
+        "type": "object",
+        "properties": {
+          "published": {
+            "type": "boolean"
+          },
+          "signature_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "published",
+          "signature_count"
+        ]
       }
     },
     "parameters": {}
@@ -1159,6 +1689,858 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in without access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/elections/{election}": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "An election as the public sees it",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The election.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicElection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/elections/{election}/results": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Turnout, tallies when shown, and the latest commitment",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current results.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveResults"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/elections/{election}/live": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "WebSocket feed of turnout and tallies",
+        "description": "Upgrade to a WebSocket. Each message is JSON: ballot_count, tallies (null when hidden), latest_sequence, closed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "Switching to a WebSocket."
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Send an Upgrade: websocket request."
+          }
+        }
+      }
+    },
+    "/public/elections/{election}/commitments": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Signed commitments, oldest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "example": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "next_cursor from the previous page."
+            },
+            "required": false,
+            "description": "next_cursor from the previous page.",
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of commitments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedCommitmentPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/elections/{election}/ballots": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "The anonymous ballot log, after close",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "example": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "next_cursor from the previous page."
+            },
+            "required": false,
+            "description": "next_cursor from the previous page.",
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of ballots in id order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedBallotPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/elections/{election}/receipts": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Receipt hashes, sorted, after close",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "example": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "next_cursor from the previous page."
+            },
+            "required": false,
+            "description": "next_cursor from the previous page.",
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of receipt hashes in order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptHashPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/elections/{election}/receipt-checks": {
+      "post": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Checks that a receipt is in the final receipt set",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "receipt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The outcome, with an inclusion proof.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptCheck"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/elections/{election}/tallies": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Tallies during voting, for roles that may watch them",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current results, with tallies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveResults"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in without access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/elections/{election}/close": {
+      "post": {
+        "tags": [
+          "Results"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Closes voting now and signs the final commitment",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The final commitment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedCommitment"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in without access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The tallies disagree with the ballots; nothing was signed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/elections/{election}/result-signatures": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Umpires who signed the final result",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "example": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "next_cursor from the previous page."
+            },
+            "required": false,
+            "description": "next_cursor from the previous page.",
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of signatures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultSignaturePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Results"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Signs the final result as an umpire",
+        "description": "Pass the ballot root you reviewed; signing fails if the final commitment differs from it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ballot_root": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "ballot_root"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "How many umpires have signed, and whether the result is now official.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in without access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/elections/{election}/results-visibility": {
+      "put": {
+        "tags": [
+          "Results"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Chooses whether tallies show while voting is open",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "live",
+                      "after_close"
+                    ]
+                  }
+                },
+                "required": [
+                  "visibility"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved."
           },
           "401": {
             "description": "Not signed in.",

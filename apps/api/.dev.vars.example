@@ -1,2 +1,3 @@
 ENVIRONMENT=development
 APP_URL=http://localhost:3000
+RESULT_SIGNING_KEY=local-development-signing-key-not-for-production

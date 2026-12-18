@@ -2,31 +2,53 @@ import {
   D1AuditLog,
   D1AuditTrail,
   D1ElectionRepository,
+  D1ElectionResultsRepository,
   D1RoleAssignmentRepository,
   D1SessionRepository,
   D1SignInLinkRepository,
   D1UserRepository,
+  D1VoterListCounter,
   D1WorkspaceRepository,
+  DurableBallotLedger,
+  domainCore,
   LogNotifier,
   SystemClock,
   UuidV7,
   WasmAuditChainChecker,
   WasmAuthorizer,
+  WasmResultsCrypto,
 } from '@ballot/adapters-cloudflare';
 import {
   AccessControl,
   type AppConfig,
   Authenticate,
+  CheckReceipt,
+  CloseElection,
+  ElectionCloser,
   EndSession,
+  GetElectionOverview,
+  GetLiveResults,
+  GetOfficialTallies,
   GetWorkspace,
+  ListCommitments,
   ListMyRoles,
+  ListPublishedBallots,
+  ListPublishedReceipts,
+  ListResultSignatures,
   ListWorkspaceAudit,
   ListWorkspaceElections,
   ListWorkspaces,
+  ManagedElection,
+  PublicElection,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ResultsElections,
+  ScheduledResults,
+  SetResultsVisibility,
+  SignResult,
   StartSession,
   VerifyAuditChain,
+  WatchResults,
 } from '@ballot/app';
 import type { Bindings } from './env';
 import type { Services } from './services';
@@ -61,6 +83,14 @@ export function buildServices(env: Bindings): Services {
   const access = new AccessControl(assignments, authorizer);
   const getWorkspace = new GetWorkspace(workspaces, access);
   const auditLog = new D1AuditLog(env.DB);
+  const results = new D1ElectionResultsRepository(env.DB);
+  const resultsElections = new ResultsElections(elections, workspaces, results);
+  const publicElection = new PublicElection(resultsElections);
+  const managedElection = new ManagedElection(resultsElections, access);
+  const ledger = new DurableBallotLedger(env.BALLOT_BOX);
+  const voters = new D1VoterListCounter(env.DB);
+  const resultsCrypto = new WasmResultsCrypto(env.RESULT_SIGNING_KEY);
+  const closer = new ElectionCloser(resultsElections, results, ledger, audit, clock);
 
   return {
     authenticate: new Authenticate(sessions, users, clock),
@@ -82,5 +112,28 @@ export function buildServices(env: Bindings): Services {
     purgeExpiredSignIns: new PurgeExpiredSignIns(sessions, links, clock),
     listWorkspaceAudit: new ListWorkspaceAudit(getWorkspace, auditLog, access),
     verifyAuditChain: new VerifyAuditChain(getWorkspace, auditLog, new WasmAuditChainChecker(), access),
+    getElectionOverview: new GetElectionOverview(publicElection, results, ledger, voters, resultsCrypto),
+    getLiveResults: new GetLiveResults(publicElection, ledger, voters),
+    getOfficialTallies: new GetOfficialTallies(managedElection, ledger, voters, access),
+    watchResults: new WatchResults(publicElection, ledger),
+    listCommitments: new ListCommitments(publicElection, ledger),
+    listPublishedBallots: new ListPublishedBallots(publicElection, ledger),
+    listPublishedReceipts: new ListPublishedReceipts(publicElection, ledger),
+    checkReceipt: new CheckReceipt(publicElection, ledger, resultsCrypto),
+    closeElection: new CloseElection(managedElection, closer, access),
+    listResultSignatures: new ListResultSignatures(managedElection, results),
+    signResult: new SignResult(
+      managedElection,
+      resultsElections,
+      results,
+      ledger,
+      resultsCrypto,
+      access,
+      audit,
+      clock,
+      domainCore().minUmpires(),
+    ),
+    setResultsVisibility: new SetResultsVisibility(managedElection, results, access, audit),
+    scheduledResults: new ScheduledResults(results, ledger, closer),
   };
 }

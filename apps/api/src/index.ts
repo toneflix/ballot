@@ -7,11 +7,32 @@ export { BallotBox } from '@ballot/adapters-cloudflare';
 
 const app = createWorkerApp(buildServices);
 
+/** The triggers in wrangler.jsonc. */
+const CRONS = {
+  purge: '17 3 * * *',
+  results: '*/5 * * * *',
+};
+
 export default {
   fetch: app.fetch,
   queue: dispatchQueue,
-  async scheduled(_controller: ScheduledController, env: Bindings) {
-    const purged = await buildServices(env).purgeExpiredSignIns.execute();
-    console.log(`Purged ${purged.sessions} sessions and ${purged.links} sign-in links.`);
+  async scheduled(controller: ScheduledController, env: Bindings) {
+    const services = buildServices(env);
+
+    switch (controller.cron) {
+      case CRONS.results: {
+        const closed = await services.scheduledResults.closeDue(new Date());
+        const committed = await services.scheduledResults.commitOpen();
+        console.log(`Closed ${closed} elections and signed ${committed} interim commitments.`);
+        break;
+      }
+      case CRONS.purge: {
+        const purged = await services.purgeExpiredSignIns.execute();
+        console.log(`Purged ${purged.sessions} sessions and ${purged.links} sign-in links.`);
+        break;
+      }
+      default:
+        console.warn(`No job for cron ${controller.cron}.`);
+    }
   },
 } satisfies ExportedHandler<Bindings>;

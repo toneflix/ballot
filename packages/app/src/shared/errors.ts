@@ -1,6 +1,6 @@
 /** Base class for failures a use case reports to its caller. The API maps `code` to an HTTP status. */
 export abstract class AppError extends Error {
-  abstract readonly code: 'unauthenticated' | 'forbidden' | 'not_found' | 'invalid' | 'rate_limited';
+  abstract readonly code: 'unauthenticated' | 'forbidden' | 'not_found' | 'invalid' | 'conflict' | 'rate_limited';
 }
 
 export class UnauthenticatedError extends AppError {
@@ -37,4 +37,9 @@ export class RateLimitedError extends AppError {
   constructor(message = 'Too many attempts. Try again later.') {
     super(message);
   }
+}
+
+/** The stored state disagrees with itself, such as tallies that do not match their ballots. */
+export class ConflictError extends AppError {
+  readonly code = 'conflict';
 }
