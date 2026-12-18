@@ -48,3 +48,13 @@ Migrations are numbered by track to avoid clashes: admin and data uses `01xx`, v
 `apps/api/wrangler.jsonc` declares everything the MVP needs: `DB` (D1), `FILES` (R2), `IMPORTS` and
 `NOTIFICATIONS` (Queues, with a dead-letter queue), and `BALLOT_BOX` (a SQLite Durable Object per election, a
 stub until milestone 5). Secrets: `TURNSTILE_SECRET_KEY`, `EMAIL_API_KEY`, `SMS_API_KEY`.
+
+## Member imports
+
+An upload is stored in R2 and waits in `mapping` with a preview and a suggested column mapping. Saving the
+mapping moves it to `staging`, and the `IMPORTS` queue checks the file in batches of up to 500 rows (fewer for
+wide files): the domain core cleans each row, and `RowClassifier` sorts it into new, update, duplicate or
+invalid. Each batch moves a cursor on the job inside the same D1 transaction that writes it, so a redelivered
+or stale message does nothing; the next batch is queued before the cursor moves. Editing a row in review
+checks the whole file again the same way. Committing runs the same batched loop to write members, merge
+duplicates into the first row of their group and fill the voter list, with set-based SQL only.

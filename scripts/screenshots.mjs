@@ -15,6 +15,15 @@ const { chromium } = require('playwright');
 const ROOT = new URL('..', import.meta.url).pathname;
 const OUT = join(ROOT, 'docs/screenshots', process.argv[2] ?? 'latest');
 const WEB = 'http://localhost:3000';
+const EXCO = `${WEB}/w/ochs2010-alumni/elections/0193f000-0000-7000-8000-000000000201`;
+const SAMPLE_IMPORT = `Full name,Email,Phone,Member no,House
+Adaeze Okafor,adaeze.okafor@example.com,0803 555 0101,OCHS-10-101,Blue
+Bayo Adeyemi,bayo.adeyemi@example,0803 555 0102,OCHS-10-102,Green
+,chidi@example.com,0803 555 0103,OCHS-10-103,Red
+Sample Member 2,member2@example.com,0803 000 0002,OCHS-10-002,Green
+Adaeze Okafor,adaeze.okafor@example.com,0803 555 0101,,Blue
+Emeka Nwosu,emeka.nwosu@example.com,,OCHS-10-104,Yellow
+`;
 const VIEWPORTS = { desktop: { width: 1280, height: 860 }, mobile: { width: 390, height: 844 } };
 
 let apiLog = '';
@@ -111,12 +120,47 @@ try {
       await shot('workspace-switcher');
     }
 
+    await visit(page, `${WEB}/workspaces/new`);
+    await shot('workspace-new');
+
     await context.clearCookies();
     await signIn(page, 'owner@ochs2010.test');
     await visit(page, `${WEB}/w/ochs2010-alumni`);
     await shot('overview-owner');
     await visit(page, `${WEB}/w/ochs2010-alumni/elections`);
     await shot('elections-placeholder');
+
+    for (const [path, file] of [
+      ['', 'election-ballot'],
+      ['/voters', 'election-voters'],
+      ['/roles', 'election-roles'],
+      ['/settings', 'election-settings'],
+    ]) {
+      await visit(page, `${EXCO}${path}`);
+      await shot(file);
+    }
+    await visit(page, `${WEB}/w/ochs2010-alumni/roles`);
+    await shot('workspace-roles');
+    await visit(page, `${WEB}/w/ochs2010-alumni/settings`);
+    await shot('workspace-settings');
+    await visit(page, `${WEB}/w/ochs2010-alumni/registry`);
+    await shot('registry');
+
+    await page.setInputFiles('input[name=file]', {
+      name: `members-${name}.csv`,
+      mimeType: 'text/csv',
+      buffer: Buffer.from(SAMPLE_IMPORT),
+    });
+    await page.click('text=Upload and map columns');
+    await page.getByText('Match your columns').waitFor();
+    await shot('import-mapping');
+    await page.click('button:has-text("Check rows")');
+    await page.getByText('Ready to review').waitFor({ timeout: 60_000 });
+    await page.waitForLoadState('networkidle');
+    await shot('import-review');
+    await page.click('button:has-text("Import members")');
+    await page.getByText('Import finished').waitFor({ timeout: 60_000 });
+    await shot('import-finished');
 
     await context.clearCookies();
     await signIn(page, 'umpire1@ochs2010.test');
