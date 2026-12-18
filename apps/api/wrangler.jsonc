@@ -13,7 +13,18 @@
     "APP_URL": "",
     "SESSION_TTL_HOURS": "12",
     "SIGN_IN_LINK_TTL_MINUTES": "15",
-    "SIGN_IN_LINKS_PER_HOUR": "3"
+    "SIGN_IN_LINKS_PER_HOUR": "3",
+    // Notification drivers: EMAIL_DRIVER is log or resend; SMS_DRIVER is log, kudisms or africastalking.
+    "EMAIL_DRIVER": "log",
+    "SMS_DRIVER": "log",
+    // queue sends through the notifications queue with retries; inline sends during the request.
+    "NOTIFICATIONS_MODE": "queue",
+    // Sender for Resend, such as "Ballot <no-reply@ballot.example.org>", on a domain verified with Resend.
+    "EMAIL_FROM": "",
+    // Approved sender ID for Kudisms (required) or Africa's Talking (optional).
+    "SMS_SENDER_ID": "",
+    // Africa's Talking app username; "sandbox" uses their sandbox.
+    "AFRICASTALKING_USERNAME": ""
   },
   // Control data. Wrangler provisions the database on first deploy when no id is set.
   "d1_databases": [
@@ -45,5 +56,6 @@
     "bindings": [{ "name": "BALLOT_BOX", "class_name": "BallotBox" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BallotBox"] }]
-  // Secrets, set with `wrangler secret put`: TURNSTILE_SECRET_KEY, EMAIL_API_KEY, SMS_API_KEY.
+  // Secrets, set with `wrangler secret put`: TURNSTILE_SECRET_KEY, EMAIL_API_KEY (Resend), SMS_API_KEY (Kudisms
+  // token or Africa's Talking API key). Without TURNSTILE_SECRET_KEY the bot check is skipped.
 }
