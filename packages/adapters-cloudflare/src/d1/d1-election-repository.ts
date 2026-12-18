@@ -1,0 +1,62 @@
+import type { Election, ElectionRepository, ElectionStatus, Page, PageRequest } from '@ballot/app';
+import { Pagination } from '@ballot/app';
+import { pageBinds, toBool } from './rows';
+
+interface ElectionRow {
+  id: string;
+  workspace_id: string;
+  title: string;
+  status: ElectionStatus;
+  opens_at: string | null;
+  closes_at: string | null;
+  sample: number;
+  created_at: string;
+}
+
+const toElection = (row: ElectionRow): Election => ({
+  id: row.id,
+  workspaceId: row.workspace_id,
+  title: row.title,
+  status: row.status,
+  opensAt: row.opens_at,
+  closesAt: row.closes_at,
+  sample: toBool(row.sample),
+  createdAt: row.created_at,
+});
+
+export class D1ElectionRepository implements ElectionRepository {
+  constructor(private readonly db: D1Database) {}
+
+  async findById(id: string): Promise<Election | null> {
+    const row = await this.db.prepare('SELECT * FROM elections WHERE id = ?').bind(id).first<ElectionRow>();
+
+    return row ? toElection(row) : null;
+  }
+
+  async listForWorkspace(workspaceId: string, page: PageRequest): Promise<Page<Election>> {
+    const [cursor, limit] = pageBinds(page);
+    const { results } = await this.db
+      .prepare('SELECT * FROM elections WHERE workspace_id = ?1 AND (?2 IS NULL OR id > ?2) ORDER BY id LIMIT ?3')
+      .bind(workspaceId, cursor, limit)
+      .all<ElectionRow>();
+
+    return Pagination.fromRows(results.map(toElection), page);
+  }
+
+  async listForMember(userId: string, workspaceId: string, page: PageRequest): Promise<Page<Election>> {
+    const [cursor, limit] = pageBinds(page);
+    const { results } = await this.db
+      .prepare(
+        `SELECT e.* FROM elections e
+          WHERE e.workspace_id = ?2 AND (?3 IS NULL OR e.id > ?3)
+            AND EXISTS (SELECT 1 FROM role_assignments r
+                         WHERE r.user_id = ?1 AND r.scope_type = 'election' AND r.scope_id = e.id)
+          ORDER BY e.id
+          LIMIT ?4`,
+      )
+      .bind(userId, workspaceId, cursor, limit)
+      .all<ElectionRow>();
+
+    return Pagination.fromRows(results.map(toElection), page);
+  }
+}

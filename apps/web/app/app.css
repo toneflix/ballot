@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  --color-graphite-950: #151515;
+  --color-graphite-900: #1f1f1f;
+  --color-graphite-800: #2a2a2a;
+  --color-graphite-700: #3a3a3a;
+  --color-graphite-500: #6b6b6b;
+  --color-graphite-400: #9a9a9a;
+  --color-graphite-300: #c4c4c4;
+
+  --color-canvas: #f6f6f5;
+  --color-ink: #151515;
+  --color-muted: #6b6b6b;
+
+  --color-accent: #f0602b;
+  --color-accent-strong: #c94210;
+  --color-accent-tint: #fff0ea;
+
+  --color-warn-bg: #fef6d6;
+  --color-warn-fg: #7a5200;
+
+  --shadow-card: 0 1px 2px rgb(21 21 21 / 0.04), 0 6px 20px rgb(21 21 21 / 0.05);
+  --shadow-button: 0 1px 2px rgb(201 66 16 / 0.25), 0 4px 12px rgb(240 96 43 / 0.25);
+}
+
+html {
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+}

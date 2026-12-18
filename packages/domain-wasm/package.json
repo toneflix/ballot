@@ -1,0 +1,19 @@
+{
+  "name": "@ballot/domain-wasm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./pkg/ballot_domain_wasm.d.ts",
+      "default": "./pkg/ballot_domain_wasm.js"
+    },
+    "./domain.wasm": {
+      "types": "./wasm.d.ts",
+      "default": "./pkg/ballot_domain_wasm_bg.wasm"
+    }
+  },
+  "scripts": {
+    "build": "bash build.sh"
+  }
+}

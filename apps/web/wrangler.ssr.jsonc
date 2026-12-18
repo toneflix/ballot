@@ -1,0 +1,8 @@
+{
+  // SSR deployment, used when building with BALLOT_SSR=1: a Worker renders each request.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ballot-web",
+  "main": "./workers/app.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true }
+}

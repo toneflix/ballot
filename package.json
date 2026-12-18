@@ -1,0 +1,25 @@
+{
+  "name": "ballot",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:domain": "bash packages/domain-wasm/build.sh",
+    "generate": "pnpm --filter @ballot/api openapi && pnpm --filter @ballot/api-client generate",
+    "dev:api": "pnpm --filter @ballot/api dev",
+    "dev:web": "pnpm --filter @ballot/web dev",
+    "db:migrate": "pnpm --filter @ballot/api db:migrate",
+    "db:seed": "pnpm --filter @ballot/api db:seed",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "typescript": "5.9.3"
+  }
+}

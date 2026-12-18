@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ballot-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "minify": true,
+  // Daily clean-up of expired sessions and sign-in links.
+  "triggers": { "crons": ["17 3 * * *"] },
+  "vars": {
+    "ENVIRONMENT": "production",
+    // Required: the app's public URL. Used for CORS and for links in emails.
+    "APP_URL": "",
+    "SESSION_TTL_HOURS": "12",
+    "SIGN_IN_LINK_TTL_MINUTES": "15",
+    "SIGN_IN_LINKS_PER_HOUR": "3"
+  },
+  // Control data. Wrangler provisions the database on first deploy when no id is set.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ballot",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Import uploads, ID photos, candidate photos and signed result archives.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "ballot-files" }],
+  "queues": {
+    "producers": [
+      { "binding": "IMPORTS", "queue": "ballot-imports" },
+      { "binding": "NOTIFICATIONS", "queue": "ballot-notifications" }
+    ],
+    "consumers": [
+      { "queue": "ballot-imports", "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "ballot-dead-letters" },
+      {
+        "queue": "ballot-notifications",
+        "max_batch_size": 25,
+        "max_retries": 5,
+        "dead_letter_queue": "ballot-dead-letters"
+      }
+    ]
+  },
+  // One ballot box per election.
+  "durable_objects": {
+    "bindings": [{ "name": "BALLOT_BOX", "class_name": "BallotBox" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BallotBox"] }]
+  // Secrets, set with `wrangler secret put`: TURNSTILE_SECRET_KEY, EMAIL_API_KEY, SMS_API_KEY.
+}

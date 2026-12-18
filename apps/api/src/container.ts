@@ -1,0 +1,79 @@
+import {
+  D1AuditTrail,
+  D1ElectionRepository,
+  D1RoleAssignmentRepository,
+  D1SessionRepository,
+  D1SignInLinkRepository,
+  D1UserRepository,
+  D1WorkspaceRepository,
+  LogNotifier,
+  SystemClock,
+  UuidV7,
+  WasmAuthorizer,
+} from '@ballot/adapters-cloudflare';
+import {
+  AccessControl,
+  type AppConfig,
+  Authenticate,
+  EndSession,
+  GetWorkspace,
+  ListMyRoles,
+  ListWorkspaceElections,
+  ListWorkspaces,
+  PurgeExpiredSignIns,
+  RequestSignInLink,
+  StartSession,
+} from '@ballot/app';
+import type { Bindings } from './env';
+import type { Services } from './services';
+
+const authorizer = new WasmAuthorizer();
+
+/** Environments whose logs may show sign-in links. */
+const LOCAL_ENVIRONMENTS = new Set(['development', 'test']);
+
+/** Wires the Cloudflare adapters into the use cases. */
+export function buildServices(env: Bindings): Services {
+  if (!URL.canParse(env.APP_URL)) {
+    throw new Error('APP_URL must be set to the app URL, such as https://ballot.example.org.');
+  }
+
+  const config: AppConfig = {
+    appUrl: env.APP_URL,
+    sessionTtlHours: Number(env.SESSION_TTL_HOURS),
+    signInLinkTtlMinutes: Number(env.SIGN_IN_LINK_TTL_MINUTES),
+    signInLinksPerHour: Number(env.SIGN_IN_LINKS_PER_HOUR),
+  };
+
+  const clock = new SystemClock();
+  const ids = new UuidV7();
+  const users = new D1UserRepository(env.DB);
+  const sessions = new D1SessionRepository(env.DB);
+  const links = new D1SignInLinkRepository(env.DB);
+  const workspaces = new D1WorkspaceRepository(env.DB);
+  const elections = new D1ElectionRepository(env.DB);
+  const assignments = new D1RoleAssignmentRepository(env.DB);
+  const audit = new D1AuditTrail(env.DB, ids, clock);
+  const access = new AccessControl(assignments, authorizer);
+  const getWorkspace = new GetWorkspace(workspaces, access);
+
+  return {
+    authenticate: new Authenticate(sessions, users, clock),
+    requestSignInLink: new RequestSignInLink(
+      users,
+      links,
+      new LogNotifier(LOCAL_ENVIRONMENTS.has(env.ENVIRONMENT)),
+      audit,
+      ids,
+      clock,
+      config,
+    ),
+    startSession: new StartSession(links, sessions, users, audit, ids, clock, config),
+    endSession: new EndSession(sessions, audit),
+    listMyRoles: new ListMyRoles(assignments),
+    listWorkspaces: new ListWorkspaces(workspaces, access),
+    getWorkspace,
+    listWorkspaceElections: new ListWorkspaceElections(getWorkspace, elections, access),
+    purgeExpiredSignIns: new PurgeExpiredSignIns(sessions, links, clock),
+  };
+}

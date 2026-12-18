@@ -1,0 +1,37 @@
+{
+  "name": "@ballot/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "react-router dev --port 3000",
+    "build": "rm -rf build .wrangler/deploy && react-router build",
+    "build:ssr": "rm -rf build .wrangler/deploy && BALLOT_SSR=1 react-router build",
+    "preview": "vite preview --port 3000",
+    "deploy": "pnpm build && wrangler deploy",
+    "deploy:ssr": "pnpm build:ssr && wrangler deploy",
+    "typecheck": "react-router typegen && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ballot/api-client": "workspace:*",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@react-router/node": "8.5.5",
+    "isbot": "5.2.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.5"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.3",
+    "@react-router/dev": "8.5.5",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^22",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "wrangler": "4.176.0"
+  }
+}
