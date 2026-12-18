@@ -11,7 +11,11 @@ export default {
   fetch: app.fetch,
   queue: dispatchQueue,
   async scheduled(_controller: ScheduledController, env: Bindings) {
-    const purged = await buildServices(env).purgeExpiredSignIns.execute();
-    console.log(`Purged ${purged.sessions} sessions and ${purged.links} sign-in links.`);
+    const services = buildServices(env);
+    const purged = await services.purgeExpiredSignIns.execute();
+    const voterSecrets = await services.voting.purgeExpiredVoterSecrets.execute();
+    console.log(
+      `Purged ${purged.sessions} sessions, ${purged.links} sign-in links, ${voterSecrets.challenges} codes and ${voterSecrets.passes} voter passes.`,
+    );
   },
 } satisfies ExportedHandler<Bindings>;
