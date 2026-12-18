@@ -1,0 +1,25 @@
+import { AppError } from '@ballot/app';
+import type { ErrorHandler } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import type { AppEnv } from '../env';
+
+const STATUS: Record<AppError['code'], ContentfulStatusCode> = {
+  unauthenticated: 401,
+  forbidden: 403,
+  not_found: 404,
+  invalid: 422,
+  rate_limited: 429,
+};
+
+export const errorBody = (code: string, message: string) => ({ error: { code, message } });
+
+/** Maps use case errors to their HTTP status. Anything else is logged and hidden behind a 500. */
+export const handleError: ErrorHandler<AppEnv> = (error, c) => {
+  if (error instanceof AppError) {
+    return c.json(errorBody(error.code, error.message), STATUS[error.code]);
+  }
+
+  console.error(error);
+
+  return c.json(errorBody('internal', 'Something went wrong.'), 500);
+};
