@@ -1,0 +1,16 @@
+[package]
+name = "ballot-domain-wasm"
+version = "0.1.0"
+description = "WebAssembly bindings for the Ballot domain core."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ballot-domain = { path = "../domain" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "=0.2.130"
