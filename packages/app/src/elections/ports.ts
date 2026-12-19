@@ -23,6 +23,8 @@ export interface CandidateRepository {
   delete(id: string): Promise<void>;
   /** True when the member already stands for this office. */
   standsFor(officeId: string, memberId: string): Promise<boolean>;
+  /** The member's candidacy for this office, if they stand for it. */
+  findForMember(officeId: string, memberId: string): Promise<Candidate | null>;
   /** True when a candidate in the election is a member with this email. */
   isCandidateByEmail(electionId: string, email: string): Promise<boolean>;
 }

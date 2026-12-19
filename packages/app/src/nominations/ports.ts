@@ -42,25 +42,14 @@ export interface NominationRepository {
     },
   ): Promise<boolean>;
   /** Approved nominations that have not become candidates yet, oldest first. */
-  approvedWithoutCandidate(electionId: string, limit: number): Promise<NominationView[]>;
+  /** Approved nominations not yet on the ballot, in id order after `afterId`. */
+  approvedWithoutCandidate(electionId: string, afterId: string, limit: number): Promise<NominationView[]>;
   linkCandidate(id: string, candidateId: string): Promise<void>;
 }
 
 export interface OfficeReader {
   findById(id: string): Promise<NominationOffice | null>;
   listForElection(electionId: string, limit: number): Promise<NominationOffice[]>;
-}
-
-/** Adds an approved nominee to the ballot, or returns their existing candidate id on that office. */
-export interface CandidateWriter {
-  add(candidate: {
-    electionId: string;
-    officeId: string;
-    memberId: string;
-    name: string;
-    photoKey: string | null;
-    statement: string | null;
-  }): Promise<string>;
 }
 
 type Facts = { status: NominationStatus; seconds: number; accepted: boolean };

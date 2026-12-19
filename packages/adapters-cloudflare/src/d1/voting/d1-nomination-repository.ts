@@ -212,12 +212,12 @@ export class D1NominationRepository implements NominationRepository {
     return result.meta.changes === 1;
   }
 
-  async approvedWithoutCandidate(electionId: string, limit: number): Promise<NominationView[]> {
+  async approvedWithoutCandidate(electionId: string, afterId: string, limit: number): Promise<NominationView[]> {
     const { results } = await this.db
       .prepare(
-        `${SELECT_VIEW} WHERE n.election_id = ? AND n.status = 'approved' AND n.candidate_id IS NULL ORDER BY n.id LIMIT ?`,
+        `${SELECT_VIEW} WHERE n.election_id = ? AND n.status = 'approved' AND n.candidate_id IS NULL AND n.id > ? ORDER BY n.id LIMIT ?`,
       )
-      .bind(electionId, limit)
+      .bind(electionId, afterId, limit)
       .all<NominationRow>();
 
     return results.map(toView);

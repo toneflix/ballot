@@ -2,7 +2,6 @@ import {
   D1AccreditationPolicyRepository,
   D1AccreditationRepository,
   D1BallotSheetReader,
-  D1CandidateWriter,
   D1IdReviewRepository,
   D1NominationRepository,
   D1NominationSettingsRepository,
@@ -20,8 +19,11 @@ import {
   type AccessControl,
   AccreditationCalendar,
   AccreditationSettings,
+  type AddCandidate,
   type AppConfig,
   type AuditTrail,
+  type CandidacyRules,
+  type CandidateRepository,
   CastBallot,
   type Clock,
   ElectionAccess,
@@ -66,6 +68,9 @@ export interface SharedServices {
   access: AccessControl;
   audit: AuditTrail;
   notifier: Notifier;
+  candidacy: CandidacyRules;
+  addCandidate: AddCandidate;
+  candidates: CandidateRepository;
 }
 
 const accreditationRules = new WasmAccreditationRules();
@@ -173,7 +178,9 @@ export function buildVotingServices(env: Bindings, shared: SharedServices): Voti
       nominationSettings,
       nominations,
       sheets,
-      new D1CandidateWriter(env.DB, ids, clock),
+      shared.candidacy,
+      shared.addCandidate,
+      shared.candidates,
       nominationRules,
       audit,
       clock,

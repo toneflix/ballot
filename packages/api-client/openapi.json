@@ -3407,7 +3407,7 @@
           },
           "statement": {
             "type": "string",
-            "maxLength": 3000
+            "maxLength": 1000
           }
         },
         "required": [
@@ -3640,10 +3640,29 @@
         "properties": {
           "candidates_added": {
             "type": "integer"
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nomination_id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "nomination_id",
+                "reason"
+              ]
+            }
           }
         },
         "required": [
-          "candidates_added"
+          "candidates_added",
+          "skipped"
         ]
       }
     },
@@ -10939,7 +10958,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Closed.",
+            "description": "Closed. Approved nominees who can no longer stand are listed under skipped.",
             "content": {
               "application/json": {
                 "schema": {

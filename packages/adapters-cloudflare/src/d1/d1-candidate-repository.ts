@@ -81,6 +81,15 @@ export class D1CandidateRepository implements CandidateRepository {
     await this.db.prepare('DELETE FROM candidates WHERE id = ?').bind(id).run();
   }
 
+  async findForMember(officeId: string, memberId: string): Promise<Candidate | null> {
+    const row = await this.db
+      .prepare('SELECT * FROM candidates WHERE office_id = ? AND member_id = ? ORDER BY created_at LIMIT 1')
+      .bind(officeId, memberId)
+      .first<CandidateRow>();
+
+    return row ? toCandidate(row) : null;
+  }
+
   async standsFor(officeId: string, memberId: string): Promise<boolean> {
     const row = await this.db
       .prepare('SELECT 1 AS found FROM candidates WHERE office_id = ? AND member_id = ? LIMIT 1')
