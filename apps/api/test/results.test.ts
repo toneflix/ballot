@@ -1,4 +1,4 @@
-import { createScheduledController } from 'cloudflare:test';
+import { createScheduledController, runInDurableObject } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
 import { domainCore } from '@ballot/adapters-cloudflare';
 import { describe, expect, it } from 'vitest';
@@ -31,6 +31,14 @@ async function json<T>(path: string, init: RequestInit & { token?: string } = {}
 async function runResultsCron() {
   await worker.scheduled(createScheduledController({ cron: '*/5 * * * *' }), env);
 }
+
+/** One manager session for the file: sign-in links are limited to three an hour per address. */
+let managerToken: Promise<string> | null = null;
+const managerSession = () => {
+  managerToken ??= signIn('manager@ochs2010.test');
+
+  return managerToken;
+};
 
 const votes = [
   { 'office-president': 'cand-a', 'office-treasurer': 'cand-h' },
@@ -125,6 +133,20 @@ describe('public results', () => {
 });
 
 describe('closing and signing', () => {
+  it('seals the ballot box at close so no ballot lands after the final count', async () => {
+    const EXCO = await createElection('open');
+    await castBallots(EXCO, votes);
+
+    const manager = await managerSession();
+    expect((await api(`/elections/${EXCO}/close`, { method: 'POST', token: manager })).status).toBe(200);
+
+    const stub = env.BALLOT_BOX.get(env.BALLOT_BOX.idFromName(EXCO));
+    const outcome = await runInDurableObject(stub, (box) =>
+      box.castBallot('entry-late', '2026-12-19', { offices: [] }, []),
+    );
+    expect(outcome).toEqual({ status: 'closed' });
+  });
+
   it('lets only managers close, then publishes the log, receipts and proofs', async () => {
     const EXCO = await createElection('open');
     const receipts = await castBallots(EXCO, votes);
@@ -132,7 +154,7 @@ describe('closing and signing', () => {
     const umpire = await signIn('umpire1@ochs2010.test');
     expect((await api(`/elections/${EXCO}/close`, { method: 'POST', token: umpire })).status).toBe(403);
 
-    const manager = await signIn('manager@ochs2010.test');
+    const manager = await managerSession();
     const final = await json<SignedCommitment>(`/elections/${EXCO}/close`, { method: 'POST', token: manager });
     expect(final.commitment.is_final).toBe(true);
     expect(final.commitment.ballot_count).toBe(3);
@@ -182,7 +204,7 @@ describe('closing and signing', () => {
   it('publishes the result once two umpires sign the reviewed root', async () => {
     const EXCO = await createElection('open');
     await castBallots(EXCO, votes);
-    const manager = await signIn('manager@ochs2010.test');
+    const manager = await managerSession();
     const final = await json<SignedCommitment>(`/elections/${EXCO}/close`, { method: 'POST', token: manager });
     const root = final.commitment.ballot_root ?? '';
 
@@ -248,7 +270,7 @@ describe('closing and signing', () => {
 
   it('closes an election that received no ballots', async () => {
     const EMPTY = await createElection('open');
-    const manager = await signIn('manager@ochs2010.test');
+    const manager = await managerSession();
 
     const final = await json<SignedCommitment>(`/elections/${EMPTY}/close`, { method: 'POST', token: manager });
     expect(final.commitment.ballot_count).toBe(0);
