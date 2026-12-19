@@ -116,12 +116,4 @@ export interface CodeRules {
   max_sends_per_hour: number;
 }
 
-export interface StoredFile {
-  body: ReadableStream;
-  contentType: string;
-}
-
-export interface UploadedFile {
-  body: ArrayBuffer;
-  contentType: string;
-}
+export type { StoredFile, UploadedFile } from '../shared/ports';

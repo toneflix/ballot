@@ -60,6 +60,24 @@ export interface RoleGrant {
   workspaceId: string | null;
 }
 
+/** A stored role assignment. `workspaceId` is the workspace the scope sits in, null for system roles. */
+export interface RoleAssignmentRecord {
+  id: string;
+  userId: string;
+  role: Role;
+  scopeType: ScopeType;
+  scopeId: string | null;
+  workspaceId: string | null;
+  grantedBy: string | null;
+  createdAt: string;
+}
+
+/** A role assignment with the person holding it and the name of its scope. */
+export interface AssignedRole extends RoleAssignmentRecord {
+  user: Pick<User, 'id' | 'name' | 'email'>;
+  scopeName: string | null;
+}
+
 export interface AuditEventInput {
   actorId: string | null;
   workspaceId?: string | null;

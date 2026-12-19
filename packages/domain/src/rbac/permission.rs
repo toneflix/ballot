@@ -36,10 +36,12 @@ pub enum Permission {
     SignResult,
     WatchTallies,
     ViewElectionAudit,
+    ViewVoterList,
+    EditVoterList,
 }
 
 impl Permission {
-    pub const ALL: [Permission; 28] = [
+    pub const ALL: [Permission; 30] = [
         Permission::CreateWorkspace,
         Permission::ViewSystemHealth,
         Permission::ViewSystemAudit,
@@ -68,6 +70,8 @@ impl Permission {
         Permission::SignResult,
         Permission::WatchTallies,
         Permission::ViewElectionAudit,
+        Permission::ViewVoterList,
+        Permission::EditVoterList,
     ];
 
     /// The scope a question about this permission must target.

@@ -2,11 +2,11 @@ import type { Page, PageRequest } from '../shared/pagination';
 import type {
   Nomination,
   NominationCounts,
+  NominationOffice,
   NominationSettings,
   NominationStage,
   NominationStatus,
   NominationView,
-  Office,
 } from './entities';
 
 export interface NominationSettingsRepository {
@@ -47,8 +47,8 @@ export interface NominationRepository {
 }
 
 export interface OfficeReader {
-  findById(id: string): Promise<Office | null>;
-  listForElection(electionId: string, limit: number): Promise<Office[]>;
+  findById(id: string): Promise<NominationOffice | null>;
+  listForElection(electionId: string, limit: number): Promise<NominationOffice[]>;
 }
 
 /** Adds an approved nominee to the ballot, or returns their existing candidate id on that office. */

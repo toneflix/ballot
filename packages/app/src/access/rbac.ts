@@ -43,6 +43,8 @@ export const PERMISSIONS = [
   'sign_result',
   'watch_tallies',
   'view_election_audit',
+  'view_voter_list',
+  'edit_voter_list',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

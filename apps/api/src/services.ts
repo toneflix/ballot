@@ -1,32 +1,55 @@
 import type {
+  AddCandidate,
   Authenticate,
   CheckReceipt,
   CloseElection,
+  CreateElection,
+  CreateWorkspace,
   EndSession,
+  GetBallot,
   GetBranding,
+  GetElection,
   GetElectionOverview,
+  GetImport,
   GetLiveResults,
   GetLogo,
   GetOfficialTallies,
   GetWorkspace,
+  GrantRole,
+  ImportProblemReport,
   ListCommitments,
+  ListImports,
   ListMyRoles,
   ListPublishedBallots,
   ListPublishedReceipts,
   ListResultSignatures,
+  ListRoleAssignments,
+  ListSystemPermissions,
   ListWorkspaceAudit,
   ListWorkspaceElections,
   ListWorkspaces,
+  ManageCandidates,
+  ManageOffices,
+  MapImport,
+  MemberNormalizer,
+  MemberRegistry,
+  ProcessImportBatch,
   PurgeExpiredSignIns,
   RequestSignInLink,
   ResultPermissions,
+  ReviewImport,
+  RevokeRole,
   ScheduledResults,
   SetColorScheme,
   SetLogo,
   SetResultsVisibility,
   SignResult,
+  StartImport,
   StartSession,
+  UpdateElection,
+  UpdateWorkspace,
   VerifyAuditChain,
+  VoterList,
   WatchResults,
 } from '@ballot/app';
 import type { Bindings } from './env';
@@ -43,6 +66,29 @@ export interface Services {
   getWorkspace: GetWorkspace;
   listWorkspaceElections: ListWorkspaceElections;
   purgeExpiredSignIns: PurgeExpiredSignIns;
+  listSystemPermissions: ListSystemPermissions;
+  createWorkspace: CreateWorkspace;
+  updateWorkspace: UpdateWorkspace;
+  memberNormalizer: MemberNormalizer;
+  listRoleAssignments: ListRoleAssignments;
+  grantRole: GrantRole;
+  revokeRole: RevokeRole;
+  createElection: CreateElection;
+  getElection: GetElection;
+  updateElection: UpdateElection;
+  getBallot: GetBallot;
+  manageOffices: ManageOffices;
+  addCandidate: AddCandidate;
+  manageCandidates: ManageCandidates;
+  memberRegistry: MemberRegistry;
+  voterList: VoterList;
+  startImport: StartImport;
+  getImport: GetImport;
+  mapImport: MapImport;
+  reviewImport: ReviewImport;
+  listImports: ListImports;
+  importProblemReport: ImportProblemReport;
+  processImportBatch: ProcessImportBatch;
   listWorkspaceAudit: ListWorkspaceAudit;
   verifyAuditChain: VerifyAuditChain;
   getElectionOverview: GetElectionOverview;

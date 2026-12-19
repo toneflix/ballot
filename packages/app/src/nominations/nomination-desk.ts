@@ -3,7 +3,13 @@ import type { User } from '../shared/entities';
 import { InvalidInputError, NotFoundError } from '../shared/errors';
 import type { Page, PageRequest } from '../shared/pagination';
 import type { AuditTrail, Clock } from '../shared/ports';
-import type { NominationCounts, NominationSettings, NominationStage, NominationView, Office } from './entities';
+import type {
+  NominationCounts,
+  NominationOffice,
+  NominationSettings,
+  NominationStage,
+  NominationView,
+} from './entities';
 import type {
   CandidateWriter,
   NominationRepository,
@@ -16,7 +22,7 @@ import { facts, MAX_OFFICES } from './voter-nominations';
 export type SettingsInput = Omit<NominationSettings, 'electionId' | 'closedAt' | 'updatedAt'>;
 
 export interface NominationSummary extends NominationCounts {
-  offices: Office[];
+  offices: NominationOffice[];
 }
 
 export interface StagedNomination {

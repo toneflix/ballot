@@ -6,3 +6,20 @@ export function pageBinds(page: PageRequest): [string | null, number] {
 }
 
 export const toBool = (value: unknown): boolean => value === 1 || value === true;
+
+export function parseJson<T>(value: string | null, fallback: T): T {
+  if (value === null || value === '') {
+    return fallback;
+  }
+
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+/** A LIKE pattern matching `text` anywhere, with its wildcards escaped by backslash. */
+export function likePattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+}

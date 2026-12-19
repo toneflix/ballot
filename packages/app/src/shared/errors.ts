@@ -29,6 +29,25 @@ export class NotFoundError extends AppError {
 
 export class InvalidInputError extends AppError {
   readonly code = 'invalid';
+
+  constructor(
+    message?: string,
+    readonly details?: Record<string, unknown>,
+  ) {
+    super(message);
+  }
+}
+
+/** The change clashes with existing data, such as a duplicate member, or stored state disagrees with itself. */
+export class ConflictError extends AppError {
+  readonly code = 'conflict';
+
+  constructor(
+    message?: string,
+    readonly details?: Record<string, unknown>,
+  ) {
+    super(message);
+  }
 }
 
 export class RateLimitedError extends AppError {
@@ -37,9 +56,4 @@ export class RateLimitedError extends AppError {
   constructor(message = 'Too many attempts. Try again later.') {
     super(message);
   }
-}
-
-/** The stored state disagrees with itself, such as tallies that do not match their ballots. */
-export class ConflictError extends AppError {
-  readonly code = 'conflict';
 }

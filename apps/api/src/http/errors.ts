@@ -13,12 +13,16 @@ const STATUS: Record<AppError['code'], ContentfulStatusCode> = {
   rate_limited: 429,
 };
 
-export const errorBody = (code: string, message: string) => ({ error: { code, message } });
+export const errorBody = (code: string, message: string, details?: Record<string, unknown>) => ({
+  error: details ? { code, message, details } : { code, message },
+});
 
 /** Maps use case errors to their HTTP status. Anything else is logged and hidden behind a 500. */
 export const handleError: ErrorHandler<AppEnv> = (error, c) => {
   if (error instanceof AppError) {
-    return c.json(errorBody(error.code, error.message), STATUS[error.code]);
+    const details = 'details' in error ? (error.details as Record<string, unknown> | undefined) : undefined;
+
+    return c.json(errorBody(error.code, error.message, details), STATUS[error.code]);
   }
   if (error instanceof HTTPException && error.status < 500) {
     const code = Object.entries(STATUS).find(([, status]) => status === error.status)?.[0] ?? 'invalid';

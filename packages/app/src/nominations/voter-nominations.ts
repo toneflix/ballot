@@ -6,7 +6,7 @@ import type { Election } from '../shared/entities';
 import { ForbiddenError, InvalidInputError, NotFoundError, UnauthenticatedError } from '../shared/errors';
 import type { AppConfig, AuditTrail, Clock, IdGenerator, Notifier } from '../shared/ports';
 import { SecretToken } from '../shared/secret-token';
-import type { NominationSettings, NominationStage, NominationView, Office } from './entities';
+import type { NominationOffice, NominationSettings, NominationStage, NominationView } from './entities';
 import type { NominationWindow } from './nomination-window';
 import type { NominationRepository, NominationRules, NominationSettingsRepository, OfficeReader } from './ports';
 
@@ -24,7 +24,7 @@ export interface HumanProof {
 }
 
 export interface NominationForm {
-  offices: Office[];
+  offices: NominationOffice[];
   nominator: { name: string } | null;
 }
 
@@ -298,7 +298,7 @@ export class VoterNominations {
 
   private async notifyNominee(
     nominee: ListedVoter,
-    office: Office,
+    office: NominationOffice,
     election: Election,
     workspaceName: string,
     token: string,

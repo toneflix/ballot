@@ -362,6 +362,39 @@ mod tests {
     }
 
     #[test]
+    fn only_workspace_registry_roles_edit_the_voter_list() {
+        for (actor, can_view, can_edit) in [
+            (RoleAssignment::workspace(Role::Registrar, WS), true, true),
+            (RoleAssignment::workspace(Role::Admin, WS), true, true),
+            (
+                RoleAssignment::election(Role::ElectionManager, WS, EL),
+                true,
+                false,
+            ),
+            (RoleAssignment::election(Role::Umpire, WS, EL), true, false),
+            (
+                RoleAssignment::election(Role::Observer, WS, EL),
+                false,
+                false,
+            ),
+            (RoleAssignment::system(Role::SuperAdmin), false, false),
+        ] {
+            let actor = std::slice::from_ref(&actor);
+
+            assert_eq!(
+                allowed(actor, Permission::ViewVoterList, &election()),
+                can_view,
+                "{actor:?}"
+            );
+            assert_eq!(
+                allowed(actor, Permission::EditVoterList, &election()),
+                can_edit,
+                "{actor:?}"
+            );
+        }
+    }
+
+    #[test]
     fn umpire_quorum_needs_two() {
         assert!(!UmpireQuorum::can_open(1));
         assert!(UmpireQuorum::can_open(2));

@@ -1,5 +1,15 @@
-import type { Decision, GrantRequest, Permission, RoleAssignment, Scope } from '../access/rbac';
-import type { AuditEventInput, Election, RoleGrant, Session, SignInLink, User, Workspace } from './entities';
+import type { Decision, GrantRequest, Permission, Role, RoleAssignment, Scope } from '../access/rbac';
+import type {
+  AssignedRole,
+  AuditEventInput,
+  Election,
+  RoleAssignmentRecord,
+  RoleGrant,
+  Session,
+  SignInLink,
+  User,
+  Workspace,
+} from './entities';
 import type { Page, PageRequest } from './pagination';
 
 export interface Clock {
@@ -13,6 +23,7 @@ export interface IdGenerator {
 export interface UserRepository {
   findById(id: string): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
+  create(user: User): Promise<void>;
 }
 
 export interface SessionRepository {
@@ -38,6 +49,15 @@ export interface RoleAssignmentRepository {
   forUserAt(userId: string, scope: Scope): Promise<RoleAssignment[]>;
   /** The user's grants, optionally only those held on a workspace or its elections. */
   listForUser(userId: string, page: PageRequest, workspaceId?: string): Promise<Page<RoleGrant>>;
+  findById(id: string): Promise<RoleAssignmentRecord | null>;
+  /** Returns false when the user already holds the role at that scope. */
+  create(assignment: RoleAssignmentRecord): Promise<boolean>;
+  delete(id: string): Promise<void>;
+  /** Roles held on the workspace and its elections, or on one election when `electionId` is given. */
+  listInWorkspace(workspaceId: string, page: PageRequest, electionId?: string): Promise<Page<AssignedRole>>;
+  countAt(role: Role, scopeId: string): Promise<number>;
+  /** True when a user with this email holds any role on the election. */
+  electionRoleHeldByEmail(electionId: string, email: string): Promise<boolean>;
 }
 
 export interface WorkspaceRepository {
@@ -46,6 +66,9 @@ export interface WorkspaceRepository {
   list(page: PageRequest): Promise<Page<Workspace>>;
   /** Workspaces where the user holds any role, at workspace or election scope. */
   listForMember(userId: string, page: PageRequest): Promise<Page<Workspace>>;
+  create(workspace: Workspace): Promise<void>;
+  /** Saves the name, country and phone region; other columns are left alone. */
+  updateProfile(workspace: Workspace): Promise<void>;
 }
 
 export interface ElectionRepository {
@@ -53,6 +76,9 @@ export interface ElectionRepository {
   listForWorkspace(workspaceId: string, page: PageRequest): Promise<Page<Election>>;
   /** Elections in the workspace where the user holds an election-scoped role. */
   listForMember(userId: string, workspaceId: string, page: PageRequest): Promise<Page<Election>>;
+  create(election: Election): Promise<void>;
+  /** Saves the title and schedule; status moves belong to their own use cases. */
+  updateDetails(election: Election): Promise<void>;
 }
 
 export interface AuditTrail {
@@ -107,4 +133,21 @@ export interface AppConfig {
   sessionTtlHours: number;
   signInLinkTtlMinutes: number;
   signInLinksPerHour: number;
+}
+
+export interface StoredFile {
+  body: ReadableStream;
+  contentType: string;
+}
+
+export interface UploadedFile {
+  body: ArrayBuffer;
+  contentType: string;
+}
+
+/** Object storage for uploads such as import files and photos. */
+export interface FileStore {
+  put(key: string, file: UploadedFile): Promise<void>;
+  get(key: string): Promise<StoredFile | null>;
+  delete(key: string): Promise<void>;
 }

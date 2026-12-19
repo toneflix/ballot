@@ -5,11 +5,16 @@ import { registerAuditRoutes } from './audit';
 import { registerAuthRoutes } from './auth';
 import { registerBallotRoutes } from './ballots';
 import { registerBrandingRoutes } from './branding';
+import { registerElectionRoutes } from './elections';
+import { registerElectionVoterRoutes } from './elections-voters';
 import { registerHealthRoutes } from './health';
 import { registerMeRoutes } from './me';
 import { registerNominationRoutes } from './nominations';
+import { registerRegistryRoutes } from './registry';
+import { registerRegistryImportRoutes } from './registry-imports';
 import { registerResultsRoutes } from './results';
 import { registerWorkspaceRoutes } from './workspaces';
+import { registerWorkspaceRoleRoutes } from './workspaces-roles';
 
 /** Every route module. Each feature track adds its own module and one line here. */
 export function registerRoutes(app: OpenAPIHono<AppEnv>) {
@@ -17,6 +22,11 @@ export function registerRoutes(app: OpenAPIHono<AppEnv>) {
   registerAuthRoutes(app);
   registerMeRoutes(app);
   registerWorkspaceRoutes(app);
+  registerWorkspaceRoleRoutes(app);
+  registerElectionRoutes(app);
+  registerElectionVoterRoutes(app);
+  registerRegistryRoutes(app);
+  registerRegistryImportRoutes(app);
   registerAuditRoutes(app);
   registerResultsRoutes(app);
   registerBrandingRoutes(app);

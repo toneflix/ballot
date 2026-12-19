@@ -173,18 +173,11 @@ export class D1VoterListCounter implements VoterListCounter {
   constructor(private readonly db: D1Database) {}
 
   async countEligible(electionId: string): Promise<number | null> {
-    try {
-      const row = await this.db
-        .prepare("SELECT COUNT(*) AS n FROM voter_list_entries WHERE election_id = ? AND status = 'listed'")
-        .bind(electionId)
-        .first<{ n: number }>();
+    const row = await this.db
+      .prepare("SELECT COUNT(*) AS n FROM voter_list_entries WHERE election_id = ? AND status = 'listed'")
+      .bind(electionId)
+      .first<{ n: number }>();
 
-      return row?.n ?? 0;
-    } catch (error) {
-      if (String(error).includes('no such table')) {
-        return null;
-      }
-      throw error;
-    }
+    return row?.n ?? 0;
   }
 }

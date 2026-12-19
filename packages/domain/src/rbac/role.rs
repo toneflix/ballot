@@ -80,6 +80,8 @@ impl Role {
                     ManageRegistry,
                     RunImports,
                     ReadImportStatus,
+                    ViewVoterList,
+                    EditVoterList,
                 ][..],
                 &ELECTION_MANAGEMENT[..],
             ]
@@ -94,6 +96,8 @@ impl Role {
                     ManageRegistry,
                     RunImports,
                     ReadImportStatus,
+                    ViewVoterList,
+                    EditVoterList,
                 ][..],
                 &ELECTION_MANAGEMENT[..],
             ]
@@ -104,9 +108,13 @@ impl Role {
                 ManageRegistry,
                 RunImports,
                 ReadImportStatus,
+                ViewElection,
+                ViewVoterList,
+                EditVoterList,
             ],
             Role::ElectionManager => vec![
                 ViewElection,
+                ViewVoterList,
                 EditBallot,
                 RunNominations,
                 SetAccreditationPolicy,
@@ -116,6 +124,7 @@ impl Role {
             ],
             Role::Umpire => vec![
                 ViewElection,
+                ViewVoterList,
                 ViewAccreditation,
                 ViewParticipation,
                 ReviewIds,
@@ -124,7 +133,7 @@ impl Role {
                 WatchTallies,
                 ViewElectionAudit,
             ],
-            Role::AccreditationOfficer => vec![ViewElection, ReviewIds],
+            Role::AccreditationOfficer => vec![ViewElection, ViewVoterList, ReviewIds],
             Role::Observer => vec![ViewElection, WatchTallies, ViewElectionAudit],
         }
     }

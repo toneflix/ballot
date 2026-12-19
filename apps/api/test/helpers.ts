@@ -41,3 +41,19 @@ export async function signIn(email: string): Promise<string> {
 
   return /ballot_session=([^;]+)/.exec(cookie)?.[1] ?? '';
 }
+
+/** Requests JSON with a session and returns the status and parsed body. */
+export async function call<T = Record<string, unknown>>(
+  path: string,
+  token: string,
+  init: Omit<RequestInit, 'body'> & { body?: unknown } = {},
+): Promise<{ status: number; body: T }> {
+  const response = await api(path, {
+    ...init,
+    token,
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  } as RequestInit & { token: string });
+  const text = await response.text();
+
+  return { status: response.status, body: (text ? JSON.parse(text) : null) as T };
+}

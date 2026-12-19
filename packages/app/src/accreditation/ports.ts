@@ -11,8 +11,6 @@ import type {
   ListedVoter,
   OtpChallenge,
   RosterEntry,
-  StoredFile,
-  UploadedFile,
   VoterPass,
 } from './entities';
 
@@ -76,10 +74,7 @@ export interface IdReviewRepository {
   countPending(electionId: string): Promise<number>;
 }
 
-export interface FileStore {
-  put(key: string, file: UploadedFile): Promise<void>;
-  get(key: string): Promise<StoredFile | null>;
-}
+export type { FileStore } from '../shared/ports';
 
 /** Bot protection on public entry screens. */
 export interface HumanCheck {

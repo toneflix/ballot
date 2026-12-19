@@ -24,6 +24,8 @@ export function decideGrant(input: string): string;
 
 export function electionPublicKey(master_secret: string, election_id: string): string;
 
+export function electionRules(status: string): string;
+
 /**
  * The inclusion proof for `leaf` as JSON, or `null` when the leaf is not in the set.
  */
@@ -41,7 +43,17 @@ export function nominationCheckSecond(input: string): string;
 
 export function nominationStage(input: string): string;
 
+/**
+ * Cleans and checks a batch of members, reading national phone numbers in `region`.
+ */
+export function normalizeMembers(input: string): string;
+
 export function permissionsAt(input: string): string;
+
+/**
+ * Region codes whose national phone numbers the domain core can read.
+ */
+export function phoneRegions(): string;
 
 /**
  * Turns 8 random bytes from the host into a receipt code such as `7KQ2-M9XD-4TRB`.
@@ -76,6 +88,7 @@ export interface InitOutput {
     readonly decideAcross: (a: number, b: number, c: number) => void;
     readonly decideGrant: (a: number, b: number, c: number) => void;
     readonly electionPublicKey: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly electionRules: (a: number, b: number, c: number) => void;
     readonly merkleProof: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly merkleRoot: (a: number, b: number, c: number) => void;
     readonly minUmpires: () => number;
@@ -83,7 +96,9 @@ export interface InitOutput {
     readonly nominationCheckNew: (a: number, b: number, c: number) => void;
     readonly nominationCheckSecond: (a: number, b: number, c: number) => void;
     readonly nominationStage: (a: number, b: number, c: number) => void;
+    readonly normalizeMembers: (a: number, b: number, c: number) => void;
     readonly permissionsAt: (a: number, b: number, c: number) => void;
+    readonly phoneRegions: (a: number) => void;
     readonly receiptCode: (a: number, b: number, c: number) => void;
     readonly receiptHash: (a: number, b: number, c: number) => void;
     readonly recount: (a: number, b: number, c: number) => void;

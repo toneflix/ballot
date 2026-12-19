@@ -1,4 +1,4 @@
-import type { BallotOffice, BallotSheet, BallotSheetReader, Office, OfficeReader } from '@ballot/app';
+import type { BallotOffice, BallotSheet, BallotSheetReader, NominationOffice, OfficeReader } from '@ballot/app';
 import { toBool } from '../rows';
 
 /** Upper bounds on one ballot. An alumni election is far below both. */
@@ -62,7 +62,7 @@ export class D1BallotSheetReader implements BallotSheetReader, OfficeReader {
     };
   }
 
-  async findById(id: string): Promise<Office | null> {
+  async findById(id: string): Promise<NominationOffice | null> {
     const row = await this.db
       .prepare('SELECT id, election_id, title FROM offices WHERE id = ?')
       .bind(id)
@@ -71,7 +71,7 @@ export class D1BallotSheetReader implements BallotSheetReader, OfficeReader {
     return row ? { id: row.id, electionId: row.election_id, title: row.title } : null;
   }
 
-  async listForElection(electionId: string, limit: number): Promise<Office[]> {
+  async listForElection(electionId: string, limit: number): Promise<NominationOffice[]> {
     const { results } = await this.db
       .prepare('SELECT id, election_id, title FROM offices WHERE election_id = ? ORDER BY position, id LIMIT ?')
       .bind(electionId, limit)

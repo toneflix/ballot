@@ -59,7 +59,7 @@ export interface NominationCounts {
   approved: number;
 }
 
-export interface Office {
+export interface NominationOffice {
   id: string;
   electionId: string;
   title: string;

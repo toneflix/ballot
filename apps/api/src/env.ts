@@ -1,5 +1,5 @@
 import type { BallotBox, QueuedMessage } from '@ballot/adapters-cloudflare';
-import type { Authenticated } from '@ballot/app';
+import type { Authenticated, ImportQueueMessage } from '@ballot/app';
 import type { Services } from './services';
 
 export interface Bindings {
@@ -20,7 +20,7 @@ export interface Bindings {
   TURNSTILE_SECRET_KEY?: string;
   DB: D1Database;
   FILES: R2Bucket;
-  IMPORTS: Queue;
+  IMPORTS: Queue<ImportQueueMessage>;
   NOTIFICATIONS: Queue<QueuedMessage>;
   BALLOT_BOX: DurableObjectNamespace<BallotBox>;
 }
