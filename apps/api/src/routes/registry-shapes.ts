@@ -6,9 +6,9 @@ import {
   IMPORT_TARGETS,
   type ImportJob,
   type ImportRow,
-  type ListedVoter,
   type Member,
   type RegistrySummary,
+  type VoterListMember,
 } from '@ballot/app';
 import { z } from '@hono/zod-openapi';
 
@@ -150,7 +150,7 @@ export const RegistryPresent = {
     no_contact: summary.noContact,
   }),
 
-  voter: (voter: ListedVoter) => ({
+  voter: (voter: VoterListMember) => ({
     id: voter.id,
     election_id: voter.electionId,
     member_id: voter.memberId,

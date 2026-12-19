@@ -92,8 +92,32 @@ export interface SignInLinkMessage {
   expiresAt: string;
 }
 
+/** A one-time code for a voter, sent by email or SMS. */
+export interface AccessCodeMessage {
+  channel: 'email' | 'sms';
+  to: string;
+  name: string;
+  code: string;
+  electionTitle: string;
+  workspaceName: string;
+  expiresAt: string;
+}
+
+/** Tells a nominee they were nominated, with the link to accept or decline. */
+export interface NominationNoticeMessage {
+  channel: 'email' | 'sms';
+  to: string;
+  name: string;
+  officeTitle: string;
+  electionTitle: string;
+  workspaceName: string;
+  url: string;
+}
+
 export interface Notifier {
   sendSignInLink(message: SignInLinkMessage): Promise<void>;
+  sendAccessCode(message: AccessCodeMessage): Promise<void>;
+  sendNominationNotice(message: NominationNoticeMessage): Promise<void>;
 }
 
 /** The domain authorizer. Every permission question goes through it. */
@@ -112,13 +136,18 @@ export interface AppConfig {
 }
 
 export interface StoredFile {
+  body: ReadableStream;
+  contentType: string;
+}
+
+export interface UploadedFile {
   body: ArrayBuffer;
   contentType: string;
 }
 
 /** Object storage for uploads such as import files and photos. */
 export interface FileStore {
-  put(key: string, body: ArrayBuffer, contentType: string): Promise<void>;
+  put(key: string, file: UploadedFile): Promise<void>;
   get(key: string): Promise<StoredFile | null>;
   delete(key: string): Promise<void>;
 }

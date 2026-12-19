@@ -22,17 +22,23 @@ impl AuditChain {
 
     /// Checks that every hash in `links` follows from the one before it.
     pub fn verify(links: &[(Value, String)]) -> bool {
-        let mut prev = Self::GENESIS.to_string();
+        Self::first_break(Self::GENESIS, links).is_none()
+    }
 
-        for (event, hash) in links {
+    /// Index of the first link whose hash does not follow from `prev_hash` and the links before it, so a
+    /// long chain can be checked in slices.
+    pub fn first_break(prev_hash: &str, links: &[(Value, String)]) -> Option<usize> {
+        let mut prev = prev_hash.to_string();
+
+        for (index, (event, hash)) in links.iter().enumerate() {
             let expected = Self::link(&prev, event);
             if &expected != hash {
-                return false;
+                return Some(index);
             }
             prev = expected;
         }
 
-        true
+        None
     }
 }
 
@@ -69,5 +75,22 @@ mod tests {
             (first, first_hash),
             (json!({ "action": "tampered" }), second_hash),
         ]));
+    }
+
+    #[test]
+    fn first_break_checks_a_slice_from_its_previous_hash() {
+        let first = json!({ "action": "a" });
+        let second = json!({ "action": "b" });
+        let first_hash = AuditChain::link(AuditChain::GENESIS, &first);
+        let second_hash = AuditChain::link(&first_hash, &second);
+
+        assert_eq!(
+            AuditChain::first_break(&first_hash, &[(second.clone(), second_hash.clone())]),
+            None
+        );
+        assert_eq!(
+            AuditChain::first_break(AuditChain::GENESIS, &[(second, second_hash)]),
+            Some(0)
+        );
     }
 }

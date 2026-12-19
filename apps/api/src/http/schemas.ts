@@ -79,6 +79,22 @@ export const ElectionSummarySchema = z
   })
   .openapi('ElectionSummary');
 
+export const AuditEventSchema = z
+  .object({
+    seq: z.number().int(),
+    id: z.string(),
+    actor_id: z.string().nullable(),
+    actor_name: z.string().nullable(),
+    action: z.string().openapi({ example: 'auth.session_started' }),
+    target_type: z.string(),
+    target_id: z.string().nullable(),
+    payload: z.record(z.string(), z.unknown()),
+    occurred_at: z.string(),
+    prev_hash: z.string(),
+    hash: z.string(),
+  })
+  .openapi('AuditEvent');
+
 export const errorResponses = {
   401: { description: 'Not signed in.', content: { 'application/json': { schema: ErrorSchema } } },
   403: { description: 'Signed in without access.', content: { 'application/json': { schema: ErrorSchema } } },

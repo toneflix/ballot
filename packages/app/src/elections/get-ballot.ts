@@ -1,7 +1,7 @@
 import type { User } from '../shared/entities';
 import { BallotLimits } from './ballot-limits';
 import type { ElectionFinder } from './election-finder';
-import type { BallotOffice } from './entities';
+import type { OfficeWithCandidates } from './entities';
 import type { CandidateRepository, OfficeRepository } from './ports';
 
 /** The election's offices, each with its candidates, in ballot order. */
@@ -12,7 +12,7 @@ export class GetBallot {
     private readonly candidates: CandidateRepository,
   ) {}
 
-  async execute(user: User, electionId: string): Promise<BallotOffice[]> {
+  async execute(user: User, electionId: string): Promise<OfficeWithCandidates[]> {
     const election = await this.finder.find(user, electionId, 'view_election');
     const [offices, candidates] = await Promise.all([
       this.offices.listForElection(election.id, BallotLimits.MAX_OFFICES),

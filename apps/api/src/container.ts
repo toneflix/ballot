@@ -1,5 +1,6 @@
 import {
   CloudflareImportQueue,
+  D1AuditLog,
   D1AuditTrail,
   D1CandidateRepository,
   D1ElectionRepository,
@@ -14,10 +15,10 @@ import {
   D1UserRepository,
   D1VoterListRepository,
   D1WorkspaceRepository,
-  LogNotifier,
   R2FileStore,
   SystemClock,
   UuidV7,
+  WasmAuditChainChecker,
   WasmAuthorizer,
   WasmElectionRulebook,
   WasmMemberNormalizer,
@@ -47,6 +48,7 @@ import {
   ListMyRoles,
   ListRoleAssignments,
   ListSystemPermissions,
+  ListWorkspaceAudit,
   ListWorkspaceElections,
   ListWorkspaces,
   ManageCandidates,
@@ -62,18 +64,18 @@ import {
   StartSession,
   UpdateElection,
   UpdateWorkspace,
+  VerifyAuditChain,
   VoterList,
 } from '@ballot/app';
 import type { Bindings } from './env';
+import { notifierConfig } from './notifier';
 import type { Services } from './services';
+import { buildVotingServices } from './voting-services';
 
 const authorizer = new WasmAuthorizer();
 const rulebook = new WasmElectionRulebook();
 const normalizer = new WasmMemberNormalizer();
 const mapper = new ColumnMapper();
-
-/** Environments whose logs may show sign-in links. */
-const LOCAL_ENVIRONMENTS = new Set(['development', 'test']);
 
 /** Wires the Cloudflare adapters into the use cases. */
 export function buildServices(env: Bindings): Services {
@@ -113,18 +115,12 @@ export function buildServices(env: Bindings): Services {
   const importAccess = new ImportAccess(importJobs, access);
   const keepBoth = new KeepBothPolicy(importRows);
   const importSource = new ImportSource(files);
+  const auditLog = new D1AuditLog(env.DB);
+  const notifier = notifierConfig(env).forRequests(env.NOTIFICATIONS);
 
   return {
     authenticate: new Authenticate(sessions, users, clock),
-    requestSignInLink: new RequestSignInLink(
-      users,
-      links,
-      new LogNotifier(LOCAL_ENVIRONMENTS.has(env.ENVIRONMENT)),
-      audit,
-      ids,
-      clock,
-      config,
-    ),
+    requestSignInLink: new RequestSignInLink(users, links, notifier, audit, ids, clock, config),
     startSession: new StartSession(links, sessions, users, audit, ids, clock, config),
     endSession: new EndSession(sessions, audit),
     listMyRoles: new ListMyRoles(assignments),
@@ -200,5 +196,8 @@ export function buildServices(env: Bindings): Services {
       ids,
       clock,
     ),
+    listWorkspaceAudit: new ListWorkspaceAudit(getWorkspace, auditLog, access),
+    verifyAuditChain: new VerifyAuditChain(getWorkspace, auditLog, new WasmAuditChainChecker(), access),
+    voting: buildVotingServices(env, { config, clock, ids, elections, workspaces, access, audit, notifier }),
   };
 }

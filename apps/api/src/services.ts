@@ -14,6 +14,7 @@ import type {
   ListMyRoles,
   ListRoleAssignments,
   ListSystemPermissions,
+  ListWorkspaceAudit,
   ListWorkspaceElections,
   ListWorkspaces,
   ManageCandidates,
@@ -30,9 +31,11 @@ import type {
   StartSession,
   UpdateElection,
   UpdateWorkspace,
+  VerifyAuditChain,
   VoterList,
 } from '@ballot/app';
 import type { Bindings } from './env';
+import type { VotingServices } from './voting-services';
 
 /** The use cases routes can call. Built per request by the Worker entry, so route code never touches adapters. */
 export interface Services {
@@ -68,6 +71,9 @@ export interface Services {
   listImports: ListImports;
   importProblemReport: ImportProblemReport;
   processImportBatch: ProcessImportBatch;
+  listWorkspaceAudit: ListWorkspaceAudit;
+  verifyAuditChain: VerifyAuditChain;
+  voting: VotingServices;
 }
 
 export type ServicesFactory = (env: Bindings) => Services;

@@ -22,6 +22,18 @@ export default [
       route('roles', 'routes/workspace/roles.tsx'),
       route('audit', 'routes/workspace/audit.tsx'),
       route('settings', 'routes/workspace/settings.tsx'),
+      route('elections/:election/umpire', 'routes/workspace/umpire.tsx'),
+      route('elections/:election/nominations', 'routes/workspace/nominations.tsx'),
     ]),
+  ]),
+  ...prefix('vote/:election', [
+    index('routes/vote/accredit.tsx'),
+    route('code/:challenge', 'routes/vote/code.tsx'),
+    route('id-review', 'routes/vote/id-review.tsx'),
+    route('ballot', 'routes/vote/ballot.tsx'),
+    route('receipt', 'routes/vote/receipt.tsx'),
+    route('nominate', 'routes/vote/nominate.tsx'),
+    route('nominations/respond', 'routes/vote/respond.tsx'),
+    route('nominations/:nomination', 'routes/vote/second.tsx'),
   ]),
 ] satisfies RouteConfig;

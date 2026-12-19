@@ -4,7 +4,7 @@ import type { Election, User } from '../shared/entities';
 import { InvalidInputError, NotFoundError } from '../shared/errors';
 import type { Page, PageRequest } from '../shared/pagination';
 import type { AuditTrail, Clock, IdGenerator } from '../shared/ports';
-import type { ListedVoter } from './entities';
+import type { VoterListMember } from './entities';
 import type { MemberRepository, VoterListRepository } from './ports';
 
 /** Who may vote in an election: members of the workspace registry, listed until the list locks. */
@@ -22,7 +22,7 @@ export class VoterList {
     private readonly clock: Clock,
   ) {}
 
-  async list(user: User, electionId: string, page: PageRequest, search?: string): Promise<Page<ListedVoter>> {
+  async list(user: User, electionId: string, page: PageRequest, search?: string): Promise<Page<VoterListMember>> {
     const election = await this.finder.find(user, electionId, 'view_voter_list');
 
     return this.voters.list(election.id, page, search?.trim() || undefined);

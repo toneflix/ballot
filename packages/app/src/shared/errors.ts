@@ -31,7 +31,7 @@ export class InvalidInputError extends AppError {
   readonly code = 'invalid';
 
   constructor(
-    message: string,
+    message?: string,
     readonly details?: Record<string, unknown>,
   ) {
     super(message);

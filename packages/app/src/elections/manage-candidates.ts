@@ -63,7 +63,7 @@ export class ManageCandidates {
     }
 
     const updated = { ...candidate, photoKey: `candidates/${candidate.id}/photo` };
-    await this.files.put(updated.photoKey, body, contentType);
+    await this.files.put(updated.photoKey, { body, contentType });
     await this.candidates.update(updated);
     await this.record(user, election.workspaceId, 'candidate.photo_set', updated);
 

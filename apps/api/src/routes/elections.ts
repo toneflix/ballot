@@ -4,7 +4,6 @@ import { Present } from '../http/presenters';
 import { requireSession } from '../http/require-session';
 import { ElectionSummarySchema, errorResponses, json } from '../http/schemas';
 import {
-  BallotOfficeSchema,
   CandidateChangesSchema,
   CandidateInputSchema,
   CandidateParams,
@@ -16,6 +15,7 @@ import {
   OfficeInputSchema,
   OfficeParams,
   OfficeSchema,
+  OfficeWithCandidatesSchema,
 } from './elections-shapes';
 
 const session = { security: [{ session: [] }], middleware: [requireSession] };
@@ -79,7 +79,7 @@ const getBallot = createRoute({
   ...session,
   request: { params: ElectionParams },
   responses: {
-    200: json(z.object({ offices: z.array(BallotOfficeSchema) }).openapi('Ballot'), 'The ballot.'),
+    200: json(z.object({ offices: z.array(OfficeWithCandidatesSchema) }).openapi('Ballot'), 'The ballot.'),
     401: errorResponses[401],
     404: errorResponses[404],
   },
@@ -223,7 +223,7 @@ export function registerElectionRoutes(app: OpenAPIHono<AppEnv>) {
   app.openapi(getBallot, async (c) => {
     const offices = await c.var.services.getBallot.execute(c.var.auth.user, c.req.valid('param').election);
 
-    return c.json({ offices: offices.map(ElectionPresent.ballotOffice) }, 200);
+    return c.json({ offices: offices.map(ElectionPresent.officeWithCandidates) }, 200);
   });
 
   app.openapi(addOffice, async (c) => {

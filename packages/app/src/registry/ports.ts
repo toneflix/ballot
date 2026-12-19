@@ -1,13 +1,13 @@
 import type { Page, PageRequest } from '../shared/pagination';
 import type {
   KeyMatch,
-  ListedVoter,
   MatchKeys,
   Member,
   MemberInput,
   MemberRecord,
   RegistrySummary,
   VoterListEntry,
+  VoterListMember,
 } from './entities';
 import type { ImportJob, ImportRow, ImportRowFilter, RowCheck, StagedRow } from './import/entities';
 import type { EarlierRow } from './import/row-classifier';
@@ -31,7 +31,7 @@ export interface MemberRepository {
 
 export interface VoterListRepository {
   findById(id: string): Promise<VoterListEntry | null>;
-  list(electionId: string, page: PageRequest, search?: string): Promise<Page<ListedVoter>>;
+  list(electionId: string, page: PageRequest, search?: string): Promise<Page<VoterListMember>>;
   countListed(electionId: string): Promise<number>;
   /** Lists the given members of the workspace, relisting removed ones. Returns how many were listed. */
   addMembers(

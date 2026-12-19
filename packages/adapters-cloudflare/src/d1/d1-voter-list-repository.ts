@@ -1,4 +1,4 @@
-import type { ListedVoter, Page, PageRequest, VoterListEntry, VoterListRepository, VoterStatus } from '@ballot/app';
+import type { Page, PageRequest, VoterListEntry, VoterListMember, VoterListRepository, VoterStatus } from '@ballot/app';
 import { Pagination } from '@ballot/app';
 import { likePattern, pageBinds } from './rows';
 
@@ -34,7 +34,7 @@ export class D1VoterListRepository implements VoterListRepository {
     return row ? toEntry(row) : null;
   }
 
-  async list(electionId: string, page: PageRequest, search?: string): Promise<Page<ListedVoter>> {
+  async list(electionId: string, page: PageRequest, search?: string): Promise<Page<VoterListMember>> {
     const [cursor, limit] = pageBinds(page);
     const { results } = await this.db
       .prepare(

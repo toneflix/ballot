@@ -75,7 +75,7 @@ export class StartImport {
       updatedAt: now,
     };
 
-    await this.files.put(job.fileKey, input.bytes.slice().buffer, CONTENT_TYPES[format]);
+    await this.files.put(job.fileKey, { body: input.bytes.slice().buffer, contentType: CONTENT_TYPES[format] });
     await this.jobs.create(job);
     await this.audit.record({
       actorId: user.id,

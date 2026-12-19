@@ -1,10 +1,14 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
+import { registerAccreditationRoutes } from './accreditation';
+import { registerAuditRoutes } from './audit';
 import { registerAuthRoutes } from './auth';
+import { registerBallotRoutes } from './ballots';
 import { registerElectionRoutes } from './elections';
 import { registerElectionVoterRoutes } from './elections-voters';
 import { registerHealthRoutes } from './health';
 import { registerMeRoutes } from './me';
+import { registerNominationRoutes } from './nominations';
 import { registerRegistryRoutes } from './registry';
 import { registerRegistryImportRoutes } from './registry-imports';
 import { registerWorkspaceRoutes } from './workspaces';
@@ -21,4 +25,8 @@ export function registerRoutes(app: OpenAPIHono<AppEnv>) {
   registerElectionVoterRoutes(app);
   registerRegistryRoutes(app);
   registerRegistryImportRoutes(app);
+  registerAuditRoutes(app);
+  registerAccreditationRoutes(app);
+  registerBallotRoutes(app);
+  registerNominationRoutes(app);
 }

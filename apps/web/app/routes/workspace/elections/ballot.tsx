@@ -81,7 +81,7 @@ function OfficeCard({
   editable,
   error,
 }: {
-  office: Schemas['BallotOffice'];
+  office: Schemas['OfficeWithCandidates'];
   editable: boolean;
   error: string | null;
 }) {

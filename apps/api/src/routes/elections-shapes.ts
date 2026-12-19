@@ -1,4 +1,4 @@
-import type { BallotOffice, Candidate, ElectionView, Office } from '@ballot/app';
+import type { Candidate, ElectionView, Office, OfficeWithCandidates } from '@ballot/app';
 import { z } from '@hono/zod-openapi';
 import { Present } from '../http/presenters';
 import { ElectionSummarySchema, PermissionSchema } from '../http/schemas';
@@ -65,7 +65,9 @@ export const OfficeSchema = z
   })
   .openapi('Office');
 
-export const BallotOfficeSchema = OfficeSchema.extend({ candidates: z.array(CandidateSchema) }).openapi('BallotOffice');
+export const OfficeWithCandidatesSchema = OfficeSchema.extend({ candidates: z.array(CandidateSchema) }).openapi(
+  'OfficeWithCandidates',
+);
 
 export const CandidateInputSchema = z
   .object({
@@ -108,7 +110,7 @@ export const ElectionPresent = {
     position: candidate.position,
   }),
 
-  ballotOffice: (office: BallotOffice) => ({
+  officeWithCandidates: (office: OfficeWithCandidates) => ({
     ...ElectionPresent.office(office),
     candidates: office.candidates.map(ElectionPresent.candidate),
   }),

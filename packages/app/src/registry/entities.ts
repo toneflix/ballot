@@ -83,6 +83,6 @@ export interface VoterListEntry {
   createdAt: string;
 }
 
-export interface ListedVoter extends VoterListEntry {
+export interface VoterListMember extends VoterListEntry {
   member: Pick<Member, 'fullName' | 'email' | 'phone' | 'externalRef'>;
 }

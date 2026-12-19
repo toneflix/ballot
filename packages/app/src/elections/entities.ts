@@ -20,7 +20,7 @@ export interface Candidate {
   createdAt: string;
 }
 
-export interface BallotOffice extends Office {
+export interface OfficeWithCandidates extends Office {
   candidates: Candidate[];
 }
 

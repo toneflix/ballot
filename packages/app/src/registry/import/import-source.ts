@@ -14,7 +14,9 @@ export class ImportSource {
       throw new InvalidInputError('The uploaded file is no longer available. Upload it again.');
     }
 
-    return ImportFile.read(job.format, new Uint8Array(file.body), sheet ?? job.sheet);
+    const bytes = new Uint8Array(await new Response(file.body).arrayBuffer());
+
+    return ImportFile.read(job.format, bytes, sheet ?? job.sheet);
   }
 
   /** Deletes the stored file once its rows are committed or the import is cancelled. */
