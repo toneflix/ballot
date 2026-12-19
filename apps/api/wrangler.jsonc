@@ -7,26 +7,17 @@
   "minify": true,
   // Daily clean-up of expired sessions and sign-in links; every five minutes, closing and interim commitments.
   "triggers": { "crons": ["17 3 * * *", "*/5 * * * *"] },
+  // Variables set in the dashboard (APP_URL, drivers, senders) survive deploys; only those listed below are replaced.
+  "keep_vars": true,
   "vars": {
     "ENVIRONMENT": "production",
-    // Required: the app's public URL. Used for CORS and for links in emails.
-    "APP_URL": "",
     "SESSION_TTL_HOURS": "12",
     "SIGN_IN_LINK_TTL_MINUTES": "15",
     "SIGN_IN_LINKS_PER_HOUR": "3",
-    // Notification drivers: EMAIL_DRIVER is log or resend; SMS_DRIVER is log, kudisms or africastalking.
-    "EMAIL_DRIVER": "log",
-    "SMS_DRIVER": "log",
     // queue sends through the notifications queue with retries; inline sends during the request.
-    "NOTIFICATIONS_MODE": "queue",
-    // Sender for Resend, such as "Ballot <no-reply@ballot.example.org>", on a domain verified with Resend.
-    "EMAIL_FROM": "",
-    // Approved sender ID for Kudisms (required) or Africa's Talking (optional).
-    "SMS_SENDER_ID": "",
-    // Africa's Talking app username; "sandbox" uses their sandbox.
-    "AFRICASTALKING_USERNAME": ""
+    "NOTIFICATIONS_MODE": "queue"
   },
-  // Control data. Wrangler provisions the database on first deploy when no id is set.
+  // Control data. Wrangler provisions the database, bucket and queues on first deploy when no id is set.
   "d1_databases": [
     {
       "binding": "DB",
@@ -56,8 +47,7 @@
     "bindings": [{ "name": "BALLOT_BOX", "class_name": "BallotBox" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BallotBox"] }]
-  // Secrets, set with `wrangler secret put`: TURNSTILE_SECRET_KEY, EMAIL_API_KEY (Resend), SMS_API_KEY (Kudisms
-  // token or Africa's Talking API key), and RESULT_SIGNING_KEY (at least 32 random bytes; every election's signing
-  // key derives from it, so never rotate it while an election's results still need verifying). Without
-  // TURNSTILE_SECRET_KEY the bot check passes only when ENVIRONMENT is development or test, and fails everywhere else.
+  // Set in the dashboard, see docs/deploy.md. Variables: APP_URL (required), EMAIL_DRIVER, SMS_DRIVER, EMAIL_FROM,
+  // SMS_SENDER_ID, AFRICASTALKING_USERNAME. Secrets: RESULT_SIGNING_KEY (required), TURNSTILE_SECRET_KEY,
+  // EMAIL_API_KEY, SMS_API_KEY.
 }

@@ -1,4 +1,5 @@
 import { createRequestHandler } from 'react-router';
+import { ApiProxy, type ProxyEnv } from './api-proxy';
 
 const handler = createRequestHandler(() => import('virtual:react-router/server-build'), import.meta.env.MODE);
 
@@ -11,7 +12,13 @@ const SECURITY_HEADERS = {
 };
 
 export default {
-  async fetch(request: Request) {
+  async fetch(request: Request, env: ProxyEnv) {
+    const api = new ApiProxy(env);
+
+    if (api.handles(request)) {
+      return api.forward(request);
+    }
+
     const response = await handler(request);
 
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {

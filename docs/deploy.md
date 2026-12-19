@@ -1,0 +1,144 @@
+# Deploying from the Cloudflare dashboard
+
+Ballot runs as two Workers built straight from this repository by Workers Builds:
+
+| Worker       | Folder     | What it does                                                                          |
+| ------------ | ---------- | ------------------------------------------------------------------------------------- |
+| `ballot-api` | `apps/api` | The API, its D1 database, R2 bucket, queues, crons and the ballot box Durable Object. |
+| `ballot-web` | `apps/web` | The app. Serves the static SPA (or SSR) and hands `/api/*` to `ballot-api`.           |
+
+Every push to `main` rebuilds and deploys both. Resources are provisioned and D1 migrations are applied by the
+deploy commands, so after the one-time setup below nothing needs to be run by hand.
+
+## 1. Create the API token (once)
+
+The token Workers Builds generates by default cannot create D1 databases or queues, so the first API build would
+fail. Create one that can, before connecting the repository:
+
+1. **My Profile > API Tokens > Create Token**, start from the **Edit Cloudflare Workers** template.
+2. Add **Account > D1 > Edit** and **Account > Queues > Edit**. The template already has Workers Scripts, R2,
+   KV, Routes, Account Settings, User Details and Memberships.
+3. Limit it to your account and save.
+
+Pick this token in the **API token** field of both Workers' build settings.
+
+## 2. Create `ballot-api` first
+
+**Workers & Pages > Create > Import a repository**, choose `toneflix/ballot`, then fill in:
+
+| Field                              | Value                      |
+| ---------------------------------- | -------------------------- |
+| Project name (Worker name)         | `ballot-api`               |
+| Production branch                  | `main`                     |
+| Root directory (advanced)          | `apps/api`                 |
+| Build command                      | _(leave empty)_            |
+| Deploy command                     | `pnpm run deploy`          |
+| Builds for non-production branches | Off                        |
+| API token                          | The token from step 1      |
+| Build watch paths: include         | `apps/api/*`, `packages/*` |
+
+The Worker name must match `name` in `apps/api/wrangler.jsonc` (`ballot-api`). Use `pnpm run deploy`, not
+`pnpm deploy`, which is a different pnpm command. Non-production builds stay off because previews share the
+production database.
+
+`pnpm run deploy` runs [`apps/api/scripts/deploy.sh`](../apps/api/scripts/deploy.sh):
+
+- On the first build the `ballot` database does not exist yet, so it runs `wrangler deploy` first. Wrangler
+  creates the D1 database `ballot`, the R2 bucket `ballot-files` and the queues `ballot-imports` and
+  `ballot-notifications` from the bindings in `wrangler.jsonc` (no ids are committed), registers the queue
+  consumers and crons, and creates the `BallotBox` Durable Object class. It then applies every migration in
+  `apps/api/migrations`. Cloudflare creates the dead-letter queue `ballot-dead-letters` the first time a consumer
+  names it.
+- On every later build it applies pending migrations first, then deploys, so new code never meets an old schema.
+  Applied migrations are tracked in the database's `d1_migrations` table, so each runs once.
+
+Then set the API's variables and secrets (section 4). Saving them deploys the Worker again; no rebuild is needed.
+
+## 3. Create `ballot-web`
+
+Same import, with:
+
+| Field                              | Value                       |
+| ---------------------------------- | --------------------------- |
+| Project name (Worker name)         | `ballot-web`                |
+| Production branch                  | `main`                      |
+| Root directory (advanced)          | `apps/web`                  |
+| Build command                      | `pnpm run build`            |
+| Deploy command                     | `pnpm exec wrangler deploy` |
+| Builds for non-production branches | Off                         |
+| API token                          | The token from step 1       |
+| Build watch paths: include         | `apps/web/*`, `packages/*`  |
+
+Add the build variables from section 4 **before** the first build, because Vite writes them into the bundle.
+If the first build ran without them, add them and choose **Retry build**.
+
+`ballot-api` must exist first: `ballot-web` has a service binding to it and forwards `/api/*` there, so the app
+and API share one origin on `workers.dev` or any custom domain. The session cookie is `SameSite=Strict` and needs
+that. No route on the API is needed.
+
+To serve the app from your own domain, add it under **ballot-web > Settings > Domains & Routes > Add > Custom
+domain**, then set the API's `APP_URL` to it.
+
+### SPA or SSR
+
+The default build is a static SPA: only `/api/*` runs the Worker, everything else is served from assets. To
+server-render instead, add the build variable `BALLOT_SSR` = `1` and retry the build. The commands stay the same:
+`pnpm run build` builds for whichever mode is set, and `wrangler deploy` picks up the matching configuration.
+
+## 4. Variables and secrets
+
+There are three places to set things. **Build variables** only exist while the build runs. **Variables** and
+**Secrets** are what the running Worker reads. Setting one does not set the other.
+
+- Build variables: _Worker > Settings > Build > Build variables and secrets_
+- Variables: _Worker > Settings > Variables and Secrets > Add_, type **Text**
+- Secrets: _Worker > Settings > Variables and Secrets > Add_, type **Secret**
+
+### `ballot-api`
+
+| Name                      | Where    | Required                        | Value                                                                                                                                                     |
+| ------------------------- | -------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`                 | Variable | Yes                             | The app's public URL, such as `https://ballot-web.<subdomain>.workers.dev` or your domain.                                                                |
+| `RESULT_SIGNING_KEY`      | Secret   | Yes                             | At least 32 random bytes, such as the output of `openssl rand -hex 32`. Never change it once results are published: every election's key derives from it. |
+| `TURNSTILE_SECRET_KEY`    | Secret   | Yes, for voters to get codes    | Turnstile widget secret key. Without it, code requests are refused in production.                                                                         |
+| `EMAIL_DRIVER`            | Variable | For real email                  | `resend`. Defaults to `log`, which only writes to the Worker log.                                                                                         |
+| `EMAIL_FROM`              | Variable | With `resend`                   | Sender on a domain verified with Resend, such as `Ballot <no-reply@example.org>`.                                                                         |
+| `EMAIL_API_KEY`           | Secret   | With `resend`                   | Resend API key.                                                                                                                                           |
+| `SMS_DRIVER`              | Variable | For real SMS                    | `kudisms` or `africastalking`. Defaults to `log`.                                                                                                         |
+| `SMS_SENDER_ID`           | Variable | With `kudisms`                  | Approved sender ID. Optional for Africa's Talking.                                                                                                        |
+| `SMS_API_KEY`             | Secret   | With `kudisms`/`africastalking` | Kudisms token or Africa's Talking API key.                                                                                                                |
+| `AFRICASTALKING_USERNAME` | Variable | With `africastalking`           | App username; `sandbox` uses their sandbox.                                                                                                               |
+
+These survive every deploy: `wrangler.jsonc` sets `keep_vars`, and Wrangler never removes secrets.
+
+The following live in `apps/api/wrangler.jsonc` and are reset to those values on each deploy, so change them in
+the repository, not the dashboard: `ENVIRONMENT` (`production`), `SESSION_TTL_HOURS` (`12`),
+`SIGN_IN_LINK_TTL_MINUTES` (`15`), `SIGN_IN_LINKS_PER_HOUR` (`3`) and `NOTIFICATIONS_MODE` (`queue`).
+
+The API needs no build variables.
+
+### `ballot-web`
+
+| Name                      | Where          | Required        | Value                                                                                |
+| ------------------------- | -------------- | --------------- | ------------------------------------------------------------------------------------ |
+| `VITE_TURNSTILE_SITE_KEY` | Build variable | Yes, for voters | Turnstile widget site key. Public: it ends up in the page.                           |
+| `BALLOT_SSR`              | Build variable | No              | `1` to server-render. Leave unset for the static SPA.                                |
+| `VITE_API_URL`            | Build variable | No              | Leave unset: the app calls `/api`. Only for an API on another host of the same site. |
+
+The app has no runtime variables or secrets. Never put a secret in a `VITE_` variable.
+
+### Turnstile
+
+Create one widget under **Turnstile > Add widget** and list the hostname the app is served from (the
+`workers.dev` host and any custom domain). Its site key goes to `ballot-web`, its secret key to `ballot-api`.
+
+## What happens on a push to `main`
+
+1. Workers Builds clones the repository and installs dependencies with pnpm (the version comes from
+   `packageManager` in the root `package.json`). The Wasm package and API client are committed, so no Rust is
+   needed.
+2. `ballot-api` (if `apps/api` or `packages` changed): pending migrations, then deploy.
+3. `ballot-web` (if `apps/web` or `packages` changed): build, then deploy.
+
+Build logs are under _Worker > Deployments > View build_. A failed migration stops the API build before the new
+code is deployed.

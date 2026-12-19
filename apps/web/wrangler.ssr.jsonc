@@ -1,8 +1,10 @@
 {
-  // SSR deployment, used when building with BALLOT_SSR=1: a Worker renders each request.
+  // SSR deployment, used when building with BALLOT_SSR=1: a Worker renders each request and hands /api/* to the
+  // ballot-api Worker.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ballot-web",
   "main": "./workers/app.ts",
   "compatibility_date": "2026-12-01",
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "services": [{ "binding": "API", "service": "ballot-api" }]
 }

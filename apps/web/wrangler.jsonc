@@ -1,11 +1,15 @@
 {
-  // SPA deployment: static assets only, every unknown path serves index.html.
-  // Route <app domain>/api/* to the ballot-api Worker so the session cookie stays same-origin.
+  // SPA deployment: static assets, every unknown path serves index.html. Only /api/* runs the Worker, which hands
+  // it to the ballot-api Worker so the app and API share one origin.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ballot-web",
+  "main": "./workers/spa.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "build/client",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "services": [{ "binding": "API", "service": "ballot-api" }]
 }
