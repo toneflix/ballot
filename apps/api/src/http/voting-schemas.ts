@@ -1,5 +1,6 @@
 import {
   ACCREDITATION_METHODS,
+  BallotLimits,
   CODE_CHANNELS,
   ELECTION_STATUSES,
   ID_REVIEW_STATUSES,
@@ -241,5 +242,9 @@ export const NominationRequestSchema = z
 export const InvitationTokenSchema = z.object({ token: z.string().min(1).max(200) }).openapi('InvitationToken');
 
 export const InvitationAnswerSchema = z
-  .object({ token: z.string().min(1).max(200), accept: z.boolean(), statement: z.string().trim().max(3000).optional() })
+  .object({
+    token: z.string().min(1).max(200),
+    accept: z.boolean(),
+    statement: z.string().trim().max(BallotLimits.MAX_STATEMENT_LENGTH).optional(),
+  })
   .openapi('InvitationAnswer');

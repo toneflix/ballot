@@ -123,6 +123,19 @@ describe('nominations', () => {
       ],
     });
 
+    await env.DB.prepare(
+      `INSERT INTO candidates (id, election_id, office_id, member_id, name, position, created_at) VALUES ('manual', ?, ?, ?, 'Chi Eze', 9, '2026-12-18T00:00:00.000Z')`,
+    )
+      .bind(electionId, president.id, chi.memberId)
+      .run();
+    const standing = await api(`/elections/${electionId}/nominations/${nomination.id}/decision`, {
+      method: 'POST',
+      token: manager,
+      body: JSON.stringify({ approve: true }),
+    });
+    expect(standing.status).toBe(409);
+    await env.DB.prepare(`DELETE FROM candidates WHERE id = 'manual'`).run();
+
     const approved = await api(`/elections/${electionId}/nominations/${nomination.id}/decision`, {
       method: 'POST',
       token: manager,
@@ -130,8 +143,24 @@ describe('nominations', () => {
     });
     expect(approved.status).toBe(204);
 
+    const roleId = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO users (id, email, name, created_at) VALUES (?, ?, 'Chi Eze', '2026-12-18T00:00:00.000Z')`,
+      ).bind(roleId, chi.email),
+      env.DB.prepare(
+        `INSERT INTO role_assignments (id, user_id, role, scope_type, scope_id, created_at) VALUES (?, ?, 'observer', 'election', ?, '2026-12-18T00:00:00.000Z')`,
+      ).bind(roleId, roleId, electionId),
+    ]);
+    const blocked = await api(`/elections/${electionId}/nominations/close`, { method: 'POST', token: manager });
+    expect(await blocked.json()).toMatchObject({
+      candidates_added: 0,
+      skipped: [{ nomination_id: nomination.id, reason: expect.stringContaining('holds a role') }],
+    });
+    await env.DB.prepare('DELETE FROM role_assignments WHERE id = ?').bind(roleId).run();
+
     const closed = await api(`/elections/${electionId}/nominations/close`, { method: 'POST', token: manager });
-    expect(await closed.json()).toEqual({ candidates_added: 1 });
+    expect(await closed.json()).toEqual({ candidates_added: 1, skipped: [] });
     expect((await api(`/elections/${electionId}/nominations/close`, { method: 'POST', token: manager })).status).toBe(
       200,
     );
@@ -142,6 +171,13 @@ describe('nominations', () => {
       .bind(president.id, chi.memberId)
       .first();
     expect(candidate).toEqual({ name: 'Chi Eze', statement: 'I will publish the accounts every quarter.' });
+
+    const added = await env.DB.prepare(
+      `SELECT COUNT(*) AS total FROM audit_events WHERE action = 'candidate.added' AND payload LIKE ?`,
+    )
+      .bind(`%${chi.memberId}%`)
+      .first();
+    expect(added).toEqual({ total: 1 });
 
     const list = await api(`/elections/${electionId}/nominations?office=${president.id}`, { token: manager });
     expect(

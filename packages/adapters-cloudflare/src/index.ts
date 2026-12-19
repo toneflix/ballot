@@ -21,7 +21,6 @@ export { D1WorkspaceRepository } from './d1/d1-workspace-repository';
 export { D1AccreditationPolicyRepository } from './d1/voting/d1-accreditation-policy-repository';
 export { D1AccreditationRepository } from './d1/voting/d1-accreditation-repository';
 export { D1BallotSheetReader } from './d1/voting/d1-ballot-sheet-reader';
-export { D1CandidateWriter } from './d1/voting/d1-candidate-writer';
 export { D1IdReviewRepository } from './d1/voting/d1-id-review-repository';
 export { D1NominationRepository } from './d1/voting/d1-nomination-repository';
 export { D1NominationSettingsRepository } from './d1/voting/d1-nomination-settings-repository';

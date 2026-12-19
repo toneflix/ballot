@@ -6424,7 +6424,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Closed. */
+                /** @description Closed. Approved nominees who can no longer stand are listed under skipped. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -7288,6 +7288,10 @@ export interface components {
         };
         NominationsClosed: {
             candidates_added: number;
+            skipped: {
+                nomination_id: string;
+                reason: string;
+            }[];
         };
     };
     responses: never;

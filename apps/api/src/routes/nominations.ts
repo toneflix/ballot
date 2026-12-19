@@ -251,7 +251,15 @@ const close = createRoute({
   middleware: [requireSession] as const,
   request: { params: ElectionParams },
   responses: {
-    200: json(z.object({ candidates_added: z.number().int() }).openapi('NominationsClosed'), 'Closed.'),
+    200: json(
+      z
+        .object({
+          candidates_added: z.number().int(),
+          skipped: z.array(z.object({ nomination_id: z.string(), reason: z.string() })),
+        })
+        .openapi('NominationsClosed'),
+      'Closed. Approved nominees who can no longer stand are listed under skipped.',
+    ),
     401: errorResponses[401],
     403: errorResponses[403],
     404: errorResponses[404],
@@ -423,6 +431,12 @@ export function registerNominationRoutes(app: OpenAPIHono<AppEnv>) {
   app.openapi(close, async (c) => {
     const result = await c.var.services.voting.nominationDesk.close(c.var.auth.user, c.req.valid('param').election);
 
-    return c.json({ candidates_added: result.candidatesAdded }, 200);
+    return c.json(
+      {
+        candidates_added: result.candidatesAdded,
+        skipped: result.skipped.map((item) => ({ nomination_id: item.nominationId, reason: item.reason })),
+      },
+      200,
+    );
   });
 }

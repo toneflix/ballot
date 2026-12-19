@@ -155,6 +155,8 @@ export function buildServices(env: Bindings): Services {
   const getBranding = new GetBranding(getWorkspace, branding);
   const closer = new ElectionCloser(resultsElections, results, ledger, audit, clock);
   const notifier = notifierConfig(env).forRequests(env.NOTIFICATIONS);
+  const candidacy = new CandidacyRules(offices, candidates, members, assignments, rulebook);
+  const addCandidate = new AddCandidate(finder, candidacy, candidates, audit, ids, clock);
 
   return {
     authenticate: new Authenticate(sessions, users, clock),
@@ -189,14 +191,7 @@ export function buildServices(env: Bindings): Services {
     updateElection: new UpdateElection(finder, elections, rulebook, audit),
     getBallot: new GetBallot(finder, offices, candidates),
     manageOffices: new ManageOffices(editor, offices, audit, ids, clock),
-    addCandidate: new AddCandidate(
-      finder,
-      new CandidacyRules(offices, candidates, members, assignments, rulebook),
-      candidates,
-      audit,
-      ids,
-      clock,
-    ),
+    addCandidate,
     manageCandidates: new ManageCandidates(editor, candidates, files, audit),
     memberRegistry: new MemberRegistry(getWorkspace, members, normalizer, access, audit, ids, clock),
     voterList: new VoterList(finder, voters, members, rulebook, audit, ids, clock),
@@ -271,6 +266,18 @@ export function buildServices(env: Bindings): Services {
     setColorScheme: new SetColorScheme(getWorkspace, access, branding, getBranding, audit),
     setLogo: new SetLogo(getWorkspace, access, branding, files, getBranding, ids, audit),
     getLogo: new GetLogo(branding, files),
-    voting: buildVotingServices(env, { config, clock, ids, elections, workspaces, access, audit, notifier }),
+    voting: buildVotingServices(env, {
+      config,
+      clock,
+      ids,
+      elections,
+      workspaces,
+      access,
+      audit,
+      notifier,
+      candidacy,
+      addCandidate,
+      candidates,
+    }),
   };
 }
