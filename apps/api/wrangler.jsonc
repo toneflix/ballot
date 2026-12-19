@@ -30,7 +30,10 @@
   "queues": {
     "producers": [
       { "binding": "IMPORTS", "queue": "ballot-imports" },
-      { "binding": "NOTIFICATIONS", "queue": "ballot-notifications" }
+      { "binding": "NOTIFICATIONS", "queue": "ballot-notifications" },
+      // Not used by the code: listing the dead-letter queue as a producer makes Wrangler create it before the
+      // consumers that name it are registered.
+      { "binding": "DEAD_LETTERS", "queue": "ballot-dead-letters" }
     ],
     "consumers": [
       { "queue": "ballot-imports", "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "ballot-dead-letters" },
