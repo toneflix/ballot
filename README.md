@@ -50,18 +50,8 @@ API and is never deployed.
 
 ## Deploying
 
-Both Workers deploy from the Cloudflare dashboard (Workers Builds) or with `wrangler deploy`. No account ids are
-committed: Wrangler provisions D1, R2 and Queues on the first deploy.
-
-- **API** (`apps/api`): `pnpm --filter @ballot/api deploy`, then `wrangler d1 migrations apply DB --remote`.
-  Set `APP_URL` to the app's URL, and the secret `RESULT_SIGNING_KEY` (at least 32 random bytes, for example
-  `openssl rand -hex 32 | wrangler secret put RESULT_SIGNING_KEY`). Each election's signing key is derived from
-  it, so changing it later breaks the check of results already published.
-- **App** (`apps/web`): `pnpm --filter @ballot/web deploy` ships a static SPA. `deploy:ssr` ships the same app as
-  a server-rendering Worker instead. Nothing in the code changes between the two.
-- The session cookie is `SameSite=Strict`, so the app and API must be on the same site. Either add a route
-  `<app domain>/api/*` to the `ballot-api` Worker (the API answers under `/api` too), or serve the API from a
-  subdomain of the app's domain and build the app with `VITE_API_URL=https://api.<domain>`.
+Both Workers deploy from the Cloudflare dashboard with Workers Builds. [docs/deploy.md](docs/deploy.md) lists the
+dashboard fields, every variable and secret, and how resources and migrations are created on each build.
 
 ### Voter notifications and the bot check
 
