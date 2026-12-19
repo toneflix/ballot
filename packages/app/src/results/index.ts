@@ -11,7 +11,7 @@ export {
   type ReceiptCheck,
 } from './list-ledger';
 export { ListResultSignatures, ManagedElection, ResultPermissions, SetResultsVisibility } from './manage-results';
-export { PublicElection } from './public-election';
+export { PublicResults } from './public-results';
 export * from './results-election';
 export { ScheduledResults } from './scheduled-results';
 export { type SignedResult, SignResult } from './sign-result';

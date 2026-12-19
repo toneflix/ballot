@@ -9,6 +9,7 @@ import type {
   ResultsFeed,
   SignedCommitment,
 } from '@ballot/app';
+import type { BallotBox } from '../ballot-box/ballot-box';
 import type { ResultsDesk } from './results-desk';
 
 /** What the API needs from the ballot box Durable Object for results. */
@@ -19,7 +20,7 @@ export interface ResultsHost {
 
 /** Reaches each election's ballot box, named by election id, over RPC. */
 export class DurableBallotLedger implements BallotLedger, ResultsFeed {
-  constructor(private readonly namespace: DurableObjectNamespace) {}
+  constructor(private readonly namespace: DurableObjectNamespace<BallotBox>) {}
 
   snapshot(electionId: string): Promise<LedgerSnapshot> {
     return this.desk(electionId).snapshot();

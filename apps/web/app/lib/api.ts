@@ -6,6 +6,13 @@ export const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export const api: ApiClient = createApiClient({ baseUrl: API_BASE, credentials: 'include' });
 
+/** Reads the message from an API error body, or falls back to a generic one. */
+export function errorMessage(error: unknown, fallback = 'Something went wrong. Try again in a moment.'): string {
+  const message = (error as { error?: { message?: unknown } } | undefined)?.error?.message;
+
+  return typeof message === 'string' && message.length > 0 ? message : fallback;
+}
+
 /**
  * Unwraps an API result for a loader: no session sends the user to `signedOut`, a missing
  * resource becomes the route's 404, anything else unexpected becomes an error page.

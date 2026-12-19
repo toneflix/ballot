@@ -40,7 +40,7 @@ const votes = [
 
 describe('public results', () => {
   it('keeps draft elections private', async () => {
-    expect((await api(`/public/elections/${SAMPLE_ELECTIONS.test}`)).status).toBe(404);
+    expect((await api(`/public/elections/${SAMPLE_ELECTIONS.test}/overview`)).status).toBe(404);
   });
 
   it('shows turnout, live tallies and signed interim commitments while voting is open', async () => {
@@ -48,7 +48,7 @@ describe('public results', () => {
     await castBallots(EXCO, votes);
 
     const overview = await json<{ ballot_count: number; public_key: string; election: { status: string } }>(
-      `/public/elections/${EXCO}`,
+      `/public/elections/${EXCO}/overview`,
     );
     expect(overview.election.status).toBe('open');
     expect(overview.ballot_count).toBe(3);
@@ -88,7 +88,7 @@ describe('public results', () => {
     expect(live.ballot_count).toBe(3);
     expect(live.latest.commitment.tallies).toEqual([]);
 
-    const { public_key } = await json<{ public_key: string }>(`/public/elections/${TEST}`);
+    const { public_key } = await json<{ public_key: string }>(`/public/elections/${TEST}/overview`);
     expect(
       domainCore().verifyCommitment(JSON.stringify(live.latest.commitment), public_key, live.latest.signature),
     ).toBe(true);
@@ -223,7 +223,9 @@ describe('closing and signing', () => {
     });
     expect(listed.items.map((item) => item.name).sort()).toEqual(['Sample Umpire 1', 'Sample Umpire 2']);
 
-    const overview = await json<{ election: { status: string }; signature_count: number }>(`/public/elections/${EXCO}`);
+    const overview = await json<{ election: { status: string }; signature_count: number }>(
+      `/public/elections/${EXCO}/overview`,
+    );
     expect(overview.election.status).toBe('published');
     expect(overview.signature_count).toBe(2);
   });
@@ -238,7 +240,7 @@ describe('closing and signing', () => {
 
     expect(response.status).toBe(409);
     const overview = await json<{ election: { status: string }; final_sequence: number | null }>(
-      `/public/elections/${TEST}`,
+      `/public/elections/${TEST}/overview`,
     );
     expect(overview.election.status).toBe('closed');
     expect(overview.final_sequence).toBeNull();

@@ -3,7 +3,7 @@ import { Scopes } from '../access/rbac';
 import type { User } from '../shared/entities';
 import type { BallotDefinition, BallotLedger, ResultsFeed, SignedCommitment, TallyRow } from './ledger';
 import type { ManagedElection } from './manage-results';
-import { PublicElection } from './public-election';
+import { PublicResults } from './public-results';
 import type { ResultsElection, VoterListCounter } from './results-election';
 
 export interface LiveResults {
@@ -20,18 +20,18 @@ export interface LiveResults {
  * election that hides tallies were signed without them. */
 export class GetLiveResults {
   constructor(
-    private readonly publicElection: PublicElection,
+    private readonly publicResults: PublicResults,
     private readonly ledger: BallotLedger,
     private readonly voters: VoterListCounter,
   ) {}
 
   async execute(electionId: string): Promise<LiveResults> {
-    const found = await this.publicElection.load(electionId);
+    const found = await this.publicResults.load(electionId);
     const [snapshot, eligible] = await Promise.all([
       this.ledger.snapshot(found.election.id),
       this.voters.countEligible(found.election.id),
     ]);
-    const visible = PublicElection.talliesVisible(found);
+    const visible = PublicResults.talliesVisible(found);
 
     return {
       found,
@@ -47,14 +47,14 @@ export class GetLiveResults {
 /** Opens a live feed, with tallies only when the election shows them. */
 export class WatchResults {
   constructor(
-    private readonly publicElection: PublicElection,
+    private readonly publicResults: PublicResults,
     private readonly feed: ResultsFeed,
   ) {}
 
   async execute(electionId: string): Promise<Response> {
-    const found = await this.publicElection.load(electionId);
+    const found = await this.publicResults.load(electionId);
 
-    return this.feed.watch(found.election.id, PublicElection.talliesVisible(found));
+    return this.feed.watch(found.election.id, PublicResults.talliesVisible(found));
   }
 }
 

@@ -1,7 +1,7 @@
 import type { Branding } from '../branding/branding';
 import type { GetBranding } from '../branding/branding-use-cases';
 import type { BallotLedger, ResultsCrypto } from './ledger';
-import type { PublicElection } from './public-election';
+import type { PublicResults } from './public-results';
 import type { ElectionResultsRepository, ResultsElection, VoterListCounter } from './results-election';
 
 export interface ElectionOverview {
@@ -16,7 +16,7 @@ export interface ElectionOverview {
 /** What anyone may know about an election: its dates, status, turnout and signing key. */
 export class GetElectionOverview {
   constructor(
-    private readonly publicElection: PublicElection,
+    private readonly publicResults: PublicResults,
     private readonly elections: ElectionResultsRepository,
     private readonly ledger: BallotLedger,
     private readonly voters: VoterListCounter,
@@ -25,7 +25,7 @@ export class GetElectionOverview {
   ) {}
 
   async execute(electionId: string): Promise<ElectionOverview> {
-    const found = await this.publicElection.load(electionId);
+    const found = await this.publicResults.load(electionId);
     const started = found.election.status !== 'nomination' && found.election.status !== 'accreditation';
 
     const [eligible, snapshot, signatures, branding] = await Promise.all([

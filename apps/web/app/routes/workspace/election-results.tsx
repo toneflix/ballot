@@ -17,7 +17,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const { workspace } = await workspaceViews.load(params.workspace);
   const path = { election: params.election };
   const [overview, tallies, signatures, access] = await Promise.all([
-    api.GET('/public/elections/{election}', { params: { path } }),
+    api.GET('/public/elections/{election}/overview', { params: { path } }),
     api.GET('/elections/{election}/tallies', { params: { path } }),
     api.GET('/elections/{election}/result-signatures', { params: { path } }),
     api.GET('/elections/{election}/result-permissions', { params: { path } }),

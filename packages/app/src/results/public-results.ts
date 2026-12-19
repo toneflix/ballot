@@ -5,7 +5,7 @@ import type { ResultsElection, ResultsElections } from './results-election';
 const PUBLIC_STATUSES = new Set(['nomination', 'accreditation', 'open', 'closed', 'published']);
 
 /** Loads an election for the public pages; anything private reads as not found. */
-export class PublicElection {
+export class PublicResults {
   constructor(private readonly loader: ResultsElections) {}
 
   async load(electionId: string): Promise<ResultsElection> {

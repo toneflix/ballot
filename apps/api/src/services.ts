@@ -30,6 +30,7 @@ import type {
   WatchResults,
 } from '@ballot/app';
 import type { Bindings } from './env';
+import type { VotingServices } from './voting-services';
 
 /** The use cases routes can call. Built per request by the Worker entry, so route code never touches adapters. */
 export interface Services {
@@ -62,6 +63,7 @@ export interface Services {
   setColorScheme: SetColorScheme;
   setLogo: SetLogo;
   getLogo: GetLogo;
+  voting: VotingServices;
 }
 
 export type ServicesFactory = (env: Bindings) => Services;

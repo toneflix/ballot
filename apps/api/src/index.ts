@@ -28,7 +28,10 @@ export default {
       }
       case CRONS.purge: {
         const purged = await services.purgeExpiredSignIns.execute();
-        console.log(`Purged ${purged.sessions} sessions and ${purged.links} sign-in links.`);
+        const voterSecrets = await services.voting.purgeExpiredVoterSecrets.execute();
+        console.log(
+          `Purged ${purged.sessions} sessions, ${purged.links} sign-in links, ${voterSecrets.challenges} codes and ${voterSecrets.passes} voter passes.`,
+        );
         break;
       }
       default:

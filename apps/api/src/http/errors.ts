@@ -1,5 +1,6 @@
 import { AppError } from '@ballot/app';
 import type { ErrorHandler } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { AppEnv } from '../env';
 
@@ -18,6 +19,11 @@ export const errorBody = (code: string, message: string) => ({ error: { code, me
 export const handleError: ErrorHandler<AppEnv> = (error, c) => {
   if (error instanceof AppError) {
     return c.json(errorBody(error.code, error.message), STATUS[error.code]);
+  }
+  if (error instanceof HTTPException && error.status < 500) {
+    const code = Object.entries(STATUS).find(([, status]) => status === error.status)?.[0] ?? 'invalid';
+
+    return c.json(errorBody(code, error.message), error.status);
   }
 
   console.error(error);

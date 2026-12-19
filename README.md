@@ -62,3 +62,15 @@ committed: Wrangler provisions D1, R2 and Queues on the first deploy.
 - The session cookie is `SameSite=Strict`, so the app and API must be on the same site. Either add a route
   `<app domain>/api/*` to the `ballot-api` Worker (the API answers under `/api` too), or serve the API from a
   subdomain of the app's domain and build the app with `VITE_API_URL=https://api.<domain>`.
+
+### Voter notifications and the bot check
+
+- Codes, sign-in links and nomination notices go through swappable drivers. `EMAIL_DRIVER` is `log` or `resend`;
+  `SMS_DRIVER` is `log`, `kudisms` or `africastalking`. The `log` drivers only print to the Worker log, which is
+  the default and what tests use. Set `EMAIL_FROM`, `SMS_SENDER_ID` and (for Africa's Talking)
+  `AFRICASTALKING_USERNAME` as vars, and `EMAIL_API_KEY` and `SMS_API_KEY` as secrets.
+- `NOTIFICATIONS_MODE=queue` sends through the notifications queue with retries; `inline` sends during the request.
+- Voter pages use Cloudflare Turnstile. Set `TURNSTILE_SECRET_KEY` on the API and build the app with
+  `VITE_TURNSTILE_SITE_KEY`. Outside development and test the API refuses code requests without a valid token.
+- `node scripts/voting-screenshots.mjs <folder>` captures the voter, umpire and nominations screens with sample
+  data in its own local state.

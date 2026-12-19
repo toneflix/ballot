@@ -239,7 +239,7 @@ export class ResultsDesk extends RpcTarget {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  /** Called by the voting side after each cast commits; viewers hear about it within the broadcast delay. */
+  /** Called after each accepted ballot; viewers hear about it within the broadcast delay. */
   ballotCast(): void {
     this.pendingBroadcast ??= setTimeout(() => {
       this.pendingBroadcast = null;

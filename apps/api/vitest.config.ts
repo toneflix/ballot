@@ -2,7 +2,10 @@ import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(async () => {
-  const migrations = await readD1Migrations('./migrations');
+  // The registry fixture stands in for the admin track's 0101 migration until it is on main.
+  const migrations = [...(await readD1Migrations('./migrations')), ...(await readD1Migrations('./test/fixtures'))].sort(
+    (a, b) => a.name.localeCompare(b.name),
+  );
 
   return {
     plugins: [
@@ -14,6 +17,7 @@ export default defineConfig(async () => {
             ENVIRONMENT: 'test',
             APP_URL: 'http://app.test',
             RESULT_SIGNING_KEY: 'test-signing-key-of-at-least-32-bytes',
+            NOTIFICATIONS_MODE: 'inline',
           },
         },
       }),

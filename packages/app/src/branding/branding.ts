@@ -1,3 +1,4 @@
+import type { FileStore } from '../accreditation/ports';
 import type { Palette } from './color-scheme';
 
 export interface BrandingRecord {
@@ -12,14 +13,8 @@ export interface BrandingRepository {
   setLogoKey(workspaceId: string, key: string | null): Promise<void>;
 }
 
-export interface StoredLogo {
-  body: ReadableStream;
-  contentType: string;
-}
-
-export interface LogoStore {
-  put(key: string, body: ArrayBuffer, contentType: string): Promise<void>;
-  get(key: string): Promise<StoredLogo | null>;
+/** Uploaded files that can also be replaced, as logos are. */
+export interface LogoStore extends FileStore {
   delete(key: string): Promise<void>;
 }
 

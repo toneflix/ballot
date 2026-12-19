@@ -1,10 +1,11 @@
 import type { AccessControl } from '../access/access-control';
 import { Scopes } from '../access/rbac';
+import type { StoredFile } from '../accreditation/entities';
 import type { User, Workspace } from '../shared/entities';
 import { NotFoundError } from '../shared/errors';
 import type { AuditTrail, IdGenerator } from '../shared/ports';
 import type { GetWorkspace } from '../workspaces/get-workspace';
-import type { Branding, BrandingRepository, LogoStore, StoredLogo } from './branding';
+import type { Branding, BrandingRepository, LogoStore } from './branding';
 import { ColorScheme } from './color-scheme';
 import { LogoFile } from './logo-file';
 
@@ -104,7 +105,7 @@ export class SetLogo {
     const previous = (await this.branding.find(workspace.id))?.logoKey ?? null;
     const key = `workspaces/${workspace.id}/logo/${this.ids.next()}`;
 
-    await this.logos.put(key, file.body, file.contentType);
+    await this.logos.put(key, { body: file.body, contentType: file.contentType });
     await this.branding.setLogoKey(workspace.id, key);
     if (previous) {
       await this.logos.delete(previous);
@@ -146,7 +147,7 @@ export class GetLogo {
     private readonly logos: LogoStore,
   ) {}
 
-  async execute(workspaceId: string, version: string): Promise<StoredLogo> {
+  async execute(workspaceId: string, version: string): Promise<StoredFile> {
     const key = (await this.branding.find(workspaceId))?.logoKey;
     const logo = key?.endsWith(`/${version}`) ? await this.logos.get(key) : null;
     if (!logo) {

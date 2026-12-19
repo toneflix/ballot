@@ -66,8 +66,32 @@ export interface SignInLinkMessage {
   expiresAt: string;
 }
 
+/** A one-time code for a voter, sent by email or SMS. */
+export interface AccessCodeMessage {
+  channel: 'email' | 'sms';
+  to: string;
+  name: string;
+  code: string;
+  electionTitle: string;
+  workspaceName: string;
+  expiresAt: string;
+}
+
+/** Tells a nominee they were nominated, with the link to accept or decline. */
+export interface NominationNoticeMessage {
+  channel: 'email' | 'sms';
+  to: string;
+  name: string;
+  officeTitle: string;
+  electionTitle: string;
+  workspaceName: string;
+  url: string;
+}
+
 export interface Notifier {
   sendSignInLink(message: SignInLinkMessage): Promise<void>;
+  sendAccessCode(message: AccessCodeMessage): Promise<void>;
+  sendNominationNotice(message: NominationNoticeMessage): Promise<void>;
 }
 
 /** The domain authorizer. Every permission question goes through it. */

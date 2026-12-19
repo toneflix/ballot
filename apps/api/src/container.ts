@@ -12,8 +12,7 @@ import {
   D1WorkspaceRepository,
   DurableBallotLedger,
   domainCore,
-  LogNotifier,
-  R2LogoStore,
+  R2FileStore,
   SystemClock,
   UuidV7,
   WasmAuditChainChecker,
@@ -43,7 +42,7 @@ import {
   ListWorkspaceElections,
   ListWorkspaces,
   ManagedElection,
-  PublicElection,
+  PublicResults,
   PurgeExpiredSignIns,
   RequestSignInLink,
   ResultPermissions,
@@ -58,12 +57,11 @@ import {
   WatchResults,
 } from '@ballot/app';
 import type { Bindings } from './env';
+import { notifierConfig } from './notifier';
 import type { Services } from './services';
+import { buildVotingServices } from './voting-services';
 
 const authorizer = new WasmAuthorizer();
-
-/** Environments whose logs may show sign-in links. */
-const LOCAL_ENVIRONMENTS = new Set(['development', 'test']);
 
 /** Wires the Cloudflare adapters into the use cases. */
 export function buildServices(env: Bindings): Services {
@@ -92,27 +90,20 @@ export function buildServices(env: Bindings): Services {
   const auditLog = new D1AuditLog(env.DB);
   const results = new D1ElectionResultsRepository(env.DB);
   const resultsElections = new ResultsElections(elections, workspaces, results);
-  const publicElection = new PublicElection(resultsElections);
+  const publicResults = new PublicResults(resultsElections);
   const managedElection = new ManagedElection(resultsElections, access);
   const ledger = new DurableBallotLedger(env.BALLOT_BOX);
   const voters = new D1VoterListCounter(env.DB);
   const resultsCrypto = new WasmResultsCrypto(env.RESULT_SIGNING_KEY);
   const branding = new D1BrandingRepository(env.DB);
-  const logos = new R2LogoStore(env.FILES);
+  const logos = new R2FileStore(env.FILES);
   const getBranding = new GetBranding(getWorkspace, branding);
   const closer = new ElectionCloser(resultsElections, results, ledger, audit, clock);
+  const notifier = notifierConfig(env).forRequests(env.NOTIFICATIONS);
 
   return {
     authenticate: new Authenticate(sessions, users, clock),
-    requestSignInLink: new RequestSignInLink(
-      users,
-      links,
-      new LogNotifier(LOCAL_ENVIRONMENTS.has(env.ENVIRONMENT)),
-      audit,
-      ids,
-      clock,
-      config,
-    ),
+    requestSignInLink: new RequestSignInLink(users, links, notifier, audit, ids, clock, config),
     startSession: new StartSession(links, sessions, users, audit, ids, clock, config),
     endSession: new EndSession(sessions, audit),
     listMyRoles: new ListMyRoles(assignments),
@@ -122,14 +113,14 @@ export function buildServices(env: Bindings): Services {
     purgeExpiredSignIns: new PurgeExpiredSignIns(sessions, links, clock),
     listWorkspaceAudit: new ListWorkspaceAudit(getWorkspace, auditLog, access),
     verifyAuditChain: new VerifyAuditChain(getWorkspace, auditLog, new WasmAuditChainChecker(), access),
-    getElectionOverview: new GetElectionOverview(publicElection, results, ledger, voters, resultsCrypto, getBranding),
-    getLiveResults: new GetLiveResults(publicElection, ledger, voters),
+    getElectionOverview: new GetElectionOverview(publicResults, results, ledger, voters, resultsCrypto, getBranding),
+    getLiveResults: new GetLiveResults(publicResults, ledger, voters),
     getOfficialTallies: new GetOfficialTallies(managedElection, ledger, voters, access),
-    watchResults: new WatchResults(publicElection, ledger),
-    listCommitments: new ListCommitments(publicElection, ledger),
-    listPublishedBallots: new ListPublishedBallots(publicElection, ledger),
-    listPublishedReceipts: new ListPublishedReceipts(publicElection, ledger),
-    checkReceipt: new CheckReceipt(publicElection, ledger, resultsCrypto),
+    watchResults: new WatchResults(publicResults, ledger),
+    listCommitments: new ListCommitments(publicResults, ledger),
+    listPublishedBallots: new ListPublishedBallots(publicResults, ledger),
+    listPublishedReceipts: new ListPublishedReceipts(publicResults, ledger),
+    checkReceipt: new CheckReceipt(publicResults, ledger, resultsCrypto),
     closeElection: new CloseElection(managedElection, closer, access),
     listResultSignatures: new ListResultSignatures(managedElection, results),
     resultPermissions: new ResultPermissions(managedElection, access),
@@ -150,5 +141,6 @@ export function buildServices(env: Bindings): Services {
     setColorScheme: new SetColorScheme(getWorkspace, access, branding, getBranding, audit),
     setLogo: new SetLogo(getWorkspace, access, branding, logos, getBranding, ids, audit),
     getLogo: new GetLogo(branding, logos),
+    voting: buildVotingServices(env, { config, clock, ids, elections, workspaces, access, audit, notifier }),
   };
 }

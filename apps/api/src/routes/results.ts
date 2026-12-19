@@ -56,7 +56,7 @@ const BallotDefinitionSchema = z
   })
   .openapi('BallotDefinition');
 
-const PublicElectionSchema = z
+const ResultsOverviewSchema = z
   .object({
     election: z.object({
       id: z.string(),
@@ -77,7 +77,7 @@ const PublicElectionSchema = z
     signature_count: z.number().int(),
     final_sequence: z.number().int().nullable(),
   })
-  .openapi('PublicElection');
+  .openapi('ResultsOverview');
 
 const LiveResultsSchema = z
   .object({
@@ -200,9 +200,9 @@ const publicRoute = <P extends string>(path: P, summary: string) => ({
 });
 
 const overview = createRoute({
-  ...publicRoute('/public/elections/{election}', 'An election as the public sees it'),
+  ...publicRoute('/public/elections/{election}/overview', 'Results overview: turnout, branding and the signing key'),
   request: { params: ElectionParams },
-  responses: { 200: json(PublicElectionSchema, 'The election.'), 404: errorResponses[404] },
+  responses: { 200: json(ResultsOverviewSchema, 'The election.'), 404: errorResponses[404] },
 });
 
 const live = createRoute({

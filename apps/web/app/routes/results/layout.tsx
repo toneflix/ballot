@@ -25,7 +25,7 @@ export interface ResultsContext {
 export async function load(client: ApiClient, electionId: string) {
   const path = { election: electionId };
   const [overview, results] = await Promise.all([
-    client.GET('/public/elections/{election}', { params: { path } }).then((r) => expectData(r)),
+    client.GET('/public/elections/{election}/overview', { params: { path } }).then((r) => expectData(r)),
     client.GET('/public/elections/{election}/results', { params: { path } }).then((r) => expectData(r)),
   ]);
 
