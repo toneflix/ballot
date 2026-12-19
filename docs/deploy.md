@@ -44,13 +44,15 @@ production database.
 `pnpm run deploy` runs [`apps/api/scripts/deploy.sh`](../apps/api/scripts/deploy.sh):
 
 - On the first build the `ballot` database does not exist yet, so it runs `wrangler deploy` first. Wrangler
-  creates the D1 database `ballot`, the R2 bucket `ballot-files` and the queues `ballot-imports` and
-  `ballot-notifications` from the bindings in `wrangler.jsonc` (no ids are committed), registers the queue
-  consumers and crons, and creates the `BallotBox` Durable Object class. It then applies every migration in
-  `apps/api/migrations`. Cloudflare creates the dead-letter queue `ballot-dead-letters` the first time a consumer
-  names it.
+  creates the D1 database `ballot`, the R2 bucket `ballot-files` and the queues `ballot-imports`,
+  `ballot-notifications` and `ballot-dead-letters` from the bindings in `wrangler.jsonc` (no ids are committed),
+  registers the queue consumers and crons, and creates the `BallotBox` Durable Object class. It then applies every
+  migration in `apps/api/migrations`.
 - On every later build it applies pending migrations first, then deploys, so new code never meets an old schema.
   Applied migrations are tracked in the database's `d1_migrations` table, so each runs once.
+
+If a build fails partway, **Retry build** is safe: existing resources are reused and applied migrations are
+skipped.
 
 Then set the API's variables and secrets (section 4). Saving them deploys the Worker again; no rebuild is needed.
 
