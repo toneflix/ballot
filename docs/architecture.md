@@ -31,6 +31,26 @@ Admins sign in with a one-time email link (15 minutes, 3 per hour). Opening the 
 mail scanners cannot use it up. The API sets an HttpOnly, `SameSite=Strict` session cookie; non-browser clients
 send the same token as a bearer header. Every sign-in and sign-out is a hash-chained audit event.
 
+## Results and verification
+
+- Each ballot is a leaf: `sha256("ballot-leaf\n" + canonical JSON {id, choices})`. Receipts (`XXXX-XXXX-XXXX`,
+  60 random bits) are stored only as `sha256("ballot-receipt\n" + code)`, in a separate set with no link to a
+  ballot. Both sets form RFC 6962 Merkle trees over sorted leaves.
+- While voting is open, a cron (every 5 minutes) signs an interim commitment per election: sequence, ballot count
+  and, when the election's `results_visibility` is `live`, the tallies. Interim commitments carry no roots, so
+  they cannot be used to date ballots. At close the ballot box seals, recounts from the ballots, and signs the
+  final commitment with both roots. A recount that disagrees with the running tallies stops the close.
+- Commitments are signed with Ed25519. The per-election key is
+  `HMAC-SHA256(RESULT_SIGNING_KEY, "ballot-election-key\n" + election id)`; its public half is on the ballot log and commitments pages.
+- Two umpires sign the final ballot root before results show as official. The public pages let anyone download
+  the ballot log and receipt set and recheck signatures, leaves, roots and the recount in the browser with
+  `ResultVerifier`, which runs the same Rust code compiled to Wasm, or check one receipt with an inclusion proof.
+- Results pages are public and work as a static SPA. Built with `BALLOT_SSR=1`, `app/routes.ts` swaps in the
+  `*.ssr.tsx` wrappers, which add a server loader around the same module.
+- Workspace branding (preset or custom accent, logo up to 1 MB) applies to voter pages and results, and later to
+  voter emails;
+  the admin app and the "Powered by Ballot" footer keep the Ballot logo. Logos are served with a sandbox CSP.
+
 ## Parallel tracks
 
 After milestone 1 the work splits into three tracks that touch separate folders. Shared files take one line each.
@@ -46,5 +66,5 @@ Migrations are numbered by track to avoid clashes: admin and data uses `01xx`, v
 ## Bindings
 
 `apps/api/wrangler.jsonc` declares everything the MVP needs: `DB` (D1), `FILES` (R2), `IMPORTS` and
-`NOTIFICATIONS` (Queues, with a dead-letter queue), and `BALLOT_BOX` (a SQLite Durable Object per election, a
-stub until milestone 5). Secrets: `TURNSTILE_SECRET_KEY`, `EMAIL_API_KEY`, `SMS_API_KEY`.
+`NOTIFICATIONS` (Queues, with a dead-letter queue), and `BALLOT_BOX` (a SQLite Durable Object per election that
+holds the ballots and the results desk). Secrets: `TURNSTILE_SECRET_KEY`, `EMAIL_API_KEY`, `SMS_API_KEY`, `RESULT_SIGNING_KEY`.

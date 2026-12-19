@@ -9,6 +9,7 @@ const STATUS: Record<AppError['code'], ContentfulStatusCode> = {
   forbidden: 403,
   not_found: 404,
   invalid: 422,
+  conflict: 409,
   rate_limited: 429,
 };
 

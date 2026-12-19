@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Card, CardHeader } from '../../components/ui/card';
 import { EmptyState } from '../../components/ui/empty-state';
@@ -44,7 +45,11 @@ export default function Overview({ loaderData }: Route.ComponentProps) {
       {featured ? (
         <section className="mb-6 rounded-2xl bg-graphite-950 p-6 text-white shadow-card">
           <StatusBadge status={featured.status} label={statusLabel(featured.status)} />
-          <h2 className="mt-3 text-xl font-semibold tracking-tight">{featured.title}</h2>
+          <h2 className="mt-3 text-xl font-semibold tracking-tight">
+            <Link to={`/w/${workspace.slug}/elections/${featured.id}/results`} className="hover:underline">
+              {featured.title}
+            </Link>
+          </h2>
           <p className="mt-1 text-[13px] text-graphite-400">
             {featured.opens_at
               ? `Voting opens ${shortDate(featured.opens_at)} · closes ${shortDate(featured.closes_at)}`
@@ -72,7 +77,11 @@ export default function Overview({ loaderData }: Route.ComponentProps) {
               <tbody>
                 {elections.map((election) => (
                   <tr key={election.id} className="border-t border-canvas">
-                    <td className="px-5 py-3.5 font-medium">{election.title}</td>
+                    <td className="px-5 py-3.5 font-medium">
+                      <Link to={`/w/${workspace.slug}/elections/${election.id}/results`} className="hover:underline">
+                        {election.title}
+                      </Link>
+                    </td>
                     <td className="px-5 py-3.5">
                       <StatusBadge status={election.status} label={statusLabel(election.status)} />
                     </td>

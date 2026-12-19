@@ -24,6 +24,7 @@ export { ListMyRoles } from './auth/list-my-roles';
 export { PurgeExpiredSignIns } from './auth/purge-expired-sign-ins';
 export { RequestSignInLink } from './auth/request-sign-in-link';
 export { type StartedSession, StartSession } from './auth/start-session';
+export * from './branding';
 export * from './nominations/entities';
 export {
   NominationDesk,
@@ -34,6 +35,7 @@ export {
 export { NominationWindow } from './nominations/nomination-window';
 export type * from './nominations/ports';
 export { type NominationForm, type NominationInput, VoterNominations } from './nominations/voter-nominations';
+export * from './results';
 export * from './shared/entities';
 export * from './shared/errors';
 export * from './shared/pagination';

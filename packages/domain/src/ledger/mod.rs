@@ -1,7 +1,7 @@
 //! Verifiable results: ballot leaves, receipts, Merkle commitments and recounts.
 //!
-//! Ballots and receipts are committed as two separate sorted sets. Only the final commitment carries
-//! the receipt root, so a receipt proves a ballot was counted without pointing at which ballot it is.
+//! Ballots and receipts are committed as two separate sorted sets, and only the final commitment carries
+//! their roots, so a receipt proves a ballot was counted without pointing at which ballot it is.
 
 mod ballot;
 mod commitment;

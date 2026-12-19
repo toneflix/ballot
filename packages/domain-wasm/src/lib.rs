@@ -239,7 +239,7 @@ pub fn sign_commitment(master_secret: &str, commitment: &str) -> Result<String, 
 
     commitment
         .sign(&key)
-        .map_err(|_| JsError::new("only the final commitment carries a receipt root"))
+        .map_err(|_| JsError::new("only the final commitment carries the ballot and receipt roots"))
 }
 
 #[wasm_bindgen(js_name = verifyCommitment)]

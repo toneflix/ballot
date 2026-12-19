@@ -14,9 +14,11 @@ function WorkspaceMark({ name }: { name: string }) {
 export function WorkspaceSwitcher({
   current,
   workspaces,
+  canCreate,
 }: {
   current: Schemas['Workspace'];
   workspaces: Schemas['Workspace'][];
+  canCreate: boolean;
 }) {
   return (
     <details className="group relative">
@@ -36,6 +38,17 @@ export function WorkspaceSwitcher({
             <span className="truncate">{workspace.name}</span>
           </Link>
         ))}
+        {canCreate && (
+          <Link
+            to="/workspaces/new"
+            className="mt-1 flex h-9 items-center gap-2.5 rounded-lg border-t border-white/5 px-2 text-[13px] text-graphite-300 hover:bg-graphite-800 hover:text-white"
+          >
+            <span className="grid size-6 place-items-center rounded-md bg-graphite-800 text-[14px] leading-none">
+              +
+            </span>
+            New workspace
+          </Link>
+        )}
       </div>
     </details>
   );

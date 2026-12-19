@@ -1,7 +1,7 @@
-import type { FileStore, StoredFile, UploadedFile } from '@ballot/app';
+import type { LogoStore, StoredFile, UploadedFile } from '@ballot/app';
 
-/** Uploaded photos in R2, private to the API. */
-export class R2FileStore implements FileStore {
+/** Uploaded photos and logos in R2, private to the API. */
+export class R2FileStore implements LogoStore {
   constructor(private readonly bucket: R2Bucket) {}
 
   async put(key: string, file: UploadedFile): Promise<void> {
@@ -14,5 +14,9 @@ export class R2FileStore implements FileStore {
     return object
       ? { body: object.body, contentType: object.httpMetadata?.contentType ?? 'application/octet-stream' }
       : null;
+  }
+
+  async delete(key: string): Promise<void> {
+    await this.bucket.delete(key);
   }
 }

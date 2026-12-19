@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button } from '../../components/ui/button';
+import { Link } from 'react-router';
+import { Button, buttonClass } from '../../components/ui/button';
 import { VoterNotice, VoterScreen } from '../../components/voter/voter-screen';
 import { voterJourney } from '../../lib/voter';
 import type { Route } from './+types/receipt';
@@ -56,7 +57,7 @@ function Tick() {
   );
 }
 
-export default function Receipt({ loaderData }: Route.ComponentProps) {
+export default function Receipt({ loaderData, params }: Route.ComponentProps) {
   const { receipt } = loaderData;
   const [copied, setCopied] = useState(false);
 
@@ -105,6 +106,9 @@ export default function Receipt({ loaderData }: Route.ComponentProps) {
           It proves your ballot was counted, not who you chose, so nobody can use it to check your vote.
         </li>
       </ol>
+      <Link to={`/results/${params.election}`} className={`${buttonClass('secondary')} mt-6 w-full`}>
+        See live results
+      </Link>
     </VoterScreen>
   );
 }
