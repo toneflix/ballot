@@ -6,7 +6,7 @@ export function api(path: string, init: RequestInit & { token?: string } = {}): 
   if (init.token) {
     headers.set('Authorization', `Bearer ${init.token}`);
   }
-  if (typeof init.body === 'string') {
+  if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 

@@ -8,6 +8,7 @@ export interface Bindings {
   SESSION_TTL_HOURS: string;
   SIGN_IN_LINK_TTL_MINUTES: string;
   SIGN_IN_LINKS_PER_HOUR: string;
+  RESULT_SIGNING_KEY: string;
   EMAIL_DRIVER: string;
   SMS_DRIVER: string;
   NOTIFICATIONS_MODE: string;

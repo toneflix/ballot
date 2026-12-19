@@ -38,12 +38,12 @@ export class InvalidInputError extends AppError {
   }
 }
 
-/** The change clashes with data that already exists, such as a duplicate slug or member. */
+/** The change clashes with existing data, such as a duplicate member, or stored state disagrees with itself. */
 export class ConflictError extends AppError {
   readonly code = 'conflict';
 
   constructor(
-    message: string,
+    message?: string,
     readonly details?: Record<string, unknown>,
   ) {
     super(message);

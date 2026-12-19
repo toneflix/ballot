@@ -11,6 +11,8 @@ export default defineConfig({
     reactRouter(),
   ],
   server: {
-    proxy: { '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8787', changeOrigin: true } },
+    proxy: {
+      '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8787', changeOrigin: true, ws: true },
+    },
   },
 });

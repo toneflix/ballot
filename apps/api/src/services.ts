@@ -1,17 +1,28 @@
 import type {
   AddCandidate,
   Authenticate,
+  CheckReceipt,
+  CloseElection,
   CreateElection,
   CreateWorkspace,
   EndSession,
   GetBallot,
+  GetBranding,
   GetElection,
+  GetElectionOverview,
   GetImport,
+  GetLiveResults,
+  GetLogo,
+  GetOfficialTallies,
   GetWorkspace,
   GrantRole,
   ImportProblemReport,
+  ListCommitments,
   ListImports,
   ListMyRoles,
+  ListPublishedBallots,
+  ListPublishedReceipts,
+  ListResultSignatures,
   ListRoleAssignments,
   ListSystemPermissions,
   ListWorkspaceAudit,
@@ -25,14 +36,21 @@ import type {
   ProcessImportBatch,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ResultPermissions,
   ReviewImport,
   RevokeRole,
+  ScheduledResults,
+  SetColorScheme,
+  SetLogo,
+  SetResultsVisibility,
+  SignResult,
   StartImport,
   StartSession,
   UpdateElection,
   UpdateWorkspace,
   VerifyAuditChain,
   VoterList,
+  WatchResults,
 } from '@ballot/app';
 import type { Bindings } from './env';
 import type { VotingServices } from './voting-services';
@@ -73,6 +91,24 @@ export interface Services {
   processImportBatch: ProcessImportBatch;
   listWorkspaceAudit: ListWorkspaceAudit;
   verifyAuditChain: VerifyAuditChain;
+  getElectionOverview: GetElectionOverview;
+  getLiveResults: GetLiveResults;
+  getOfficialTallies: GetOfficialTallies;
+  watchResults: WatchResults;
+  listCommitments: ListCommitments;
+  listPublishedBallots: ListPublishedBallots;
+  listPublishedReceipts: ListPublishedReceipts;
+  checkReceipt: CheckReceipt;
+  closeElection: CloseElection;
+  listResultSignatures: ListResultSignatures;
+  resultPermissions: ResultPermissions;
+  signResult: SignResult;
+  setResultsVisibility: SetResultsVisibility;
+  scheduledResults: ScheduledResults;
+  getBranding: GetBranding;
+  setColorScheme: SetColorScheme;
+  setLogo: SetLogo;
+  getLogo: GetLogo;
   voting: VotingServices;
 }
 

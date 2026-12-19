@@ -2,8 +2,10 @@ import {
   CloudflareImportQueue,
   D1AuditLog,
   D1AuditTrail,
+  D1BrandingRepository,
   D1CandidateRepository,
   D1ElectionRepository,
+  D1ElectionResultsRepository,
   D1ImportJobRepository,
   D1ImportRowRepository,
   D1MappingPresets,
@@ -13,8 +15,11 @@ import {
   D1SessionRepository,
   D1SignInLinkRepository,
   D1UserRepository,
+  D1VoterListCounter,
   D1VoterListRepository,
   D1WorkspaceRepository,
+  DurableBallotLedger,
+  domainCore,
   R2FileStore,
   SystemClock,
   UuidV7,
@@ -22,6 +27,7 @@ import {
   WasmAuthorizer,
   WasmElectionRulebook,
   WasmMemberNormalizer,
+  WasmResultsCrypto,
 } from '@ballot/adapters-cloudflare';
 import {
   AccessControl,
@@ -30,42 +36,64 @@ import {
   Authenticate,
   BallotEditor,
   CandidacyRules,
+  CheckReceipt,
+  CloseElection,
   ColumnMapper,
   CreateElection,
   CreateWorkspace,
+  ElectionCloser,
   ElectionFinder,
   EndSession,
   GetBallot,
+  GetBranding,
   GetElection,
+  GetElectionOverview,
   GetImport,
+  GetLiveResults,
+  GetLogo,
+  GetOfficialTallies,
   GetWorkspace,
   GrantRole,
   ImportAccess,
   ImportProblemReport,
   ImportSource,
   KeepBothPolicy,
+  ListCommitments,
   ListImports,
   ListMyRoles,
+  ListPublishedBallots,
+  ListPublishedReceipts,
+  ListResultSignatures,
   ListRoleAssignments,
   ListSystemPermissions,
   ListWorkspaceAudit,
   ListWorkspaceElections,
   ListWorkspaces,
   ManageCandidates,
+  ManagedElection,
   ManageOffices,
   MapImport,
   MemberRegistry,
   ProcessImportBatch,
+  PublicResults,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ResultPermissions,
+  ResultsElections,
   ReviewImport,
   RevokeRole,
+  ScheduledResults,
+  SetColorScheme,
+  SetLogo,
+  SetResultsVisibility,
+  SignResult,
   StartImport,
   StartSession,
   UpdateElection,
   UpdateWorkspace,
   VerifyAuditChain,
   VoterList,
+  WatchResults,
 } from '@ballot/app';
 import type { Bindings } from './env';
 import { notifierConfig } from './notifier';
@@ -116,6 +144,16 @@ export function buildServices(env: Bindings): Services {
   const keepBoth = new KeepBothPolicy(importRows);
   const importSource = new ImportSource(files);
   const auditLog = new D1AuditLog(env.DB);
+  const results = new D1ElectionResultsRepository(env.DB);
+  const resultsElections = new ResultsElections(elections, workspaces, results);
+  const publicResults = new PublicResults(resultsElections);
+  const managedElection = new ManagedElection(resultsElections, access);
+  const ledger = new DurableBallotLedger(env.BALLOT_BOX);
+  const voterCounter = new D1VoterListCounter(env.DB);
+  const resultsCrypto = new WasmResultsCrypto(env.RESULT_SIGNING_KEY);
+  const branding = new D1BrandingRepository(env.DB);
+  const getBranding = new GetBranding(getWorkspace, branding);
+  const closer = new ElectionCloser(resultsElections, results, ledger, audit, clock);
   const notifier = notifierConfig(env).forRequests(env.NOTIFICATIONS);
 
   return {
@@ -198,6 +236,41 @@ export function buildServices(env: Bindings): Services {
     ),
     listWorkspaceAudit: new ListWorkspaceAudit(getWorkspace, auditLog, access),
     verifyAuditChain: new VerifyAuditChain(getWorkspace, auditLog, new WasmAuditChainChecker(), access),
+    getElectionOverview: new GetElectionOverview(
+      publicResults,
+      results,
+      ledger,
+      voterCounter,
+      resultsCrypto,
+      getBranding,
+    ),
+    getLiveResults: new GetLiveResults(publicResults, ledger, voterCounter),
+    getOfficialTallies: new GetOfficialTallies(managedElection, ledger, voterCounter, access),
+    watchResults: new WatchResults(publicResults, ledger),
+    listCommitments: new ListCommitments(publicResults, ledger),
+    listPublishedBallots: new ListPublishedBallots(publicResults, ledger),
+    listPublishedReceipts: new ListPublishedReceipts(publicResults, ledger),
+    checkReceipt: new CheckReceipt(publicResults, ledger, resultsCrypto),
+    closeElection: new CloseElection(managedElection, closer, access),
+    listResultSignatures: new ListResultSignatures(managedElection, results),
+    resultPermissions: new ResultPermissions(managedElection, access),
+    signResult: new SignResult(
+      managedElection,
+      resultsElections,
+      results,
+      ledger,
+      resultsCrypto,
+      access,
+      audit,
+      clock,
+      domainCore().minUmpires(),
+    ),
+    setResultsVisibility: new SetResultsVisibility(managedElection, results, access, audit),
+    scheduledResults: new ScheduledResults(results, ledger, closer),
+    getBranding,
+    setColorScheme: new SetColorScheme(getWorkspace, access, branding, getBranding, audit),
+    setLogo: new SetLogo(getWorkspace, access, branding, files, getBranding, ids, audit),
+    getLogo: new GetLogo(branding, files),
     voting: buildVotingServices(env, { config, clock, ids, elections, workspaces, access, audit, notifier }),
   };
 }

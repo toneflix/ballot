@@ -13,18 +13,19 @@ interface AppShellProps {
   workspace: Schemas['Workspace'];
   workspaces: Schemas['Workspace'][];
   permissions: Schemas['Permission'][];
+  canCreateWorkspace: boolean;
   children: ReactNode;
 }
 
 /** Graphite sidebar on desktop; a top bar with a fold-out menu on small screens. */
-export function AppShell({ user, workspace, workspaces, permissions, children }: AppShellProps) {
+export function AppShell({ user, workspace, workspaces, permissions, canCreateWorkspace, children }: AppShellProps) {
   const { pathname } = useLocation();
   const base = `/w/${workspace.slug}`;
   const items = visibleNav(permissions);
 
   const panel = (
     <>
-      <WorkspaceSwitcher key={pathname} current={workspace} workspaces={workspaces} />
+      <WorkspaceSwitcher key={pathname} current={workspace} workspaces={workspaces} canCreate={canCreateWorkspace} />
       <div className="mt-5 flex-1">
         <NavLinks base={base} items={items} />
       </div>

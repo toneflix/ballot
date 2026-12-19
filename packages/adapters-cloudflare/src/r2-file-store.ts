@@ -1,6 +1,6 @@
 import type { FileStore, StoredFile, UploadedFile } from '@ballot/app';
 
-/** Uploaded files and photos in R2, private to the API. */
+/** Uploaded files, photos and logos in R2, private to the API. */
 export class R2FileStore implements FileStore {
   constructor(private readonly bucket: R2Bucket) {}
 

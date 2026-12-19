@@ -1,3 +1,4 @@
+import { createScheduledController } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import worker from '../src/index';
@@ -68,7 +69,7 @@ describe('admin sign-in', () => {
       .bind((await env.DB.prepare('SELECT id FROM users LIMIT 1').first<{ id: string }>())?.id)
       .run();
 
-    await worker.scheduled({} as ScheduledController, env);
+    await worker.scheduled(createScheduledController({ cron: '17 3 * * *' }), env);
 
     expect(await env.DB.prepare("SELECT id FROM sessions WHERE id = 'old'").first()).toBeNull();
   });
