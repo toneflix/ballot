@@ -90,7 +90,11 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
 
     return {
       error: data ? null : errorMessage(error),
-      notice: data ? `Nominations closed. ${data.candidates_added} candidates added to the ballot.` : null,
+      notice: data
+        ? `Nominations closed. ${data.candidates_added} candidates added to the ballot.${data.skipped
+            .map((item) => ` Skipped one nominee: ${item.reason}`)
+            .join('')}`
+        : null,
     };
   }
 

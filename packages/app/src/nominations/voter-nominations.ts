@@ -2,6 +2,7 @@ import type { ElectionAccess } from '../accreditation/election-access';
 import type { ListedVoter, UploadedFile } from '../accreditation/entities';
 import type { AccreditationRepository, FileStore, HumanCheck, VoterListReader } from '../accreditation/ports';
 import type { VoterPasses } from '../accreditation/voter-passes';
+import { BallotLimits } from '../elections/ballot-limits';
 import type { Election } from '../shared/entities';
 import { ForbiddenError, InvalidInputError, NotFoundError, UnauthenticatedError } from '../shared/errors';
 import type { AppConfig, AuditTrail, Clock, IdGenerator, Notifier } from '../shared/ports';
@@ -218,6 +219,9 @@ export class VoterNominations {
     const { election } = await this.openElection(nomination.electionId);
     if (nomination.status !== 'open') {
       throw new InvalidInputError(RULE_ERRORS.not_open);
+    }
+    if (accept && statement && statement.trim().length > BallotLimits.MAX_STATEMENT_LENGTH) {
+      throw new InvalidInputError(`Keep your statement to ${BallotLimits.MAX_STATEMENT_LENGTH} characters.`);
     }
 
     await this.nominations.respond(nomination.id, {

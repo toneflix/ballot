@@ -41,9 +41,11 @@ export type * from './elections/ports';
 export { UpdateElection } from './elections/update-election';
 export * from './nominations/entities';
 export {
+  type ClosedNominations,
   NominationDesk,
   type NominationSummary,
   type SettingsInput,
+  type SkippedNomination,
   type StagedNomination,
 } from './nominations/nomination-desk';
 export { NominationWindow } from './nominations/nomination-window';

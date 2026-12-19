@@ -1,6 +1,9 @@
 import type { ElectionAccess } from '../accreditation/election-access';
+import type { AddCandidate } from '../elections/add-candidate';
+import type { CandidacyRules } from '../elections/candidacy-rules';
+import type { CandidateRepository } from '../elections/ports';
 import type { User } from '../shared/entities';
-import { InvalidInputError, NotFoundError } from '../shared/errors';
+import { ConflictError, InvalidInputError, NotFoundError } from '../shared/errors';
 import type { Page, PageRequest } from '../shared/pagination';
 import type { AuditTrail, Clock } from '../shared/ports';
 import type {
@@ -10,19 +13,23 @@ import type {
   NominationStage,
   NominationView,
 } from './entities';
-import type {
-  CandidateWriter,
-  NominationRepository,
-  NominationRules,
-  NominationSettingsRepository,
-  OfficeReader,
-} from './ports';
+import type { NominationRepository, NominationRules, NominationSettingsRepository, OfficeReader } from './ports';
 import { facts, MAX_OFFICES } from './voter-nominations';
 
 export type SettingsInput = Omit<NominationSettings, 'electionId' | 'closedAt' | 'updatedAt'>;
 
 export interface NominationSummary extends NominationCounts {
   offices: NominationOffice[];
+}
+
+export interface SkippedNomination {
+  nominationId: string;
+  reason: string;
+}
+
+export interface ClosedNominations {
+  candidatesAdded: number;
+  skipped: SkippedNomination[];
 }
 
 export interface StagedNomination {
@@ -45,7 +52,9 @@ export class NominationDesk {
     private readonly settings: NominationSettingsRepository,
     private readonly nominations: NominationRepository,
     private readonly offices: OfficeReader,
-    private readonly candidates: CandidateWriter,
+    private readonly candidacy: CandidacyRules,
+    private readonly addCandidate: AddCandidate,
+    private readonly candidates: CandidateRepository,
     private readonly rules: NominationRules,
     private readonly audit: AuditTrail,
     private readonly clock: Clock,
@@ -154,6 +163,9 @@ export class NominationDesk {
     if (!approve && !note?.trim()) {
       throw new InvalidInputError('Give a reason for rejecting the nomination.');
     }
+    if (approve) {
+      await this.candidacy.ensureCanStand(election, nomination.officeId, nomination.nomineeMemberId);
+    }
 
     const decided = await this.nominations.decide(nomination.id, {
       status: approve ? 'approved' : 'rejected',
@@ -176,11 +188,13 @@ export class NominationDesk {
   }
 
   /**
-   * Closes nominations and adds every approved nominee to the ballot as a candidate. The candidate writer
-   * returns the existing candidate for a nominee already on the office, so running it again adds nobody twice.
+   * Closes nominations and adds every approved nominee to the ballot as a candidate. A nominee already standing
+   * for the office is linked to that candidacy, so running it again adds nobody twice. A nominee who can no
+   * longer stand is skipped and reported.
    */
-  async close(user: User, electionId: string): Promise<{ candidatesAdded: number }> {
+  async close(user: User, electionId: string): Promise<ClosedNominations> {
     const election = await this.elections.require(user, electionId, 'run_nominations');
+    await this.elections.require(user, electionId, 'edit_ballot');
     const settings = await this.mustHaveSettings(election.id);
     if (election.status !== 'draft' && election.status !== 'nomination') {
       throw new InvalidInputError('Candidates can only be added before accreditation starts.');
@@ -191,22 +205,22 @@ export class NominationDesk {
     }
 
     let added = 0;
+    let after = '';
+    const skipped: SkippedNomination[] = [];
     for (let batch = 0; batch < NominationDesk.MAX_CLOSE_BATCHES; batch++) {
-      const approved = await this.nominations.approvedWithoutCandidate(election.id, NominationDesk.CLOSE_BATCH);
+      const approved = await this.nominations.approvedWithoutCandidate(election.id, after, NominationDesk.CLOSE_BATCH);
 
       for (const nomination of approved) {
-        const candidateId = await this.candidates.add({
-          electionId: election.id,
-          officeId: nomination.officeId,
-          memberId: nomination.nomineeMemberId,
-          name: nomination.nomineeName,
-          photoKey: nomination.photoKey,
-          statement: nomination.statement,
-        });
-        await this.nominations.linkCandidate(nomination.id, candidateId);
+        const candidateId = await this.standCandidate(user, election.id, nomination);
+        if (typeof candidateId === 'string') {
+          await this.nominations.linkCandidate(nomination.id, candidateId);
+          added++;
+        } else {
+          skipped.push({ nominationId: nomination.id, reason: candidateId.reason });
+        }
       }
 
-      added += approved.length;
+      after = approved.at(-1)?.id ?? after;
       if (approved.length < NominationDesk.CLOSE_BATCH) {
         break;
       }
@@ -218,10 +232,48 @@ export class NominationDesk {
       action: 'nomination.closed',
       targetType: 'election',
       targetId: election.id,
-      payload: { candidates_added: added },
+      payload: {
+        candidates_added: added,
+        skipped: skipped.map((item) => ({ nomination_id: item.nominationId, reason: item.reason })),
+      },
     });
 
-    return { candidatesAdded: added };
+    return { candidatesAdded: added, skipped };
+  }
+
+  /** The nominee's candidate id for the office, adding them if needed, or why they can't stand. */
+  private async standCandidate(
+    user: User,
+    electionId: string,
+    nomination: NominationView,
+  ): Promise<string | { reason: string }> {
+    const existing = await this.candidates.findForMember(nomination.officeId, nomination.nomineeMemberId);
+    if (existing) {
+      return existing.id;
+    }
+
+    try {
+      const candidate = await this.addCandidate.execute(user, {
+        electionId,
+        officeId: nomination.officeId,
+        memberId: nomination.nomineeMemberId,
+        name: nomination.nomineeName,
+        photoKey: nomination.photoKey,
+        statement: nomination.statement,
+      });
+
+      return candidate.id;
+    } catch (error) {
+      const raced = await this.candidates.findForMember(nomination.officeId, nomination.nomineeMemberId);
+      if (raced) {
+        return raced.id;
+      }
+      if (error instanceof InvalidInputError || error instanceof ConflictError) {
+        return { reason: error.message };
+      }
+
+      throw error;
+    }
   }
 
   private async mustHaveSettings(electionId: string): Promise<NominationSettings> {
