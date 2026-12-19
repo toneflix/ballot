@@ -9,12 +9,12 @@ export interface Bindings {
   SIGN_IN_LINK_TTL_MINUTES: string;
   SIGN_IN_LINKS_PER_HOUR: string;
   RESULT_SIGNING_KEY: string;
-  EMAIL_DRIVER: string;
-  SMS_DRIVER: string;
+  EMAIL_DRIVER?: string;
+  SMS_DRIVER?: string;
   NOTIFICATIONS_MODE: string;
-  EMAIL_FROM: string;
-  SMS_SENDER_ID: string;
-  AFRICASTALKING_USERNAME: string;
+  EMAIL_FROM?: string;
+  SMS_SENDER_ID?: string;
+  AFRICASTALKING_USERNAME?: string;
   EMAIL_API_KEY?: string;
   SMS_API_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
