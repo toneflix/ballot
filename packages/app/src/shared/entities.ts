@@ -62,6 +62,7 @@ export interface RoleGrant {
 
 export interface AuditEventInput {
   actorId: string | null;
+  workspaceId?: string | null;
   action: string;
   targetType: string;
   targetId: string | null;

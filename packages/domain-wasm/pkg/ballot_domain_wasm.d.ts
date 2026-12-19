@@ -1,9 +1,20 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export function accreditationRoute(input: string): string;
+
+/**
+ * Index of the first broken link in a JSON array of `[event, hash]` pairs, or -1 when all follow.
+ */
+export function auditFirstBreak(prev_hash: string, links: string): number;
+
 export function auditGenesis(): string;
 
 export function auditLink(prev_hash: string, event: string): string;
+
+export function ballotLeafHash(ballot: string): string;
+
+export function codeRules(): string;
 
 export function decide(input: string): string;
 
@@ -11,26 +22,81 @@ export function decideAcross(input: string): string;
 
 export function decideGrant(input: string): string;
 
+export function electionPublicKey(master_secret: string, election_id: string): string;
+
+/**
+ * The inclusion proof for `leaf` as JSON, or `null` when the leaf is not in the set.
+ */
+export function merkleProof(leaves: string, leaf: string): string;
+
+export function merkleRoot(leaves: string): string;
+
 export function minUmpires(): number;
 
+export function nominationCheckDecision(input: string): string;
+
+export function nominationCheckNew(input: string): string;
+
+export function nominationCheckSecond(input: string): string;
+
+export function nominationStage(input: string): string;
+
 export function permissionsAt(input: string): string;
+
+/**
+ * Turns 8 random bytes from the host into a receipt code such as `7KQ2-M9XD-4TRB`.
+ */
+export function receiptCode(random: Uint8Array | number[]): string;
+
+export function receiptHash(code: string): string;
+
+export function recount(ballots: string): string;
+
+export function signCommitment(master_secret: string, commitment: string): string;
+
+export function validateBallot(input: string): string;
+
+export function validateNominationRules(input: string): string;
+
+export function verifyCommitment(commitment: string, public_key: string, signature: string): boolean;
+
+export function verifyInclusion(proof: string, leaf: string, root: string): boolean;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly accreditationRoute: (a: number, b: number, c: number) => void;
+    readonly auditFirstBreak: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly auditGenesis: (a: number) => void;
     readonly auditLink: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly ballotLeafHash: (a: number, b: number, c: number) => void;
+    readonly codeRules: (a: number) => void;
     readonly decide: (a: number, b: number, c: number) => void;
     readonly decideAcross: (a: number, b: number, c: number) => void;
     readonly decideGrant: (a: number, b: number, c: number) => void;
+    readonly electionPublicKey: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly merkleProof: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly merkleRoot: (a: number, b: number, c: number) => void;
     readonly minUmpires: () => number;
+    readonly nominationCheckDecision: (a: number, b: number, c: number) => void;
+    readonly nominationCheckNew: (a: number, b: number, c: number) => void;
+    readonly nominationCheckSecond: (a: number, b: number, c: number) => void;
+    readonly nominationStage: (a: number, b: number, c: number) => void;
     readonly permissionsAt: (a: number, b: number, c: number) => void;
+    readonly receiptCode: (a: number, b: number, c: number) => void;
+    readonly receiptHash: (a: number, b: number, c: number) => void;
+    readonly recount: (a: number, b: number, c: number) => void;
+    readonly signCommitment: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly validateBallot: (a: number, b: number, c: number) => void;
+    readonly validateNominationRules: (a: number, b: number, c: number) => void;
+    readonly verifyCommitment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly verifyInclusion: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
-    readonly __wbindgen_export: (a: number, b: number, c: number) => void;
-    readonly __wbindgen_export2: (a: number, b: number) => number;
-    readonly __wbindgen_export3: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export: (a: number, b: number) => number;
+    readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
     readonly __wbindgen_export4: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }

@@ -1,5 +1,6 @@
 import type { AuditEventInput, AuditTrail, Clock, IdGenerator } from '@ballot/app';
 import { domainCore } from '../domain/domain-core';
+import { AuditBody } from './audit-body';
 
 const MAX_APPEND_ATTEMPTS = 5;
 
@@ -14,15 +15,17 @@ export class D1AuditTrail implements AuditTrail {
   async record(event: AuditEventInput): Promise<void> {
     const id = this.ids.next();
     const occurredAt = this.clock.now().toISOString();
-    const body = {
+    const workspaceId = event.workspaceId ?? null;
+    const body = new AuditBody({
       id,
       actor_id: event.actorId,
+      workspace_id: workspaceId,
       action: event.action,
       target_type: event.targetType,
       target_id: event.targetId,
       payload: event.payload,
       occurred_at: occurredAt,
-    };
+    }).toJSON();
 
     for (let attempt = 1; attempt <= MAX_APPEND_ATTEMPTS; attempt++) {
       const last = await this.db
@@ -34,14 +37,16 @@ export class D1AuditTrail implements AuditTrail {
 
       const result = await this.db
         .prepare(
-          `INSERT INTO audit_events (seq, id, actor_id, action, target_type, target_id, payload, occurred_at, prev_hash, hash)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO audit_events
+             (seq, id, actor_id, workspace_id, action, target_type, target_id, payload, occurred_at, prev_hash, hash)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT (seq) DO NOTHING`,
         )
         .bind(
           (last?.seq ?? 0) + 1,
           id,
           event.actorId,
+          workspaceId,
           event.action,
           event.targetType,
           event.targetId,

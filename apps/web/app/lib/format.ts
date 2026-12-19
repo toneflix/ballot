@@ -49,3 +49,16 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 export const statusLabel = (status: string) => STATUS_LABELS[status] ?? status;
+
+export function dateTime(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(iso));
+}
+
+/** First and last characters of a hash, enough to compare by eye. */
+export const shortHash = (hash: string) => `${hash.slice(0, 6)}…${hash.slice(-4)}`;

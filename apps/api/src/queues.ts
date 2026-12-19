@@ -1,9 +1,14 @@
+import { QueuedNotifier } from '@ballot/adapters-cloudflare';
 import type { Bindings } from './env';
+import { notifierConfig } from './notifier';
 
 /** Handles one queue's batch. Feature tracks register theirs in `queueHandlers`. */
 export type QueueHandler = (batch: MessageBatch, env: Bindings) => Promise<void>;
 
-export const queueHandlers: Record<string, QueueHandler> = {};
+export const queueHandlers: Record<string, QueueHandler> = {
+  'ballot-notifications': (batch, env) =>
+    QueuedNotifier.deliver(batch as MessageBatch<never>, notifierConfig(env).delivering()),
+};
 
 /** Routes a batch to its queue's handler. Batches with no handler are retried, so nothing is lost. */
 export async function dispatchQueue(batch: MessageBatch, env: Bindings): Promise<void> {
