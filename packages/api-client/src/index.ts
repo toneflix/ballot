@@ -13,7 +13,7 @@ export interface ApiClientOptions {
   fetch?: typeof fetch;
 }
 
-/** Typed client for the Ballot API contract. The app talks to the backend only through this. */
+/** Typed client for the Toneflix Ballot API contract. The app talks to the backend only through this. */
 export function createApiClient({ baseUrl, sessionToken, credentials, fetch }: ApiClientOptions): ApiClient {
   return createClient<paths>({
     baseUrl,

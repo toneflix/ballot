@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Ballot API",
+    "title": "Toneflix Ballot API",
     "version": "0.1.0",
-    "description": "Contract shared by every Ballot backend. Generated from the Workers API."
+    "description": "Contract shared by every Toneflix Ballot backend. Generated from the Workers API."
   },
   "components": {
     "securitySchemes": {

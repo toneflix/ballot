@@ -1,4 +1,4 @@
-//! Ballot domain core. Pure rules with no I/O, compiled natively and to WebAssembly.
+//! Toneflix Ballot domain core. Pure rules with no I/O, compiled natively and to WebAssembly.
 
 pub mod accreditation;
 pub mod audit;

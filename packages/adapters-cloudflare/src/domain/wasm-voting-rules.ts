@@ -10,6 +10,7 @@ import type {
   NominationStage,
   NominationStatus,
 } from '@ballot/app';
+
 import { domainCore } from './domain-core';
 
 type Rules = Pick<NominationSettings, 'who' | 'secondersRequired' | 'perPersonPerOffice' | 'allowSelf'>;
@@ -37,7 +38,7 @@ export class WasmAccreditationRules implements AccreditationRules {
   }
 }
 
-/** Ballot rules from the Rust domain core. */
+/** Toneflix Ballot rules from the Rust domain core. */
 export class WasmBallotRules implements BallotRules {
   validate(sheet: BallotSheet, choices: BallotChoice[]) {
     const definition = {

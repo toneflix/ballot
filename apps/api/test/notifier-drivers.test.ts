@@ -17,13 +17,13 @@ function fakeFetch(status: number, body: unknown) {
 describe('notification drivers', () => {
   it('sends email through Resend with the API key as a bearer token', async () => {
     const fetcher = fakeFetch(200, { id: 'email-1' });
-    await new ResendEmailDriver('re_test', 'Ballot <no-reply@ballot.test>', fetcher).send(email);
+    await new ResendEmailDriver('re_test', 'Toneflix Ballot <no-reply@ballot.test>', fetcher).send(email);
 
     const [url, init] = fetcher.mock.calls[0] ?? [];
     expect(url).toBe(ResendEmailDriver.ENDPOINT);
     expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer re_test');
     expect(JSON.parse(String(init?.body))).toMatchObject({
-      from: 'Ballot <no-reply@ballot.test>',
+      from: 'Toneflix Ballot <no-reply@ballot.test>',
       to: ['ada@example.com'],
     });
 
@@ -71,7 +71,7 @@ describe('notification drivers', () => {
     expect(() => new NotifierConfig({ ...base, smsDriver: 'kudisms' }).delivering()).toThrow('SMS_API_KEY');
     expect(() => new NotifierConfig({ ...base, emailDriver: 'mailgun' }).delivering()).toThrow('Unknown EMAIL_DRIVER');
 
-    const queue = { send: vi.fn(async () => {}) } as unknown as Queue<never>;
+    const queue = { send: vi.fn(async () => { }) } as unknown as Queue<never>;
     expect(new NotifierConfig({ ...base, mode: 'queue' }).forRequests(queue)).toBeInstanceOf(QueuedNotifier);
   });
 
@@ -85,7 +85,7 @@ describe('notification drivers', () => {
         if (message.channel === 'email') throw new Error('provider down');
       }),
     };
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => { });
 
     await QueuedNotifier.deliver({ messages: [ok, failing] } as never, notifier);
 

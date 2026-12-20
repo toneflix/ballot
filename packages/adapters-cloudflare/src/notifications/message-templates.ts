@@ -19,18 +19,18 @@ function html(paragraphs: string[], action?: { label: string; url: string }): st
 
 const minutesUntil = (iso: string) => Math.max(1, Math.round((new Date(iso).getTime() - Date.now()) / 60000));
 
-/** The wording of every message Ballot sends. */
+/** The wording of every message Toneflix Ballot sends. */
 export const MessageTemplates = {
   signInLink(message: SignInLinkMessage): Email {
     const lines = [
       `Hi ${message.name},`,
-      'Use the button below to sign in to Ballot. The link works once and expires in 15 minutes.',
+      'Use the button below to sign in to Toneflix Ballot. The link works once and expires in 15 minutes.',
       'If you did not ask to sign in, you can ignore this email.',
     ];
 
     return {
       to: message.to,
-      subject: 'Sign in to Ballot',
+      subject: 'Sign in to Toneflix Ballot',
       text: `${lines.join('\n\n')}\n\n${message.url}`,
       html: html(lines, { label: 'Sign in', url: message.url }),
       summary: `sign-in link for ${message.to}: ${message.url}`,

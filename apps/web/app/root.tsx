@@ -1,13 +1,26 @@
-import type { ReactNode } from 'react';
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
-import type { Route } from './+types/root';
-import './app.css';
-import { AuthCard } from './components/ui/auth-card';
-import { Logo } from './components/ui/logo';
+import "./app.css";
+
+import {
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  isRouteErrorResponse,
+} from "react-router";
+
+import { AuthCard } from "./components/ui/auth-card";
+import { Logo } from "./components/ui/logo";
+import type { ReactNode } from "react";
+import type { Route } from "./+types/root";
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Ballot' },
-  { name: 'description', content: 'Secure elections with accreditation, anonymous ballots and verifiable results.' },
+  { title: "Toneflix Ballot" },
+  {
+    name: "description",
+    content:
+      "Secure elections with accreditation, anonymous ballots and verifiable results.",
+  },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -46,11 +59,16 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   return (
-    <AuthCard title={notFound ? 'Page not found' : 'Something went wrong'}>
+    <AuthCard title={notFound ? "Page not found" : "Something went wrong"}>
       <p className="mt-2 text-sm text-muted">
-        {notFound ? 'It may have moved, or you may not have access to it.' : 'Try again in a moment.'}
+        {notFound
+          ? "It may have moved, or you may not have access to it."
+          : "Try again in a moment."}
       </p>
-      <a href="/" className="mt-6 inline-block text-sm font-medium text-accent-strong hover:underline">
+      <a
+        href="/"
+        className="mt-6 inline-block text-sm font-medium text-accent-strong hover:underline"
+      >
         Go to your workspaces
       </a>
     </AuthCard>

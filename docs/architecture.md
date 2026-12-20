@@ -1,6 +1,6 @@
 # Architecture
 
-Ballot is split so the domain crate moves to Laravel Rust unchanged and the Cloudflare adapters are the only code
+Toneflix Ballot is split so the domain crate moves to Laravel Rust unchanged and the Cloudflare adapters are the only code
 that knows where it runs.
 
 ```
@@ -49,7 +49,7 @@ send the same token as a bearer header. Every sign-in and sign-out is a hash-cha
   `*.ssr.tsx` wrappers, which add a server loader around the same module.
 - Workspace branding (preset or custom accent, logo up to 1 MB) applies to voter pages and results, and later to
   voter emails;
-  the admin app and the "Powered by Ballot" footer keep the Ballot logo. Logos are served with a sandbox CSP.
+  the admin app and the "Powered by Toneflix Ballot" footer keep the Toneflix Ballot logo. Logos are served with a sandbox CSP.
 
 ## Parallel tracks
 

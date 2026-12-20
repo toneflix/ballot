@@ -1,32 +1,41 @@
-import type { Schemas } from '@ballot/api-client';
-import { useEffect, useRef, useState } from 'react';
-import { Form, redirect, useNavigation } from 'react-router';
-import { Button } from '../../components/ui/button';
-import { HumanCheck, humanCheckEnabled, useRetryKey } from '../../components/voter/human-check';
+import { Form, redirect, useNavigation } from "react-router";
 import {
-  bigButtonClass,
-  inputClass,
-  textareaClass,
+  HumanCheck,
+  humanCheckEnabled,
+  useRetryKey,
+} from "../../components/voter/human-check";
+import {
   VoterField,
   VoterNotice,
   VoterScreen,
-} from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
-import { initials } from '../../lib/format';
-import { longDate } from '../../lib/voter';
-import type { Route } from './+types/nominate';
+  bigButtonClass,
+  inputClass,
+  textareaClass,
+} from "../../components/voter/voter-screen";
+import { api, errorMessage, expectData } from "../../lib/api";
+import { useEffect, useRef, useState } from "react";
 
-export const meta: Route.MetaFunction = () => [{ title: 'Nominate a candidate · Ballot' }];
+import { Button } from "../../components/ui/button";
+import type { Route } from "./+types/nominate";
+import type { Schemas } from "@ballot/api-client";
+import { initials } from "../../lib/format";
+import { longDate } from "../../lib/voter";
 
-type Match = Schemas['NomineeMatches']['items'][number];
+export const meta: Route.MetaFunction = () => [
+  { title: "Nominate a candidate · Toneflix Ballot" },
+];
+
+type Match = Schemas["NomineeMatches"]["items"][number];
 
 const SEARCH_DELAY_MS = 250;
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const election = await api
-    .GET('/public/elections/{election}', { params: { path: { election: params.election } } })
+    .GET("/public/elections/{election}", {
+      params: { path: { election: params.election } },
+    })
     .then((result) => expectData(result));
-  const result = await api.GET('/public/elections/{election}/nomination-form', {
+  const result = await api.GET("/public/elections/{election}/nomination-form", {
     params: { path: { election: params.election } },
   });
   if (result.response.status === 401) {
@@ -40,20 +49,30 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   return { election, form: expectData(result), closed: null };
 }
 
-export async function clientAction({ params, request }: Route.ClientActionArgs) {
+export async function clientAction({
+  params,
+  request,
+}: Route.ClientActionArgs) {
   const form = await request.formData();
-  const field = (name: string) => String(form.get(name) ?? '').trim();
+  const field = (name: string) => String(form.get(name) ?? "").trim();
 
-  const { data, error } = await api.POST('/public/elections/{election}/nominations', {
-    params: { path: { election: params.election } },
-    body: {
-      office_id: field('office_id'),
-      nominee_member_id: field('nominee_member_id'),
-      reason: field('reason'),
-      ...(field('nominator_name') ? { nominator_name: field('nominator_name') } : {}),
-      ...(field('turnstile_token') ? { turnstile_token: field('turnstile_token') } : {}),
+  const { data, error } = await api.POST(
+    "/public/elections/{election}/nominations",
+    {
+      params: { path: { election: params.election } },
+      body: {
+        office_id: field("office_id"),
+        nominee_member_id: field("nominee_member_id"),
+        reason: field("reason"),
+        ...(field("nominator_name")
+          ? { nominator_name: field("nominator_name") }
+          : {}),
+        ...(field("turnstile_token")
+          ? { turnstile_token: field("turnstile_token") }
+          : {}),
+      },
     },
-  });
+  );
   if (!data) {
     return { error: errorMessage(error) };
   }
@@ -65,7 +84,11 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
  * Looks up listed voters by name as the nominator types. `takeToken` hands over a bot-check token,
  * if one is needed, and spends it so it is never sent twice.
  */
-function useNomineeSearch(electionId: string, query: string, takeToken: () => string | undefined | false) {
+function useNomineeSearch(
+  electionId: string,
+  query: string,
+  takeToken: () => string | undefined | false,
+) {
   const [matches, setMatches] = useState<Match[]>([]);
   const take = useRef(takeToken);
   take.current = takeToken;
@@ -84,8 +107,11 @@ function useNomineeSearch(electionId: string, query: string, takeToken: () => st
         return;
       }
 
-      const { data } = await api.GET('/public/elections/{election}/nominees', {
-        params: { path: { election: electionId }, query: { q: query, ...(token ? { turnstile_token: token } : {}) } },
+      const { data } = await api.GET("/public/elections/{election}/nominees", {
+        params: {
+          path: { election: electionId },
+          query: { q: query, ...(token ? { turnstile_token: token } : {}) },
+        },
       });
       if (active) {
         setMatches(data?.items ?? []);
@@ -101,7 +127,11 @@ function useNomineeSearch(electionId: string, query: string, takeToken: () => st
   return matches;
 }
 
-function OfficeChips({ offices }: { offices: { id: string; title: string }[] }) {
+function OfficeChips({
+  offices,
+}: {
+  offices: { id: string; title: string }[];
+}) {
   return (
     <fieldset>
       <legend className="mb-2 text-[13px] font-semibold">Office</legend>
@@ -126,14 +156,24 @@ function OfficeChips({ offices }: { offices: { id: string; title: string }[] }) 
   );
 }
 
-function NomineePicker({ electionId, takeToken }: { electionId: string; takeToken: () => string | undefined | false }) {
-  const [query, setQuery] = useState('');
+function NomineePicker({
+  electionId,
+  takeToken,
+}: {
+  electionId: string;
+  takeToken: () => string | undefined | false;
+}) {
+  const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Match | null>(null);
-  const matches = useNomineeSearch(electionId, picked ? '' : query, takeToken);
+  const matches = useNomineeSearch(electionId, picked ? "" : query, takeToken);
 
   return (
     <VoterField label="Nominee">
-      <input type="hidden" name="nominee_member_id" value={picked?.member_id ?? ''} />
+      <input
+        type="hidden"
+        name="nominee_member_id"
+        value={picked?.member_id ?? ""}
+      />
       <input
         value={picked ? picked.full_name : query}
         onChange={(event) => {
@@ -157,8 +197,12 @@ function NomineePicker({ electionId, takeToken }: { electionId: string; takeToke
                   {initials(match.full_name)}
                 </span>
                 <span>
-                  <span className="block text-sm font-medium">{match.full_name}</span>
-                  <span className="block text-xs text-muted">On the voter list</span>
+                  <span className="block text-sm font-medium">
+                    {match.full_name}
+                  </span>
+                  <span className="block text-xs text-muted">
+                    On the voter list
+                  </span>
                 </span>
               </button>
             </li>
@@ -169,9 +213,12 @@ function NomineePicker({ electionId, takeToken }: { electionId: string; takeToke
   );
 }
 
-export default function Nominate({ loaderData, actionData }: Route.ComponentProps) {
+export default function Nominate({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const { election, form, closed } = loaderData;
-  const submitting = useNavigation().state === 'submitting';
+  const submitting = useNavigation().state === "submitting";
   const [token, setToken] = useState<string | undefined>();
   const [round, setRound] = useState(0);
   const needsToken = humanCheckEnabled && form?.nominator === null;
@@ -197,7 +244,7 @@ export default function Nominate({ loaderData, actionData }: Route.ComponentProp
     <VoterScreen
       workspace={election.workspace.name}
       title="Nominate a candidate"
-      subtitle={`${election.title}${closes ? ` · nominations close ${closes}` : ''}`}
+      subtitle={`${election.title}${closes ? ` · nominations close ${closes}` : ""}`}
     >
       {!form ? (
         <VoterNotice>{closed}</VoterNotice>
@@ -206,8 +253,18 @@ export default function Nominate({ loaderData, actionData }: Route.ComponentProp
           {form.nominator && (
             <p className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-[13px] shadow-card">
               <span className="grid size-5 place-items-center rounded-full bg-graphite-950 text-white">
-                <svg viewBox="0 0 16 16" className="size-3" fill="none" aria-hidden="true">
-                  <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                <svg
+                  viewBox="0 0 16 16"
+                  className="size-3"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3.5 8.5l3 3 6-7"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </span>
               Confirmed as {form.nominator.name}
@@ -217,24 +274,47 @@ export default function Nominate({ loaderData, actionData }: Route.ComponentProp
           <OfficeChips offices={form.offices} />
           <NomineePicker electionId={election.id} takeToken={takeToken} />
           {!form.nominator && (
-            <VoterField label="Your name" hint="Shown to organizers and the nominee">
-              <input name="nominator_name" required autoComplete="name" className={inputClass} />
+            <VoterField
+              label="Your name"
+              hint="Shown to organizers and the nominee"
+            >
+              <input
+                name="nominator_name"
+                required
+                autoComplete="name"
+                className={inputClass}
+              />
             </VoterField>
           )}
-          <VoterField label="Why this person?" hint="Shown to organizers and the nominee">
-            <textarea name="reason" required minLength={3} maxLength={2000} className={textareaClass} />
+          <VoterField
+            label="Why this person?"
+            hint="Shown to organizers and the nominee"
+          >
+            <textarea
+              name="reason"
+              required
+              minLength={3}
+              maxLength={2000}
+              className={textareaClass}
+            />
           </VoterField>
-          {needsToken && <HumanCheck key={`${round}-${retry}`} onToken={setToken} />}
-          <input type="hidden" name="turnstile_token" value={token ?? ''} />
+          {needsToken && (
+            <HumanCheck key={`${round}-${retry}`} onToken={setToken} />
+          )}
+          <input type="hidden" name="turnstile_token" value={token ?? ""} />
           <p className="text-[13px] leading-relaxed text-muted">
-            Next,{' '}
+            Next,{" "}
             {seconders > 0
-              ? `${seconders} other ${seconders === 1 ? 'voter' : 'voters'} must second this nomination using the link you'll get, and `
-              : ''}
+              ? `${seconders} other ${seconders === 1 ? "voter" : "voters"} must second this nomination using the link you'll get, and `
+              : ""}
             the nominee must accept.
           </p>
-          <Button type="submit" disabled={submitting} className={bigButtonClass}>
-            {submitting ? 'Sending…' : 'Submit nomination'}
+          <Button
+            type="submit"
+            disabled={submitting}
+            className={bigButtonClass}
+          >
+            {submitting ? "Sending…" : "Submit nomination"}
           </Button>
         </Form>
       )}

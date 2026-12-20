@@ -1,10 +1,10 @@
-import type { Schemas } from '@ballot/api-client';
-import type { CSSProperties } from 'react';
 import { API_BASE } from './api';
+import type { CSSProperties } from 'react';
+import type { Schemas } from '@ballot/api-client';
 
 /**
  * CSS variables that recolour a subtree with a workspace's palette. Tailwind's accent utilities read
- * these, so anything inside follows the workspace's scheme while the app chrome keeps Ballot's own.
+ * these, so anything inside follows the workspace's scheme while the app chrome keeps Toneflix Ballot's own.
  */
 export function brandStyle(palette: Schemas['Palette']): CSSProperties {
   return {

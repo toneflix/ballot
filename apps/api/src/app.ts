@@ -1,17 +1,18 @@
-import { OpenAPIHono } from '@hono/zod-openapi';
-import { Hono } from 'hono';
-import { cors } from 'hono/cors';
-import type { AppEnv } from './env';
 import { errorBody, handleError } from './http/errors';
-import { registerRoutes } from './routes';
+
+import type { AppEnv } from './env';
+import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import type { ServicesFactory } from './services';
+import { cors } from 'hono/cors';
+import { registerRoutes } from './routes';
 
 export const OPENAPI_INFO = {
   openapi: '3.1.0',
   info: {
-    title: 'Ballot API',
+    title: 'Toneflix Ballot API',
     version: '0.1.0',
-    description: 'Contract shared by every Ballot backend. Generated from the Workers API.',
+    description: 'Contract shared by every Toneflix Ballot backend. Generated from the Workers API.',
   },
 };
 

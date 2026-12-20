@@ -1,7 +1,7 @@
 [package]
 name = "ballot-domain"
 version = "0.1.0"
-description = "Ballot domain core: pure rules shared by every backend."
+description = "Toneflix Ballot domain core: pure rules shared by every backend."
 edition.workspace = true
 license.workspace = true
 publish.workspace = true

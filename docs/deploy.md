@@ -1,6 +1,6 @@
 # Deploying from the Cloudflare dashboard
 
-Ballot runs as two Workers built straight from this repository by Workers Builds:
+Toneflix Ballot runs as two Workers built straight from this repository by Workers Builds:
 
 | Worker       | Folder     | What it does                                                                          |
 | ------------ | ---------- | ------------------------------------------------------------------------------------- |
@@ -104,7 +104,7 @@ There are three places to set things. **Build variables** only exist while the b
 | `RESULT_SIGNING_KEY`      | Secret   | Yes                             | At least 32 random bytes, such as the output of `openssl rand -hex 32`. Never change it once results are published: every election's key derives from it. |
 | `TURNSTILE_SECRET_KEY`    | Secret   | Yes, for voters to get codes    | Turnstile widget secret key. Without it, code requests are refused in production.                                                                         |
 | `EMAIL_DRIVER`            | Variable | For real email                  | `resend`. Defaults to `log`, which only writes to the Worker log.                                                                                         |
-| `EMAIL_FROM`              | Variable | With `resend`                   | Sender on a domain verified with Resend, such as `Ballot <no-reply@example.org>`.                                                                         |
+| `EMAIL_FROM`              | Variable | With `resend`                   | Sender on a domain verified with Resend, such as `Toneflix Ballot <no-reply@example.org>`.                                                                |
 | `EMAIL_API_KEY`           | Secret   | With `resend`                   | Resend API key.                                                                                                                                           |
 | `SMS_DRIVER`              | Variable | For real SMS                    | `kudisms` or `africastalking`. Defaults to `log`.                                                                                                         |
 | `SMS_SENDER_ID`           | Variable | With `kudisms`                  | Approved sender ID. Optional for Africa's Talking.                                                                                                        |
