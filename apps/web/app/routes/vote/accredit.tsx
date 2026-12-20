@@ -63,7 +63,10 @@ export default function Accredit({ loaderData, actionData }: Route.ComponentProp
   const [token, setToken] = useState<string | undefined>();
   const retry = useRetryKey(actionData);
   const open = purpose === 'nominate' ? election.nominations?.open : election.accreditation_open;
+  const opens = longDate(purpose === 'nominate' ? (election.nominations?.opens_at ?? null) : election.opens_at);
   const closes = longDate(purpose === 'nominate' ? (election.nominations?.closes_at ?? null) : election.closes_at);
+
+  const opentitle = `${purpose === 'nominate' ? 'Nominations open' : 'Voting opens'} ${opens} and`;
 
   return (
     <VoterScreen
@@ -71,7 +74,7 @@ export default function Accredit({ loaderData, actionData }: Route.ComponentProp
       workspace={election.workspace.name}
       step={purpose === 'vote' ? 'Step 1 of 3' : undefined}
       title={election.title}
-      subtitle={closes ? `${purpose === 'nominate' ? 'Nominations close' : 'Voting closes'} ${closes}` : undefined}
+      subtitle={closes ? `${opentitle} ${purpose === 'nominate' ? 'close' : 'closes'} ${closes}` : undefined}
       footer={
         election.id_review &&
         purpose === 'vote' && (
