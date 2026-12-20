@@ -13,7 +13,7 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@1.97.0
         with:
           components: rustfmt, clippy
@@ -31,7 +31,7 @@ jobs:
         run: |
           bash packages/domain-wasm/build.sh
           git diff --exit-code -- 'packages/domain-wasm/pkg/*.js' 'packages/domain-wasm/pkg/*.d.ts'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: domain-wasm-pkg
           path: packages/domain-wasm/pkg
@@ -40,14 +40,14 @@ jobs:
     needs: rust
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Test against the Wasm built from source in this run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: domain-wasm-pkg
           path: packages/domain-wasm/pkg
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
