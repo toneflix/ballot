@@ -38,7 +38,7 @@ export const DEFAULT_DATA = {
       scope: 'system' | 'workspace' | 'election';
     }>
   >[
-    { email: 'hi@toneflix.net', name: 'System Admin', role: 'super_admin', scope: 'system' },
+    { email: 'hello@toneflix.net', name: 'System Admin', role: 'super_admin', scope: 'system' },
     { email: 'support@toneflix.net', name: 'Support Desk', role: 'support', scope: 'system' },
   ],
   workspaces: <Row[]>[
