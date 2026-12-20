@@ -71,7 +71,7 @@ describe('notification drivers', () => {
     expect(() => new NotifierConfig({ ...base, smsDriver: 'kudisms' }).delivering()).toThrow('SMS_API_KEY');
     expect(() => new NotifierConfig({ ...base, emailDriver: 'mailgun' }).delivering()).toThrow('Unknown EMAIL_DRIVER');
 
-    const queue = { send: vi.fn(async () => { }) } as unknown as Queue<never>;
+    const queue = { send: vi.fn(async () => {}) } as unknown as Queue<never>;
     expect(new NotifierConfig({ ...base, mode: 'queue' }).forRequests(queue)).toBeInstanceOf(QueuedNotifier);
   });
 
@@ -85,7 +85,7 @@ describe('notification drivers', () => {
         if (message.channel === 'email') throw new Error('provider down');
       }),
     };
-    vi.spyOn(console, 'error').mockImplementation(() => { });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
 
     await QueuedNotifier.deliver({ messages: [ok, failing] } as never, notifier);
 

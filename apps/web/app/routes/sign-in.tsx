@@ -1,17 +1,15 @@
-import { AuthCard, Notice } from "../components/ui/auth-card";
-import { Form, Link, useNavigation, useSearchParams } from "react-router";
+import { Form, Link, useNavigation, useSearchParams } from 'react-router';
+import { AuthCard, Notice } from '../components/ui/auth-card';
 
-import { Button } from "../components/ui/button";
-import type { Route } from "./+types/sign-in";
-import { api } from "../lib/api";
+import { Button } from '../components/ui/button';
+import { api } from '../lib/api';
+import type { Route } from './+types/sign-in';
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Sign in · Toneflix Ballot" },
-];
+export const meta: Route.MetaFunction = () => [{ title: 'Sign in · Toneflix Ballot' }];
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const email = String((await request.formData()).get("email") ?? "").trim();
-  const { response } = await api.POST("/auth/sign-in-links", {
+  const email = String((await request.formData()).get('email') ?? '').trim();
+  const { response } = await api.POST('/auth/sign-in-links', {
     body: { email },
   });
 
@@ -20,14 +18,13 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 
 export default function SignIn({ actionData }: Route.ComponentProps) {
   const [params] = useSearchParams();
-  const submitting = useNavigation().state === "submitting";
+  const submitting = useNavigation().state === 'submitting';
 
   if (actionData?.sent) {
     return (
       <AuthCard title="Check your email">
         <p className="mt-2 text-sm text-muted">
-          If that address belongs to an admin, a sign-in link is on its way. It
-          works once and expires soon.
+          If that address belongs to an admin, a sign-in link is on its way. It works once and expires soon.
         </p>
         <Link
           to="/sign-in"
@@ -42,21 +39,11 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
 
   return (
     <AuthCard title="Sign in to Toneflix Ballot">
-      <p className="mt-2 text-sm text-muted">
-        For workspace admins, umpires and election officers.
-      </p>
-      {params.has("expired") && (
-        <Notice tone="warn">
-          Your session ended. Sign in again to continue.
-        </Notice>
-      )}
-      {actionData?.invalid && (
-        <Notice tone="warn">Enter a valid email address.</Notice>
-      )}
+      <p className="mt-2 text-sm text-muted">For workspace admins, umpires and election officers.</p>
+      {params.has('expired') && <Notice tone="warn">Your session ended. Sign in again to continue.</Notice>}
+      {actionData?.invalid && <Notice tone="warn">Enter a valid email address.</Notice>}
       {actionData && !actionData.sent && !actionData.invalid && (
-        <Notice tone="warn">
-          We could not send a link right now. Try again in a moment.
-        </Notice>
+        <Notice tone="warn">We could not send a link right now. Try again in a moment.</Notice>
       )}
       <Form method="post" className="mt-6 flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-[13px] font-medium">
@@ -71,7 +58,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
           />
         </label>
         <Button type="submit" disabled={submitting}>
-          {submitting ? "Sending…" : "Email me a sign-in link"}
+          {submitting ? 'Sending…' : 'Email me a sign-in link'}
         </Button>
       </Form>
     </AuthCard>

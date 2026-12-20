@@ -1,11 +1,10 @@
-import { errorBody, handleError } from './http/errors';
-
-import type { AppEnv } from './env';
-import { Hono } from 'hono';
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { ServicesFactory } from './services';
+import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import type { AppEnv } from './env';
+import { errorBody, handleError } from './http/errors';
 import { registerRoutes } from './routes';
+import type { ServicesFactory } from './services';
 
 export const OPENAPI_INFO = {
   openapi: '3.1.0',

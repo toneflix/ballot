@@ -1,5 +1,5 @@
-import type { ApiClient } from "@ballot/api-client";
-import { useMemo } from "react";
+import type { ApiClient } from '@ballot/api-client';
+import { useMemo } from 'react';
 import {
   type ClientLoaderFunctionArgs,
   type MetaFunction,
@@ -8,16 +8,16 @@ import {
   useLoaderData,
   useParams,
   useRevalidator,
-} from "react-router";
-import { BrandedLayout } from "../../components/shell/branded-layout";
-import { Badge } from "../../components/ui/badge";
-import { api, expectData } from "../../lib/api";
-import { shortDate } from "../../lib/format";
-import { type LiveState, useLiveResults } from "../../lib/live-results";
+} from 'react-router';
+import { BrandedLayout } from '../../components/shell/branded-layout';
+import { Badge } from '../../components/ui/badge';
+import { api, expectData } from '../../lib/api';
+import { shortDate } from '../../lib/format';
+import { type LiveState, useLiveResults } from '../../lib/live-results';
 
 export interface ResultsContext {
-  overview: Awaited<ReturnType<typeof load>>["overview"];
-  results: Awaited<ReturnType<typeof load>>["results"];
+  overview: Awaited<ReturnType<typeof load>>['overview'];
+  results: Awaited<ReturnType<typeof load>>['results'];
   live: LiveState;
 }
 
@@ -25,47 +25,34 @@ export interface ResultsContext {
 export async function load(client: ApiClient, electionId: string) {
   const path = { election: electionId };
   const [overview, results] = await Promise.all([
-    client
-      .GET("/public/elections/{election}/overview", { params: { path } })
-      .then((r) => expectData(r)),
-    client
-      .GET("/public/elections/{election}/results", { params: { path } })
-      .then((r) => expectData(r)),
+    client.GET('/public/elections/{election}/overview', { params: { path } }).then((r) => expectData(r)),
+    client.GET('/public/elections/{election}/results', { params: { path } }).then((r) => expectData(r)),
   ]);
 
   return { overview, results };
 }
 
 /** Typed by hand: SSR builds route through the .ssr.tsx wrapper, so no generated route types exist for this file there. */
-export const clientLoader = ({ params }: ClientLoaderFunctionArgs) =>
-  load(api, params.election ?? "");
+export const clientLoader = ({ params }: ClientLoaderFunctionArgs) => load(api, params.election ?? '');
 
 export const meta: MetaFunction<typeof clientLoader> = ({ loaderData }) => [
   {
-    title: loaderData
-      ? `${loaderData.overview.election.title} · Results`
-      : "Results · Toneflix Ballot",
+    title: loaderData ? `${loaderData.overview.election.title} · Results` : 'Results · Toneflix Ballot',
   },
 ];
 
-function StatusBadge({
-  status,
-  official,
-}: {
-  status: string;
-  official: boolean;
-}) {
+function StatusBadge({ status, official }: { status: string; official: boolean }) {
   if (official) {
     return <Badge tone="dark">Official result</Badge>;
   }
-  if (status === "open") {
+  if (status === 'open') {
     return (
       <Badge tone="dark" dot>
         Live · voting open · not final
       </Badge>
     );
   }
-  if (status === "closed") {
+  if (status === 'closed') {
     return <Badge tone="dark">Voting closed · awaiting umpires</Badge>;
   }
 
@@ -73,9 +60,9 @@ function StatusBadge({
 }
 
 const TABS = [
-  { to: "", label: "Results" },
-  { to: "ballots", label: "Ballot log" },
-  { to: "commitments", label: "Commitments" },
+  { to: '', label: 'Results' },
+  { to: 'ballots', label: 'Ballot log' },
+  { to: 'commitments', label: 'Commitments' },
 ];
 
 export default function ResultsLayout() {
@@ -88,64 +75,42 @@ export default function ResultsLayout() {
       ballotCount: results.ballot_count,
       tallies: results.tallies,
       latestSequence: results.latest?.commitment.sequence ?? null,
-      closed: election.status === "closed" || election.status === "published",
+      closed: election.status === 'closed' || election.status === 'published',
       connected: false,
     }),
     [results, election.status],
   );
-  const live = useLiveResults(
-    election.id,
-    initial,
-    election.status === "open",
-    revalidator.revalidate,
-  );
+  const live = useLiveResults(election.id, initial, election.status === 'open', revalidator.revalidate);
   const eligible = overview.eligible;
-  const turnout = eligible
-    ? Math.round((live.ballotCount / eligible) * 100)
-    : null;
+  const turnout = eligible ? Math.round((live.ballotCount / eligible) * 100) : null;
   const base = `/results/${params.election}`;
 
   return (
     <BrandedLayout
       branding={overview.branding}
-      badge={
-        <StatusBadge
-          status={election.status}
-          official={election.status === "published"}
-        />
-      }
+      badge={<StatusBadge status={election.status} official={election.status === 'published'} />}
       header={
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-              {election.title}
-            </h1>
+            <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{election.title}</h1>
             <p className="mt-2 text-[13px] text-white/60">
-              {election.status === "nomination" ||
-              election.status === "accreditation"
+              {election.status === 'nomination' || election.status === 'accreditation'
                 ? `Voting opens ${shortDate(election.opens_at)}`
-                : `Voting ${election.status === "open" ? "closes" : "closed"} ${shortDate(election.closed_at ?? election.closes_at)}`}
+                : `Voting ${election.status === 'open' ? 'closes' : 'closed'} ${shortDate(election.closed_at ?? election.closes_at)}`}
             </p>
           </div>
           <div className="w-full max-w-xs">
             <div className="flex items-baseline justify-between text-[12px] text-white/60">
               <span>Turnout</span>
               <span>
-                {turnout !== null && (
-                  <span className="mr-1 text-2xl font-semibold text-white">
-                    {turnout}%
-                  </span>
-                )}
+                {turnout !== null && <span className="mr-1 text-2xl font-semibold text-white">{turnout}%</span>}
                 {live.ballotCount.toLocaleString()}
-                {eligible ? ` of ${eligible.toLocaleString()}` : " ballots"}
+                {eligible ? ` of ${eligible.toLocaleString()}` : ' ballots'}
               </span>
             </div>
             {turnout !== null && (
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-accent transition-all"
-                  style={{ width: `${turnout}%` }}
-                />
+                <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${turnout}%` }} />
               </div>
             )}
           </div>
@@ -160,9 +125,7 @@ export default function ResultsLayout() {
             end
             className={({ isActive }) =>
               `flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-center text-[13px] font-medium ${
-                isActive
-                  ? "bg-graphite-950 text-white"
-                  : "text-muted hover:text-ink"
+                isActive ? 'bg-graphite-950 text-white' : 'text-muted hover:text-ink'
               }`
             }
           >

@@ -1,6 +1,6 @@
-import { API_BASE } from './api';
-import type { CSSProperties } from 'react';
 import type { Schemas } from '@ballot/api-client';
+import type { CSSProperties } from 'react';
+import { API_BASE } from './api';
 
 /**
  * CSS variables that recolour a subtree with a workspace's palette. Tailwind's accent utilities read
