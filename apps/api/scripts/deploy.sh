@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 
 migrate() {
   pnpm exec wrangler d1 migrations apply DB --remote --force
+  pnpm run db:seed:default
 }
 
 if pnpm exec wrangler d1 info ballot >/dev/null 2>&1; then

@@ -29,6 +29,31 @@ const elections: Row[] = [
   { id: SAMPLE_ELECTIONS.test, workspace_id: SAMPLE_WORKSPACES.ochs, title: 'Test election', status: 'draft' },
 ].map((row) => ({ ...row, opens_at: null, closes_at: null, sample: 1, created_at: NOW }));
 
+export const DEFAULT_DATA = {
+  people: <
+    Array<{
+      email: string;
+      name: string;
+      role: string;
+      scope: 'system' | 'workspace' | 'election';
+    }>
+  >[
+    { email: 'hi@toneflix.net', name: 'System Admin', role: 'super_admin', scope: 'system' },
+    { email: 'support@toneflix.net', name: 'Support Desk', role: 'support', scope: 'system' },
+  ],
+  workspaces: <Row[]>(
+    [
+      {
+        id: SAMPLE_WORKSPACES.ochs,
+        slug: 'ochs2010-alumni',
+        name: 'OCHS2010 Alumni',
+        country: 'NG',
+        phone_region: 'NG',
+      },
+    ].map((row) => ({ ...row, sample: 1, created_at: NOW }))
+  ),
+};
+
 export const SAMPLE_PEOPLE: Array<{
   email: string;
   name: string;
@@ -148,5 +173,33 @@ export function sampleDataSql(): string[] {
     ...insert('offices', offices),
     ...insert('candidates', candidates),
     ...insert('voter_list_entries', voters),
+  ];
+}
+
+export function defaultDataSql(): string[] {
+  return [
+    ...insert('workspaces', DEFAULT_DATA.workspaces),
+    ...insert(
+      'users',
+      DEFAULT_DATA.people.map((person, index) => ({
+        id: sampleId(401 + index),
+        email: person.email,
+        name: person.name,
+        sample: 1,
+        created_at: NOW,
+      })),
+    ),
+    ...insert(
+      'role_assignments',
+      DEFAULT_DATA.people.map((person, index) => ({
+        id: sampleId(501 + index),
+        user_id: sampleId(401 + index),
+        role: person.role,
+        scope_type: person.scope,
+        scope_id: scopeIds[person.scope],
+        granted_by: null,
+        created_at: NOW,
+      })),
+    ),
   ];
 }
