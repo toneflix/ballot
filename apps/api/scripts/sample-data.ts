@@ -41,17 +41,15 @@ export const DEFAULT_DATA = {
     { email: 'hi@toneflix.net', name: 'System Admin', role: 'super_admin', scope: 'system' },
     { email: 'support@toneflix.net', name: 'Support Desk', role: 'support', scope: 'system' },
   ],
-  workspaces: <Row[]>(
-    [
-      {
-        id: SAMPLE_WORKSPACES.ochs,
-        slug: 'ochs2010-alumni',
-        name: 'OCHS2010 Alumni',
-        country: 'NG',
-        phone_region: 'NG',
-      },
-    ].map((row) => ({ ...row, sample: 1, created_at: NOW }))
-  ),
+  workspaces: <Row[]>[
+    {
+      id: SAMPLE_WORKSPACES.ochs,
+      slug: 'ochs2010-alumni',
+      name: 'OCHS2010 Alumni',
+      country: 'NG',
+      phone_region: 'NG',
+    },
+  ].map((row) => ({ ...row, sample: 1, created_at: NOW })),
 };
 
 export const SAMPLE_PEOPLE: Array<{

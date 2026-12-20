@@ -7,7 +7,7 @@ export class ResendEmailDriver implements EmailDriver {
   constructor(
     private readonly apiKey: string,
     private readonly from: string,
-    private readonly fetcher: typeof fetch = fetch,
+    private readonly fetcher: typeof fetch = (...args) => fetch(...args),
   ) {}
 
   async send(email: Email): Promise<void> {
