@@ -7,7 +7,7 @@ export class KudismsSmsDriver implements SmsDriver {
   constructor(
     private readonly token: string,
     private readonly senderId: string,
-    private readonly fetcher: typeof fetch = fetch,
+    private readonly fetcher: typeof fetch = (...args) => fetch(...args),
   ) {}
 
   async send(sms: Sms): Promise<void> {

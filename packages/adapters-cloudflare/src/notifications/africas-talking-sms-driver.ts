@@ -16,7 +16,7 @@ export class AfricasTalkingSmsDriver implements SmsDriver {
     private readonly apiKey: string,
     private readonly username: string,
     private readonly senderId: string,
-    private readonly fetcher: typeof fetch = fetch,
+    private readonly fetcher: typeof fetch = (...args) => fetch(...args),
   ) {}
 
   async send(sms: Sms): Promise<void> {
