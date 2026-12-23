@@ -44,6 +44,7 @@ export const PublicElectionSchema = z
         open: z.boolean(),
         who: WhoCanNominateSchema,
         seconders_required: z.number().int(),
+        opens_at: z.string().nullable(),
         closes_at: z.string().nullable(),
       })
       .nullable(),

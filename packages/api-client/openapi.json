@@ -2541,6 +2541,12 @@
               "seconders_required": {
                 "type": "integer"
               },
+              "opens_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "closes_at": {
                 "type": [
                   "string",
@@ -2552,6 +2558,7 @@
               "open",
               "who",
               "seconders_required",
+              "opens_at",
               "closes_at"
             ]
           }

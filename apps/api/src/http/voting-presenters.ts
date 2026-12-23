@@ -29,6 +29,7 @@ export const PresentVoting = {
           open: view.nominations.open,
           who: view.nominations.who,
           seconders_required: view.nominations.secondersRequired,
+          opens_at: view.nominations.opensAt,
           closes_at: view.nominations.closesAt,
         }
       : null,
