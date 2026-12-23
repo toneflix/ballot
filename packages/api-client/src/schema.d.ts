@@ -7044,6 +7044,7 @@ export interface components {
                 open: boolean;
                 who: components["schemas"]["WhoCanNominate"];
                 seconders_required: number;
+                opens_at: string | null;
                 closes_at: string | null;
             } | null;
         };

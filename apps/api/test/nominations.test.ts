@@ -224,4 +224,19 @@ describe('nominations', () => {
     const umpire = await signIn('umpire1@ochs2010.test');
     expect((await api(`/elections/${electionId}/nomination-settings`, { token: umpire })).status).toBe(403);
   });
+
+  it('publishes when nominations open and close', async () => {
+    const { electionId } = await createVotingElection('nomination');
+    const nominationTimes = { opens_at: '2027-01-10T08:00:00Z', closes_at: '2027-01-12T08:00:00Z' };
+    const saved = await api(`/elections/${electionId}/nomination-settings`, {
+      method: 'PUT',
+      token: await signIn('owner@ochs2010.test'),
+      body: JSON.stringify({ ...RULES, ...nominationTimes }),
+    });
+    expect(saved.status).toBe(200);
+
+    const election = await api(`/public/elections/${electionId}`);
+
+    expect(await election.json()).toMatchObject({ nominations: nominationTimes });
+  });
 });

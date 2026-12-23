@@ -15,7 +15,9 @@ export interface PublicElection {
   votingOpen: boolean;
   identityCheck: IdentityCheck;
   idReview: boolean;
-  nominations: (Pick<NominationSettings, 'who' | 'secondersRequired' | 'closesAt'> & { open: boolean }) | null;
+  nominations:
+    | (Pick<NominationSettings, 'who' | 'secondersRequired' | 'opensAt' | 'closesAt'> & { open: boolean })
+    | null;
 }
 
 /** What the voter pages need to know about an election before anyone has confirmed who they are. */
@@ -44,6 +46,7 @@ export class GetPublicElection {
         ? {
             who: settings.who,
             secondersRequired: settings.secondersRequired,
+            opensAt: settings.opensAt,
             closesAt: settings.closesAt,
             open: this.nominationWindow.isOpen(election, settings),
           }
