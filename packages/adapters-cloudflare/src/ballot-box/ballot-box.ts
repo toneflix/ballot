@@ -26,6 +26,14 @@ export class BallotBox extends DurableObject<ResultsDeskEnv> {
     return outcome;
   }
 
+  castBallots(
+    votedOn: string,
+    sheet: BallotSheet,
+    ballots: Array<{ entryId: string; choices: BallotChoice[] }>,
+  ): Array<CastOutcome['status']> {
+    return ballots.map((ballot) => this.castBallot(ballot.entryId, votedOn, sheet, ballot.choices).status);
+  }
+
   hasVoted(entryId: string): boolean {
     return this.voting.hasVoted(entryId);
   }

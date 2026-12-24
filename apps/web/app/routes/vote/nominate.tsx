@@ -201,6 +201,7 @@ export default function Nominate({ loaderData, actionData }: Route.ComponentProp
   return (
     <VoterScreen
       workspace={election.workspace.name}
+      mock={election.mock}
       title="Nominate a candidate"
       subtitle={`${election.title}${closes ? ` · nominations close ${closes}` : ''}`}
     >

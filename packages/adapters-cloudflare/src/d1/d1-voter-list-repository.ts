@@ -80,7 +80,7 @@ export class D1VoterListRepository implements VoterListRepository {
          SELECT json_extract(j.value, '$.id'), ?1, m.id, 'listed', ?3
            FROM json_each(?2) j
            JOIN members m ON m.id = json_extract(j.value, '$.memberId') AND m.workspace_id = ?4
-          WHERE true
+          WHERE m.mock_election_id IS NULL OR m.mock_election_id = ?1
          ON CONFLICT (election_id, member_id) DO UPDATE SET status = 'listed'
           WHERE voter_list_entries.status = 'removed'`,
       )

@@ -32,6 +32,7 @@ export const PublicElectionSchema = z
     status: z.enum(ELECTION_STATUSES),
     opens_at: z.string().nullable(),
     closes_at: z.string().nullable(),
+    mock: z.boolean(),
     workspace: z.object({ name: z.string(), slug: z.string() }),
     accreditation_open: z.boolean(),
     voting_open: z.boolean(),

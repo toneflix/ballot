@@ -5,6 +5,7 @@ import type {
   CleanStorage,
   CloseElection,
   CreateElection,
+  CreateMockElection,
   CreateWorkspace,
   EndSession,
   GetBallot,
@@ -76,6 +77,7 @@ export interface Services {
   grantRole: GrantRole;
   revokeRole: RevokeRole;
   createElection: CreateElection;
+  createMockElection: CreateMockElection;
   getElection: GetElection;
   updateElection: UpdateElection;
   getBallot: GetBallot;

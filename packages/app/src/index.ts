@@ -39,6 +39,10 @@ export { type CandidateChanges, ManageCandidates } from './elections/manage-cand
 export { ManageOffices, type OfficeInput } from './elections/manage-offices';
 export type * from './elections/ports';
 export { UpdateElection } from './elections/update-election';
+export { CreateMockElection, type MockElectionInput } from './mock-elections/create-mock-election';
+export * from './mock-elections/entities';
+export type * from './mock-elections/ports';
+export { RunMockElection, type SimulatedVotes } from './mock-elections/run-mock-election';
 export * from './nominations/entities';
 export {
   type ClosedNominations,

@@ -19,6 +19,7 @@ export const PresentVoting = {
     status: election.status,
     opens_at: election.opensAt,
     closes_at: election.closesAt,
+    mock: election.mock,
     workspace: { name: workspace.name, slug: workspace.slug },
     accreditation_open: view.accreditationOpen,
     voting_open: view.votingOpen,

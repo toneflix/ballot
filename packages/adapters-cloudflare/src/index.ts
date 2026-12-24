@@ -11,6 +11,7 @@ export { D1ImportJobRepository } from './d1/d1-import-job-repository';
 export { D1ImportRowRepository } from './d1/d1-import-row-repository';
 export { D1MappingPresets } from './d1/d1-mapping-presets';
 export { D1MemberRepository } from './d1/d1-member-repository';
+export { D1MockElectionRepository } from './d1/d1-mock-election-repository';
 export { D1OfficeRepository } from './d1/d1-office-repository';
 export { D1RoleAssignmentRepository } from './d1/d1-role-assignment-repository';
 export { D1SessionRepository } from './d1/d1-session-repository';

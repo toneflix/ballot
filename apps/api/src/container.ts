@@ -11,6 +11,7 @@ import {
   D1ImportRowRepository,
   D1MappingPresets,
   D1MemberRepository,
+  D1MockElectionRepository,
   D1OfficeRepository,
   D1ResetStore,
   D1RoleAssignmentRepository,
@@ -43,6 +44,7 @@ import {
   CloseElection,
   ColumnMapper,
   CreateElection,
+  CreateMockElection,
   CreateWorkspace,
   ElectionCloser,
   ElectionFinder,
@@ -163,6 +165,7 @@ export function buildServices(env: Bindings): Services {
   const candidacy = new CandidacyRules(offices, candidates, members, assignments, rulebook);
   const addCandidate = new AddCandidate(finder, candidacy, candidates, audit, ids, clock);
 
+  const mocks = new D1MockElectionRepository(env.DB);
   const cleaner = new CloudflareStorageCleaner(env.DB, env.FILES, env.BALLOT_BOX);
   const resetPolicy = new ResetPolicy(access, env.RESETS_ENABLED === '1');
 
@@ -195,6 +198,18 @@ export function buildServices(env: Bindings): Services {
     ),
     revokeRole: new RevokeRole(assignments, access, authorizer, audit),
     createElection: new CreateElection(getWorkspace, elections, access, audit, ids, clock),
+    createMockElection: new CreateMockElection(
+      getWorkspace,
+      finder,
+      offices,
+      candidates,
+      mocks,
+      normalizer,
+      access,
+      audit,
+      ids,
+      clock,
+    ),
     getElection: new GetElection(finder, offices, candidates, voters, assignments, rulebook),
     updateElection: new UpdateElection(finder, elections, rulebook, audit),
     getBallot: new GetBallot(finder, offices, candidates),
@@ -288,6 +303,8 @@ export function buildServices(env: Bindings): Services {
       candidacy,
       addCandidate,
       candidates,
+      finder,
+      mocks,
     }),
   };
 }

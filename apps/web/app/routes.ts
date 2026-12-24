@@ -26,6 +26,7 @@ export default [
         index('routes/workspace/elections/ballot.tsx'),
         route('voters', 'routes/workspace/elections/voters.tsx'),
         route('roles', 'routes/workspace/elections/roles.tsx'),
+        route('mock', 'routes/workspace/elections/mock.tsx'),
         route('settings', 'routes/workspace/elections/settings.tsx'),
       ]),
       route('elections/:election/results', 'routes/workspace/election-results.tsx'),

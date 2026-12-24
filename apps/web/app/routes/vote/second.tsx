@@ -87,6 +87,7 @@ export default function Second({ loaderData, actionData }: Route.ComponentProps)
   return (
     <VoterScreen
       workspace={election.workspace.name}
+      mock={election.mock}
       title={`${nomination.nominee_name} for ${nomination.office.title}`}
       subtitle={`${election.title} · nominated by ${nomination.nominator_name}`}
     >

@@ -27,6 +27,9 @@ export function Badge({
   );
 }
 
+/** Marks a rehearsal wherever its election is shown. */
+export const MockBadge = () => <Badge tone="warn">Mock election</Badge>;
+
 export function StatusBadge({ status, label }: { status: string; label: string }) {
   return (
     <Badge tone={status === 'draft' || status === 'closed' ? 'neutral' : 'accent'} dot={status !== 'draft'}>

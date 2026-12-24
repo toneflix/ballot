@@ -26,6 +26,7 @@ export class CreateElection {
       ...ElectionDetails.clean(input),
       status: 'draft',
       sample: false,
+      mock: false,
       createdAt: this.clock.now().toISOString(),
     };
 
