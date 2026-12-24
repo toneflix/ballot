@@ -7107,22 +7107,25 @@ export interface components {
         };
         RoleGrant: {
             id: string;
-            role: components["schemas"]["Role"];
+            /**
+             * @description A built-in role.
+             * @enum {string|null}
+             */
+            role: "super_admin" | "support" | "owner" | "admin" | "registrar" | "election_manager" | "umpire" | "accreditation_officer" | "observer" | null;
             custom_role: {
                 id: string;
                 name: string;
             } | null;
-            permission: components["schemas"]["Permission"] & (string | null);
+            /**
+             * @description A permission granted on its own.
+             * @enum {string|null}
+             */
+            permission: "create_workspace" | "view_system_health" | "view_system_audit" | "assign_super_admin" | "assign_system_roles" | "manage_system_roles" | "reset_data" | "view_workspace_profile" | "view_workspace" | "read_workspace_settings" | "manage_workspace" | "view_workspace_audit" | "assign_workspace_owner" | "assign_workspace_roles" | "manage_workspace_roles" | "create_election" | "manage_registry" | "run_imports" | "read_import_status" | "view_election" | "assign_election_roles" | "edit_ballot" | "run_nominations" | "set_accreditation_policy" | "open_close_election" | "view_accreditation" | "view_participation" | "review_ids" | "approve_list_amendments" | "sign_result" | "watch_tallies" | "view_election_audit" | "view_voter_list" | "edit_voter_list" | null;
             scope_type: components["schemas"]["ScopeType"];
             scope_id: string | null;
             scope_name: string | null;
             workspace_id: string | null;
         };
-        /**
-         * @description A built-in role.
-         * @enum {string|null}
-         */
-        Role: "super_admin" | "support" | "owner" | "admin" | "registrar" | "election_manager" | "umpire" | "accreditation_officer" | "observer" | null;
         /** @enum {string} */
         ScopeType: "system" | "workspace" | "election";
         PhoneRegions: {
@@ -7185,12 +7188,20 @@ export interface components {
         };
         RoleAssignment: {
             id: string;
-            role: components["schemas"]["Role"];
+            /**
+             * @description A built-in role.
+             * @enum {string|null}
+             */
+            role: "super_admin" | "support" | "owner" | "admin" | "registrar" | "election_manager" | "umpire" | "accreditation_officer" | "observer" | null;
             custom_role: {
                 id: string;
                 name: string;
             } | null;
-            permission: components["schemas"]["Permission"] & (string | null);
+            /**
+             * @description A permission granted on its own.
+             * @enum {string|null}
+             */
+            permission: "create_workspace" | "view_system_health" | "view_system_audit" | "assign_super_admin" | "assign_system_roles" | "manage_system_roles" | "reset_data" | "view_workspace_profile" | "view_workspace" | "read_workspace_settings" | "manage_workspace" | "view_workspace_audit" | "assign_workspace_owner" | "assign_workspace_roles" | "manage_workspace_roles" | "create_election" | "manage_registry" | "run_imports" | "read_import_status" | "view_election" | "assign_election_roles" | "edit_ballot" | "run_nominations" | "set_accreditation_policy" | "open_close_election" | "view_accreditation" | "view_participation" | "review_ids" | "approve_list_amendments" | "sign_result" | "watch_tallies" | "view_election_audit" | "view_voter_list" | "edit_voter_list" | null;
             scope_type: components["schemas"]["ScopeType"];
             scope_id: string | null;
             scope_name: string | null;
@@ -7233,6 +7244,8 @@ export interface components {
                 permissions: components["schemas"]["Permission"][];
             }[];
         };
+        /** @enum {string} */
+        Role: "super_admin" | "support" | "owner" | "admin" | "registrar" | "election_manager" | "umpire" | "accreditation_officer" | "observer";
         CustomRolePage: {
             items: components["schemas"]["CustomRole"][];
             next_cursor: string | null;

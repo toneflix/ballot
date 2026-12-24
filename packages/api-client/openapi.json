@@ -220,7 +220,23 @@
             "type": "string"
           },
           "role": {
-            "$ref": "#/components/schemas/Role"
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "super_admin",
+              "support",
+              "owner",
+              "admin",
+              "registrar",
+              "election_manager",
+              "umpire",
+              "accreditation_officer",
+              "observer",
+              null
+            ],
+            "description": "A built-in role."
           },
           "custom_role": {
             "type": [
@@ -241,18 +257,48 @@
             ]
           },
           "permission": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Permission"
-              },
-              {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "A permission granted on its own."
-              }
-            ]
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "create_workspace",
+              "view_system_health",
+              "view_system_audit",
+              "assign_super_admin",
+              "assign_system_roles",
+              "manage_system_roles",
+              "reset_data",
+              "view_workspace_profile",
+              "view_workspace",
+              "read_workspace_settings",
+              "manage_workspace",
+              "view_workspace_audit",
+              "assign_workspace_owner",
+              "assign_workspace_roles",
+              "manage_workspace_roles",
+              "create_election",
+              "manage_registry",
+              "run_imports",
+              "read_import_status",
+              "view_election",
+              "assign_election_roles",
+              "edit_ballot",
+              "run_nominations",
+              "set_accreditation_policy",
+              "open_close_election",
+              "view_accreditation",
+              "view_participation",
+              "review_ids",
+              "approve_list_amendments",
+              "sign_result",
+              "watch_tallies",
+              "view_election_audit",
+              "view_voter_list",
+              "edit_voter_list",
+              null
+            ],
+            "description": "A permission granted on its own."
           },
           "scope_type": {
             "$ref": "#/components/schemas/ScopeType"
@@ -286,25 +332,6 @@
           "scope_name",
           "workspace_id"
         ]
-      },
-      "Role": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "enum": [
-          "super_admin",
-          "support",
-          "owner",
-          "admin",
-          "registrar",
-          "election_manager",
-          "umpire",
-          "accreditation_officer",
-          "observer",
-          null
-        ],
-        "description": "A built-in role."
       },
       "ScopeType": {
         "type": "string",
@@ -576,7 +603,23 @@
             "type": "string"
           },
           "role": {
-            "$ref": "#/components/schemas/Role"
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "super_admin",
+              "support",
+              "owner",
+              "admin",
+              "registrar",
+              "election_manager",
+              "umpire",
+              "accreditation_officer",
+              "observer",
+              null
+            ],
+            "description": "A built-in role."
           },
           "custom_role": {
             "type": [
@@ -597,18 +640,48 @@
             ]
           },
           "permission": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Permission"
-              },
-              {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "A permission granted on its own."
-              }
-            ]
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "create_workspace",
+              "view_system_health",
+              "view_system_audit",
+              "assign_super_admin",
+              "assign_system_roles",
+              "manage_system_roles",
+              "reset_data",
+              "view_workspace_profile",
+              "view_workspace",
+              "read_workspace_settings",
+              "manage_workspace",
+              "view_workspace_audit",
+              "assign_workspace_owner",
+              "assign_workspace_roles",
+              "manage_workspace_roles",
+              "create_election",
+              "manage_registry",
+              "run_imports",
+              "read_import_status",
+              "view_election",
+              "assign_election_roles",
+              "edit_ballot",
+              "run_nominations",
+              "set_accreditation_policy",
+              "open_close_election",
+              "view_accreditation",
+              "view_participation",
+              "review_ids",
+              "approve_list_amendments",
+              "sign_result",
+              "watch_tallies",
+              "view_election_audit",
+              "view_voter_list",
+              "edit_voter_list",
+              null
+            ],
+            "description": "A permission granted on its own."
           },
           "scope_type": {
             "$ref": "#/components/schemas/ScopeType"
@@ -788,6 +861,20 @@
         "required": [
           "permissions",
           "roles"
+        ]
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "super_admin",
+          "support",
+          "owner",
+          "admin",
+          "registrar",
+          "election_manager",
+          "umpire",
+          "accreditation_officer",
+          "observer"
         ]
       },
       "CustomRolePage": {
