@@ -150,13 +150,13 @@ const voters: Row[] = members.map((member, index) => ({
   created_at: NOW,
 }));
 
-const literal = (value: string | number | null) =>
+export const sqlLiteral = (value: string | number | null) =>
   value === null ? 'NULL' : typeof value === 'number' ? String(value) : `'${value.replaceAll("'", "''")}'`;
 
 const insert = (table: string, rows: Row[]) =>
   rows.map((row) => {
     const columns = Object.keys(row);
-    const values = columns.map((column) => literal(row[column] ?? null));
+    const values = columns.map((column) => sqlLiteral(row[column] ?? null));
 
     return `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${values.join(', ')}) ON CONFLICT DO NOTHING;`;
   });
