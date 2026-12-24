@@ -172,7 +172,8 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
   const editable = view.permissions.includes('edit_ballot') && view.rules.ballot_editable;
   const errorFor = (target: string) =>
     actionData && 'error' in actionData && actionData.target === target ? actionData.error : null;
-  const count = (role: string) => roles.filter((grant) => grant.role === role).length;
+  const count = (role: string) =>
+    role === 'umpire' ? view.counts.umpires : roles.filter((grant) => grant.role === role).length;
   const base = `/w/${workspace.slug}/elections/${view.election.id}`;
 
   return (

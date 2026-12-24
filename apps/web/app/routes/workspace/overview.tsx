@@ -3,8 +3,9 @@ import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Card, CardHeader } from '../../components/ui/card';
 import { EmptyState } from '../../components/ui/empty-state';
 import { PageHeader } from '../../components/ui/page-header';
+import { accessLabel } from '../../lib/access';
 import { api, expectData } from '../../lib/api';
-import { countryName, roleLabel, shortDate, statusLabel } from '../../lib/format';
+import { countryName, shortDate, statusLabel } from '../../lib/format';
 import { workspaceViews } from '../../lib/workspace';
 import type { Route } from './+types/overview';
 
@@ -108,7 +109,7 @@ export default function Overview({ loaderData }: Route.ComponentProps) {
           <ul className="px-5 pb-5">
             {roles.map((grant) => (
               <li key={grant.id} className="flex items-center justify-between gap-3 py-2 text-[13px]">
-                <span className="font-medium">{roleLabel(grant.role)}</span>
+                <span className="font-medium">{accessLabel(grant)}</span>
                 <span className="truncate text-muted">{grant.scope_name}</span>
               </li>
             ))}

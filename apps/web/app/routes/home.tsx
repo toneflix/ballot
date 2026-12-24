@@ -4,12 +4,15 @@ import { api, expectData } from '../lib/api';
 import type { Route } from './+types/home';
 
 export async function clientLoader() {
-  const { user } = expectData(await api.GET('/me'), '/sign-in');
+  const { user, permissions } = expectData(await api.GET('/me'), '/sign-in');
   const workspaces = expectData(await api.GET('/workspaces', { params: { query: { limit: 1 } } }));
 
   const first = workspaces.items[0];
   if (first) {
     throw redirect(`/w/${first.slug}`);
+  }
+  if (permissions.includes('assign_system_roles')) {
+    throw redirect('/system');
   }
 
   return { user };

@@ -1,10 +1,11 @@
 import type { Schemas } from '@ballot/api-client';
 import { Form } from 'react-router';
-import { roleLabel } from '../../lib/format';
+import { accessLabel } from '../../lib/access';
 import { Avatar } from './avatar';
+import { Badge } from './badge';
 import { Card } from './card';
 
-/** People and the roles they hold, each with a remove button when allowed. */
+/** People and the access they hold, each with a remove button when allowed. */
 export function RoleList({
   assignments,
   canRemove,
@@ -21,7 +22,7 @@ export function RoleList({
           <thead className="text-[11px] text-muted">
             <tr>
               <th className="px-5 py-3 font-medium">Person</th>
-              <th className="px-5 py-3 font-medium">Role</th>
+              <th className="px-5 py-3 font-medium">Access</th>
               {showScope && <th className="px-5 py-3 font-medium">Held on</th>}
               <th className="px-5 py-3" />
             </tr>
@@ -38,7 +39,13 @@ export function RoleList({
                     </span>
                   </span>
                 </td>
-                <td className="px-5 py-3">{roleLabel(assignment.role)}</td>
+                <td className="px-5 py-3">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {accessLabel(assignment)}
+                    {assignment.permission && <Badge>Permission</Badge>}
+                    {assignment.custom_role && <Badge>Custom</Badge>}
+                  </span>
+                </td>
                 {showScope && (
                   <td className="px-5 py-3 text-muted">
                     {assignment.scope_type === 'workspace' ? 'Whole workspace' : assignment.scope_name}
@@ -60,7 +67,7 @@ export function RoleList({
             {assignments.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-5 py-6 text-muted">
-                  Nobody holds a role here yet.
+                  Nobody has access here yet.
                 </td>
               </tr>
             )}

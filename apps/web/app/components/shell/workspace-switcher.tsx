@@ -16,15 +16,16 @@ export function WorkspaceSwitcher({
   workspaces,
   canCreate,
 }: {
-  current: Schemas['Workspace'];
+  /** Null on system screens, which belong to no workspace. */
+  current: Schemas['Workspace'] | null;
   workspaces: Schemas['Workspace'][];
   canCreate: boolean;
 }) {
   return (
     <details className="group relative">
       <summary className="flex h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl bg-graphite-900 px-3 text-[13px] font-medium text-white hover:bg-graphite-800 [&::-webkit-details-marker]:hidden">
-        <WorkspaceMark name={current.name} />
-        <span className="flex-1 truncate">{current.name}</span>
+        {current && <WorkspaceMark name={current.name} />}
+        <span className="flex-1 truncate">{current?.name ?? 'Choose a workspace'}</span>
         <Icons.chevron className="size-4 text-graphite-400 transition-transform group-open:rotate-180" />
       </summary>
       <div className="absolute inset-x-0 top-12 z-20 rounded-xl bg-graphite-900 p-1 shadow-2xl ring-1 ring-white/5">
