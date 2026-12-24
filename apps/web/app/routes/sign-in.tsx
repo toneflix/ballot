@@ -3,6 +3,7 @@ import { AuthCard, Notice } from '../components/ui/auth-card';
 
 import { Button } from '../components/ui/button';
 import { api } from '../lib/api';
+import { signInReturn } from '../lib/sign-in-return';
 import type { Route } from './+types/sign-in';
 
 export const meta: Route.MetaFunction = () => [{ title: 'Sign in · Toneflix Ballot' }];
@@ -12,6 +13,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   const { response } = await api.POST('/auth/sign-in-links', {
     body: { email },
   });
+  signInReturn.remember(new URL(request.url).searchParams.get('next'));
 
   return { sent: response.status === 202, invalid: response.status === 422 };
 }
@@ -27,7 +29,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
           If that address belongs to an admin, a sign-in link is on its way. It works once and expires soon.
         </p>
         <Link
-          to="/sign-in"
+          to={{ search: params.toString() }}
           reloadDocument
           className="mt-6 inline-block text-sm font-medium text-accent-strong hover:underline"
         >
@@ -40,7 +42,9 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
   return (
     <AuthCard title="Sign in to Toneflix Ballot">
       <p className="mt-2 text-sm text-muted">For workspace admins, umpires and election officers.</p>
-      {params.has('expired') && <Notice tone="warn">Your session ended. Sign in again to continue.</Notice>}
+      {params.has('next') && (
+        <Notice tone="warn">Sign in to open that page. The link we email brings you back to it.</Notice>
+      )}
       {actionData?.invalid && <Notice tone="warn">Enter a valid email address.</Notice>}
       {actionData && !actionData.sent && !actionData.invalid && (
         <Notice tone="warn">We could not send a link right now. Try again in a moment.</Notice>

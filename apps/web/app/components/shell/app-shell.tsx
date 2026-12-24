@@ -36,7 +36,7 @@ export function AppShell({ user, workspace, workspaces, permissions, canCreateWo
   return (
     <div className="min-h-dvh md:pl-60">
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-graphite-950 px-3 pt-5 pb-3 md:flex">
-        <Link to="/" className="mb-6 px-2">
+        <Link to="/workspaces" className="mb-6 px-2">
           <Logo />
         </Link>
         {panel}

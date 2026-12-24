@@ -1,10 +1,13 @@
 import { Form, redirect } from 'react-router';
 import { AuthCard } from '../components/ui/auth-card';
 import { api, expectData } from '../lib/api';
-import type { Route } from './+types/home';
+import type { Route } from './+types/workspaces';
 
+export const meta: Route.MetaFunction = () => [{ title: 'Your workspaces · Toneflix Ballot' }];
+
+/** Opens the user's first workspace. */
 export async function clientLoader() {
-  const { user } = expectData(await api.GET('/me'), '/sign-in');
+  const { user } = expectData(await api.GET('/me'));
   const workspaces = expectData(await api.GET('/workspaces', { params: { query: { limit: 1 } } }));
 
   const first = workspaces.items[0];
@@ -15,7 +18,7 @@ export async function clientLoader() {
   return { user };
 }
 
-export default function Home({ loaderData }: Route.ComponentProps) {
+export default function Workspaces({ loaderData }: Route.ComponentProps) {
   return (
     <AuthCard title="No workspaces yet">
       <p className="mt-2 text-sm text-muted">

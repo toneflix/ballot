@@ -1,5 +1,6 @@
 import { type ApiClient, createApiClient } from '@ballot/api-client';
 import { data, redirect } from 'react-router';
+import { signInReturn } from './sign-in-return';
 
 /** The API is same-origin at /api unless the deployment points VITE_API_URL elsewhere on the same site. */
 export const API_BASE = import.meta.env.VITE_API_URL || '/api';
@@ -32,10 +33,10 @@ export function expectPublic<T>(result: { data?: T; response: Response }): T {
   return result.data;
 }
 
-/** Unwraps an API result for a management page: no session sends the user to `signedOut`. */
-export function expectData<T>(result: { data?: T; response: Response }, signedOut = '/sign-in?expired=1'): T {
+/** Unwraps an API result for a management page: no session sends the user to sign in and back to this page. */
+export function expectData<T>(result: { data?: T; response: Response }): T {
   if (result.response.status === 401) {
-    throw redirect(signedOut);
+    throw redirect(signInReturn.signInPath(signInReturn.currentPage()));
   }
 
   return expectPublic(result);

@@ -11,11 +11,11 @@ export const meta: Route.MetaFunction = () => [{ title: 'New workspace · Tonefl
 
 export async function clientLoader() {
   const [me, regions] = await Promise.all([
-    api.GET('/me').then((result) => expectData(result, '/sign-in')),
+    api.GET('/me').then(expectData),
     api.GET('/reference/phone-regions').then(expectData),
   ]);
   if (!me.permissions.includes('create_workspace')) {
-    throw redirect('/');
+    throw redirect('/workspaces');
   }
 
   return { regions: regions.regions };
@@ -69,7 +69,7 @@ export default function NewWorkspace({ loaderData, actionData }: Route.Component
           Create workspace
         </Button>
         {actionData?.error && <FormMessage>{actionData.error}</FormMessage>}
-        <Link to="/" className="text-center text-[13px] text-muted hover:text-ink">
+        <Link to="/workspaces" className="text-center text-[13px] text-muted hover:text-ink">
           Cancel
         </Link>
       </Form>
