@@ -376,7 +376,7 @@ function CloseNominations() {
   return (
     <Form method="post" className="flex gap-2">
       <input type="hidden" name="intent" value="close" />
-      <Button variant="soft" onClick={() => setConfirming(false)}>
+      <Button type="button" variant="soft" onClick={() => setConfirming(false)}>
         Keep open
       </Button>
       <Button type="submit">Close and add approved nominees</Button>
