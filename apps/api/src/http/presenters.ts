@@ -1,7 +1,15 @@
-import type { AuditEvent, Election, Page, RoleGrant, User, Workspace } from '@ballot/app';
+import type { AssignedAccess, AuditEvent, Election, Page, RoleGrant, User, Workspace } from '@ballot/app';
+
+const assignedAccess = (access: AssignedAccess) => ({
+  role: access.role,
+  custom_role: access.customRole,
+  permission: access.permission,
+});
 
 /** Turns domain entities into the snake_case shapes the OpenAPI contract publishes. */
 export const Present = {
+  assignedAccess,
+
   user: (user: User) => ({ id: user.id, email: user.email, name: user.name, sample: user.sample }),
 
   workspace: (workspace: Workspace) => ({
@@ -27,7 +35,7 @@ export const Present = {
 
   roleGrant: (grant: RoleGrant) => ({
     id: grant.id,
-    role: grant.role,
+    ...assignedAccess(grant),
     scope_type: grant.scopeType,
     scope_id: grant.scopeId,
     scope_name: grant.scopeName,

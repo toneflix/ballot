@@ -6,7 +6,7 @@ import type { Page, PageRequest } from '../shared/pagination';
 import type { RoleAssignmentRepository } from '../shared/ports';
 import type { GetWorkspace } from './get-workspace';
 
-/** Who holds which role in a workspace and its elections, or on one election. */
+/** Who holds which access system-wide, in a workspace and its elections, or on one election. */
 export class ListRoleAssignments {
   constructor(
     private readonly getWorkspace: GetWorkspace,
@@ -14,6 +14,12 @@ export class ListRoleAssignments {
     private readonly assignments: RoleAssignmentRepository,
     private readonly access: AccessControl,
   ) {}
+
+  async forSystem(user: User, page: PageRequest): Promise<Page<AssignedRole>> {
+    await this.access.ensure(user, 'assign_system_roles', Scopes.system());
+
+    return this.assignments.listOnSystem(page);
+  }
 
   async forWorkspace(user: User, idOrSlug: string, page: PageRequest): Promise<Page<AssignedRole>> {
     const { workspace } = await this.getWorkspace.execute(user, idOrSlug);

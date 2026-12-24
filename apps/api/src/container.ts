@@ -4,6 +4,7 @@ import {
   D1AuditTrail,
   D1BrandingRepository,
   D1CandidateRepository,
+  D1CustomRoleRepository,
   D1ElectionRepository,
   D1ElectionResultsRepository,
   D1ImportJobRepository,
@@ -31,6 +32,7 @@ import {
 } from '@ballot/adapters-cloudflare';
 import {
   AccessControl,
+  AccessRules,
   AddCandidate,
   type AppConfig,
   Authenticate,
@@ -70,6 +72,7 @@ import {
   ListWorkspaceElections,
   ListWorkspaces,
   ManageCandidates,
+  ManageCustomRoles,
   ManagedElection,
   ManageOffices,
   MapImport,
@@ -127,7 +130,9 @@ export function buildServices(env: Bindings): Services {
   const elections = new D1ElectionRepository(env.DB);
   const assignments = new D1RoleAssignmentRepository(env.DB);
   const audit = new D1AuditTrail(env.DB, ids, clock);
+  const customRoles = new D1CustomRoleRepository(env.DB);
   const access = new AccessControl(assignments, authorizer);
+  const accessRules = new AccessRules(customRoles);
   const getWorkspace = new GetWorkspace(workspaces, access);
   const offices = new D1OfficeRepository(env.DB);
   const candidates = new D1CandidateRepository(env.DB);
@@ -179,15 +184,18 @@ export function buildServices(env: Bindings): Services {
       candidates,
       users,
       assignments,
+      customRoles,
       access,
-      authorizer,
+      accessRules,
       audit,
       ids,
       clock,
     ),
-    revokeRole: new RevokeRole(assignments, access, authorizer, audit),
+    revokeRole: new RevokeRole(assignments, access, accessRules, audit),
+    customRoles: new ManageCustomRoles(getWorkspace, customRoles, access, audit, ids, clock),
+    accessCatalog: () => access.catalog(),
     createElection: new CreateElection(getWorkspace, elections, access, audit, ids, clock),
-    getElection: new GetElection(finder, offices, candidates, voters, assignments, rulebook),
+    getElection: new GetElection(finder, offices, candidates, voters, access, rulebook),
     updateElection: new UpdateElection(finder, elections, rulebook, audit),
     getBallot: new GetBallot(finder, offices, candidates),
     manageOffices: new ManageOffices(editor, offices, audit, ids, clock),

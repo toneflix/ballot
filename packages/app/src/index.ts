@@ -1,4 +1,6 @@
 export { AccessControl } from './access/access-control';
+export { AccessRules } from './access/access-rules';
+export { type CustomRoleInput, ManageCustomRoles } from './access/manage-custom-roles';
 export * from './access/rbac';
 export { AccreditationCalendar } from './accreditation/accreditation-calendar';
 export { AccreditationSettings, type PolicyInput } from './accreditation/accreditation-settings';
@@ -81,7 +83,7 @@ export type * from './voting/entities';
 export { AlreadyVotedError, type BallotBox, type BallotRules, type BallotSheetReader } from './voting/ports';
 export { CreateWorkspace, type CreateWorkspaceInput } from './workspaces/create-workspace';
 export { GetWorkspace, type WorkspaceView } from './workspaces/get-workspace';
-export { GrantRole, type GrantRoleInput } from './workspaces/grant-role';
+export { type AccessInput, GrantRole, type GrantRoleInput } from './workspaces/grant-role';
 export { ListRoleAssignments } from './workspaces/list-role-assignments';
 export { ListSystemPermissions } from './workspaces/list-system-permissions';
 export { ListWorkspaceElections } from './workspaces/list-workspace-elections';

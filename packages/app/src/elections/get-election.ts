@@ -1,7 +1,7 @@
+import type { AccessControl } from '../access/access-control';
 import type { Permission } from '../access/rbac';
 import type { VoterListRepository } from '../registry/ports';
 import type { Election, User } from '../shared/entities';
-import type { RoleAssignmentRepository } from '../shared/ports';
 import type { ElectionFinder } from './election-finder';
 import type { ElectionRules } from './entities';
 import type { CandidateRepository, ElectionRulebook, OfficeRepository } from './ports';
@@ -20,7 +20,7 @@ export class GetElection {
     private readonly offices: OfficeRepository,
     private readonly candidates: CandidateRepository,
     private readonly voters: VoterListRepository,
-    private readonly assignments: RoleAssignmentRepository,
+    private readonly access: AccessControl,
     private readonly rulebook: ElectionRulebook,
   ) {}
 
@@ -30,7 +30,7 @@ export class GetElection {
       this.offices.countForElection(election.id),
       this.candidates.countForElection(election.id),
       this.voters.countListed(election.id),
-      this.assignments.countAt('umpire', election.id),
+      this.access.countHoldersOn(election.id, 'sign_result'),
     ]);
 
     return {

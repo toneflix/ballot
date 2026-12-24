@@ -1,4 +1,13 @@
-import type { Authorizer, Decision, GrantRequest, Permission, RoleAssignment, Scope } from '@ballot/app';
+import type {
+  AccessCatalog,
+  Authorizer,
+  Decision,
+  GrantRequest,
+  Permission,
+  RoleAssignment,
+  RoleDefinition,
+  Scope,
+} from '@ballot/app';
 import { domainCore } from './domain-core';
 
 export class WasmAuthorizer implements Authorizer {
@@ -16,5 +25,13 @@ export class WasmAuthorizer implements Authorizer {
 
   decideGrant(actor: RoleAssignment[], request: GrantRequest): Decision {
     return JSON.parse(domainCore().decideGrant(JSON.stringify({ actor, request })));
+  }
+
+  decideDefinition(actor: RoleAssignment[], definition: RoleDefinition): Decision {
+    return JSON.parse(domainCore().decideDefinition(JSON.stringify({ actor, definition })));
+  }
+
+  catalog(): AccessCatalog {
+    return JSON.parse(domainCore().accessCatalog());
   }
 }

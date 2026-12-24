@@ -790,7 +790,7 @@ export interface paths {
         };
         put?: never;
         /**
-         * Assign a workspace or election role by email
+         * Give a role or a single permission in a workspace or election by email
          * @description Creates the person’s account when they have none; `name` is then required.
          */
         post: {
@@ -942,7 +942,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove a role assignment */
+        /** Remove a role or permission held at any level */
         delete: {
             parameters: {
                 query?: never;
@@ -990,6 +990,584 @@ export interface paths {
                 };
                 /** @description Invalid input. */
                 422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reference/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every permission, and what each built-in role includes */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The catalog. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccessCatalog"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who holds system-wide access */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    /** @description next_cursor from the previous page. */
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of role assignments. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RoleAssignmentPage"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Signed in without access. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Give a system role or a system-wide permission by email */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SystemRoleGrantRequest"];
+                };
+            };
+            responses: {
+                /** @description Role assigned. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RoleGranted"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Signed in without access. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Clashes with existing data. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/custom-roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** System roles and custom roles shared with every workspace */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    /** @description next_cursor from the previous page. */
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of custom roles. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomRolePage"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Signed in without access. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a system role, or one shared with every workspace */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CustomRoleInput"];
+                };
+            };
+            responses: {
+                /** @description The role. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomRole"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Signed in without access. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Clashes with existing data. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{workspace}/custom-roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Custom roles a workspace can assign, its own and shared */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    /** @description next_cursor from the previous page. */
+                    cursor?: string;
+                };
+                header?: never;
+                path: {
+                    /** @description Workspace id or slug. */
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of custom roles. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomRolePage"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a custom role in a workspace */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Workspace id or slug. */
+                    workspace: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CustomRoleInput"];
+                };
+            };
+            responses: {
+                /** @description The role. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomRole"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Signed in without access. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Clashes with existing data. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/custom-roles/{role}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change a custom role’s name and permissions
+         * @description The change applies to everyone who holds the role. Its level cannot change.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    role: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CustomRoleChanges"];
+                };
+            };
+            responses: {
+                /** @description The role. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomRole"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Signed in without access. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Clashes with existing data. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Delete a custom role nobody holds */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    role: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Signed in without access. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Clashes with existing data. */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -6522,7 +7100,7 @@ export interface components {
             permissions: components["schemas"]["Permission"][];
         };
         /** @enum {string} */
-        Permission: "create_workspace" | "view_system_health" | "view_system_audit" | "assign_system_roles" | "view_workspace_profile" | "view_workspace" | "read_workspace_settings" | "manage_workspace" | "view_workspace_audit" | "assign_workspace_owner" | "assign_workspace_roles" | "create_election" | "manage_registry" | "run_imports" | "read_import_status" | "view_election" | "assign_election_roles" | "edit_ballot" | "run_nominations" | "set_accreditation_policy" | "open_close_election" | "view_accreditation" | "view_participation" | "review_ids" | "approve_list_amendments" | "sign_result" | "watch_tallies" | "view_election_audit" | "view_voter_list" | "edit_voter_list";
+        Permission: "create_workspace" | "view_system_health" | "view_system_audit" | "assign_super_admin" | "assign_system_roles" | "manage_system_roles" | "reset_data" | "view_workspace_profile" | "view_workspace" | "read_workspace_settings" | "manage_workspace" | "view_workspace_audit" | "assign_workspace_owner" | "assign_workspace_roles" | "manage_workspace_roles" | "create_election" | "manage_registry" | "run_imports" | "read_import_status" | "view_election" | "assign_election_roles" | "edit_ballot" | "run_nominations" | "set_accreditation_policy" | "open_close_election" | "view_accreditation" | "view_participation" | "review_ids" | "approve_list_amendments" | "sign_result" | "watch_tallies" | "view_election_audit" | "view_voter_list" | "edit_voter_list";
         RoleGrantPage: {
             items: components["schemas"]["RoleGrant"][];
             next_cursor: string | null;
@@ -6530,13 +7108,21 @@ export interface components {
         RoleGrant: {
             id: string;
             role: components["schemas"]["Role"];
+            custom_role: {
+                id: string;
+                name: string;
+            } | null;
+            permission: components["schemas"]["Permission"] & (string | null);
             scope_type: components["schemas"]["ScopeType"];
             scope_id: string | null;
             scope_name: string | null;
             workspace_id: string | null;
         };
-        /** @enum {string} */
-        Role: "super_admin" | "support" | "owner" | "admin" | "registrar" | "election_manager" | "umpire" | "accreditation_officer" | "observer";
+        /**
+         * @description A built-in role.
+         * @enum {string|null}
+         */
+        Role: "super_admin" | "support" | "owner" | "admin" | "registrar" | "election_manager" | "umpire" | "accreditation_officer" | "observer" | null;
         /** @enum {string} */
         ScopeType: "system" | "workspace" | "election";
         PhoneRegions: {
@@ -6600,6 +7186,11 @@ export interface components {
         RoleAssignment: {
             id: string;
             role: components["schemas"]["Role"];
+            custom_role: {
+                id: string;
+                name: string;
+            } | null;
+            permission: components["schemas"]["Permission"] & (string | null);
             scope_type: components["schemas"]["ScopeType"];
             scope_id: string | null;
             scope_name: string | null;
@@ -6614,13 +7205,55 @@ export interface components {
         RoleGranted: {
             id: string;
         };
-        RoleGrantRequest: {
+        /** @description Give exactly one of role, custom_role_id and permission. */
+        RoleGrantRequest: components["schemas"]["SystemRoleGrantRequest"] & {
+            /** @description The election to grant on. Without it, a single permission covers the whole workspace. */
+            election_id?: string;
+        };
+        /** @description Give exactly one of role, custom_role_id and permission. */
+        SystemRoleGrantRequest: {
             /** Format: email */
             email: string;
             name?: string;
             /** @enum {string} */
-            role: "super_admin" | "support" | "owner" | "admin" | "registrar" | "election_manager" | "umpire" | "accreditation_officer" | "observer";
-            election_id?: string;
+            role?: "super_admin" | "support" | "owner" | "admin" | "registrar" | "election_manager" | "umpire" | "accreditation_officer" | "observer";
+            custom_role_id?: string;
+            permission?: components["schemas"]["Permission"];
+        };
+        AccessCatalog: {
+            permissions: {
+                permission: components["schemas"]["Permission"];
+                scope_type: components["schemas"]["ScopeType"];
+                /** @description Counts only when held on the election itself. */
+                direct_only: boolean;
+            }[];
+            roles: {
+                role: components["schemas"]["Role"];
+                scope_type: components["schemas"]["ScopeType"];
+                permissions: components["schemas"]["Permission"][];
+            }[];
+        };
+        CustomRolePage: {
+            items: components["schemas"]["CustomRole"][];
+            next_cursor: string | null;
+        };
+        CustomRole: {
+            id: string;
+            /** @description Null for roles shared with every workspace. */
+            workspace_id: string | null;
+            name: string;
+            description: string | null;
+            scope_type: components["schemas"]["ScopeType"];
+            permissions: components["schemas"]["Permission"][];
+            created_at: string;
+        };
+        CustomRoleInput: components["schemas"]["CustomRoleChanges"] & {
+            scope_type: components["schemas"]["ScopeType"];
+        };
+        CustomRoleChanges: {
+            name: string;
+            description?: string | null;
+            permissions: components["schemas"]["Permission"][];
         };
         ElectionCreated: {
             election: components["schemas"]["ElectionSummary"];

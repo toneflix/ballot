@@ -5,6 +5,7 @@ export { D1AuditLog } from './d1/d1-audit-log';
 export { D1AuditTrail } from './d1/d1-audit-trail';
 export { D1BrandingRepository } from './d1/d1-branding-repository';
 export { D1CandidateRepository } from './d1/d1-candidate-repository';
+export { D1CustomRoleRepository } from './d1/d1-custom-role-repository';
 export { D1ElectionRepository } from './d1/d1-election-repository';
 export { D1ElectionResultsRepository, D1VoterListCounter } from './d1/d1-election-results-repository';
 export { D1ImportJobRepository } from './d1/d1-import-job-repository';
