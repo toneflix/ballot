@@ -17,14 +17,11 @@ export function errorMessage(error: unknown, fallback = 'Something went wrong. T
 }
 
 /**
- * Unwraps an API result for a loader: no session sends the user to `signedOut`, a missing
- * resource becomes the route's 404, anything else unexpected becomes an error page.
+ * Unwraps an API result for a public or voter page: a missing resource becomes the route's 404,
+ * anything else unexpected becomes an error page.
  */
-export function expectData<T>(result: { data?: T; response: Response }, signedOut = '/sign-in?expired=1'): T {
+export function expectPublic<T>(result: { data?: T; response: Response }): T {
   const { status } = result.response;
-  if (status === 401) {
-    throw redirect(signedOut);
-  }
   if (status === 404) {
     throw data('Not found', { status: 404 });
   }
@@ -33,4 +30,13 @@ export function expectData<T>(result: { data?: T; response: Response }, signedOu
   }
 
   return result.data;
+}
+
+/** Unwraps an API result for a management page: no session sends the user to `signedOut`. */
+export function expectData<T>(result: { data?: T; response: Response }, signedOut = '/sign-in?expired=1'): T {
+  if (result.response.status === 401) {
+    throw redirect(signedOut);
+  }
+
+  return expectPublic(result);
 }

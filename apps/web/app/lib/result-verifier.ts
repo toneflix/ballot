@@ -1,5 +1,5 @@
 import type { Schemas } from '@ballot/api-client';
-import { api, expectData } from './api';
+import { api, expectPublic } from './api';
 
 type Core = typeof import('@ballot/domain-wasm');
 
@@ -128,7 +128,7 @@ export class ResultVerifier {
     do {
       const page: { items: unknown[]; next_cursor: string | null } = await api
         .GET(path, { params: { path: { election: this.electionId }, query: { limit: PAGE, cursor } } })
-        .then(expectData);
+        .then(expectPublic);
       items.push(...page.items);
       cursor = page.next_cursor ?? undefined;
     } while (cursor);

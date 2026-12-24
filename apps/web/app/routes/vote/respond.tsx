@@ -8,7 +8,7 @@ import {
   VoterNotice,
   VoterScreen,
 } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import type { Route } from './+types/respond';
 
 export const meta: Route.MetaFunction = () => [{ title: 'Your nomination · Toneflix Ballot' }];
@@ -28,8 +28,8 @@ export async function clientLoader({ params, request }: Route.ClientLoaderArgs) 
       .GET('/public/elections/{election}', {
         params: { path: { election: params.election } },
       })
-      .then((result) => expectData(result)),
-    api.POST('/public/nomination-invitations/view', { body: { token } }).then((result) => expectData(result)),
+      .then((result) => expectPublic(result)),
+    api.POST('/public/nomination-invitations/view', { body: { token } }).then((result) => expectPublic(result)),
   ]);
   if (nomination.election_id !== election.id) {
     throw data('Not found', { status: 404 });

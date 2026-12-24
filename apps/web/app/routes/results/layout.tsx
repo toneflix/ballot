@@ -11,7 +11,7 @@ import {
 } from 'react-router';
 import { BrandedLayout } from '../../components/shell/branded-layout';
 import { Badge } from '../../components/ui/badge';
-import { api, expectData } from '../../lib/api';
+import { api, expectPublic } from '../../lib/api';
 import { shortDate } from '../../lib/format';
 import { type LiveState, useLiveResults } from '../../lib/live-results';
 
@@ -25,8 +25,8 @@ export interface ResultsContext {
 export async function load(client: ApiClient, electionId: string) {
   const path = { election: electionId };
   const [overview, results] = await Promise.all([
-    client.GET('/public/elections/{election}/overview', { params: { path } }).then((r) => expectData(r)),
-    client.GET('/public/elections/{election}/results', { params: { path } }).then((r) => expectData(r)),
+    client.GET('/public/elections/{election}/overview', { params: { path } }).then((r) => expectPublic(r)),
+    client.GET('/public/elections/{election}/results', { params: { path } }).then((r) => expectPublic(r)),
   ]);
 
   return { overview, results };

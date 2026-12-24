@@ -3,7 +3,7 @@ import { data, Form, redirect, useNavigation, useSearchParams } from 'react-rout
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { bigButtonClass, VoterNotice, VoterScreen } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import { stageLabel } from '../../lib/nominations';
 import type { Route } from './+types/second';
 
@@ -21,12 +21,12 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
       .GET('/public/elections/{election}', {
         params: { path: { election: params.election } },
       })
-      .then((result) => expectData(result)),
+      .then((result) => expectPublic(result)),
     api
       .GET('/public/nominations/{nomination}', {
         params: { path: { nomination: params.nomination } },
       })
-      .then((result) => expectData(result)),
+      .then((result) => expectPublic(result)),
   ]);
   if (nomination.election_id !== election.id) {
     throw data('Not found', { status: 404 });

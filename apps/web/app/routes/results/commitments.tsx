@@ -2,7 +2,7 @@ import type { ApiClient } from '@ballot/api-client';
 import { type ClientLoaderFunctionArgs, useLoaderData, useOutletContext, useSearchParams } from 'react-router';
 import { Badge } from '../../components/ui/badge';
 import { Card } from '../../components/ui/card';
-import { api, expectData } from '../../lib/api';
+import { api, expectPublic } from '../../lib/api';
 import { dateTime, shortHash } from '../../lib/format';
 import type { ResultsContext } from './layout';
 
@@ -19,7 +19,7 @@ export function load(client: ApiClient, electionId: string, request: Request) {
         query: { limit: PAGE_SIZE, cursor },
       },
     })
-    .then((result) => expectData(result));
+    .then((result) => expectPublic(result));
 }
 
 /** Typed by hand: SSR builds route through the .ssr.tsx wrapper, so no generated route types exist for this file there. */

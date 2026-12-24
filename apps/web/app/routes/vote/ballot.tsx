@@ -5,7 +5,7 @@ import { redirect, useFetcher } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { ChoiceRow } from '../../components/voter/choice-row';
 import { bigButtonClass, VoterNotice, VoterScreen } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import { voterJourney } from '../../lib/voter';
 import type { Route } from './+types/ballot';
 
@@ -24,7 +24,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     throw redirect(`/vote/${params.election}`);
   }
 
-  return expectData(result);
+  return expectPublic(result);
 }
 
 export async function clientAction({ params, request }: Route.ClientActionArgs) {

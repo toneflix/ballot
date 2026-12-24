@@ -3,7 +3,7 @@ import { Form, Link, redirect, useNavigation } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { HumanCheck, useRetryKey } from '../../components/voter/human-check';
 import { bigButtonClass, inputClass, VoterField, VoterNotice, VoterScreen } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import { longDate, type VoterPurpose, voterJourney } from '../../lib/voter';
 import type { Route } from './+types/accredit';
 
@@ -19,7 +19,7 @@ export async function clientLoader({ params, request }: Route.ClientLoaderArgs) 
     .GET('/public/elections/{election}', {
       params: { path: { election: params.election } },
     })
-    .then((result) => expectData(result));
+    .then((result) => expectPublic(result));
 
   return {
     election,

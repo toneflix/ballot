@@ -11,7 +11,7 @@ import {
   VoterNotice,
   VoterScreen,
 } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import { initials } from '../../lib/format';
 import { longDate } from '../../lib/voter';
 import type { Route } from './+types/nominate';
@@ -22,31 +22,33 @@ type Match = Schemas['NomineeMatches']['items'][number];
 
 const SEARCH_DELAY_MS = 250;
 
+const confirmPath = (electionId: string) =>
+  `/vote/${electionId}?for=nominate&next=${encodeURIComponent(`/vote/${electionId}/nominate`)}`;
+
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const election = await api
     .GET('/public/elections/{election}', {
       params: { path: { election: params.election } },
     })
-    .then((result) => expectData(result));
+    .then((result) => expectPublic(result));
   const result = await api.GET('/public/elections/{election}/nomination-form', {
     params: { path: { election: params.election } },
   });
   if (result.response.status === 401) {
-    const next = encodeURIComponent(`/vote/${params.election}/nominate`);
-    throw redirect(`/vote/${params.election}?for=nominate&next=${next}`);
+    throw redirect(confirmPath(params.election));
   }
   if (result.response.status === 403) {
     return { election, form: null, closed: errorMessage(result.error) };
   }
 
-  return { election, form: expectData(result), closed: null };
+  return { election, form: expectPublic(result), closed: null };
 }
 
 export async function clientAction({ params, request }: Route.ClientActionArgs) {
   const form = await request.formData();
   const field = (name: string) => String(form.get(name) ?? '').trim();
 
-  const { data, error } = await api.POST('/public/elections/{election}/nominations', {
+  const { data, error, response } = await api.POST('/public/elections/{election}/nominations', {
     params: { path: { election: params.election } },
     body: {
       office_id: field('office_id'),
@@ -56,6 +58,9 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
       ...(field('turnstile_token') ? { turnstile_token: field('turnstile_token') } : {}),
     },
   });
+  if (response.status === 401) {
+    return redirect(confirmPath(params.election));
+  }
   if (!data) {
     return { error: errorMessage(error) };
   }

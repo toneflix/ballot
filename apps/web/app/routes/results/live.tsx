@@ -4,7 +4,7 @@ import { Notice } from '../../components/ui/auth-card';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { EmptyState } from '../../components/ui/empty-state';
-import { api, expectData } from '../../lib/api';
+import { api, expectPublic } from '../../lib/api';
 import { dateTime, shortHash } from '../../lib/format';
 import type { Route } from './+types/live';
 import type { ResultsContext } from './layout';
@@ -17,7 +17,7 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
       params: { path: { election: params.election } },
       body: { receipt },
     })
-    .then((result) => expectData(result));
+    .then((result) => expectPublic(result));
 
   return { check };
 }
