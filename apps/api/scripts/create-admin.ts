@@ -42,7 +42,17 @@ const statements = [
 
 execFileSync(
   'pnpm',
-  ['exec', 'wrangler', 'd1', 'execute', 'DB', values.remote ? '--remote' : '--local', '--yes', '--command', statements.join('\n')],
+  [
+    'exec',
+    'wrangler',
+    'd1',
+    'execute',
+    'DB',
+    values.remote ? '--remote' : '--local',
+    '--yes',
+    '--command',
+    statements.join('\n'),
+  ],
   { stdio: ['ignore', 'ignore', 'inherit'] },
 );
 
