@@ -50,7 +50,7 @@
     "bindings": [{ "name": "BALLOT_BOX", "class_name": "BallotBox" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BallotBox"] }]
-  // Set in the dashboard, see docs/deploy.md. Variables: APP_URL (required), EMAIL_DRIVER, SMS_DRIVER, EMAIL_FROM,
+  // Set in the dashboard, see docs/deploy.md. Variables: APP_URL (required), RESETS_ENABLED, EMAIL_DRIVER, SMS_DRIVER, EMAIL_FROM,
   // SMS_SENDER_ID, AFRICASTALKING_USERNAME. Secrets: RESULT_SIGNING_KEY (required), TURNSTILE_SECRET_KEY,
   // EMAIL_API_KEY, SMS_API_KEY.
 }

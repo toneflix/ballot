@@ -6,7 +6,7 @@ import { type CastOutcome, VotingDesk } from './voting-desk';
 /** One instance per election holds its participation, ballots, receipts and tallies, and signs its results. */
 export class BallotBox extends DurableObject<ResultsDeskEnv> {
   private readonly voting: VotingDesk;
-  private readonly desk: ResultsDesk;
+  private desk: ResultsDesk;
 
   constructor(ctx: DurableObjectState, env: ResultsDeskEnv) {
     super(ctx, env);
@@ -32,6 +32,17 @@ export class BallotBox extends DurableObject<ResultsDeskEnv> {
 
   votedOn(entryIds: string[]): Record<string, string> {
     return this.voting.votedOn(entryIds);
+  }
+
+  /** Drops every vote, receipt, commitment and the seal, leaving the box as new. */
+  async empty(): Promise<void> {
+    await this.ctx.blockConcurrencyWhile(async () => {
+      this.desk.disconnectViewers();
+      await this.ctx.storage.deleteAll();
+
+      this.desk = new ResultsDesk(this.ctx, this.env);
+      this.voting.migrate();
+    });
   }
 
   turnout(): number {

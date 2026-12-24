@@ -40,6 +40,8 @@ export { NotifierConfig, type NotifierSettings } from './notifications/notifier-
 export { type QueuedMessage, QueuedNotifier } from './notifications/queued-notifier';
 export { ResendEmailDriver } from './notifications/resend-email-driver';
 export { R2FileStore } from './r2-file-store';
+export { CloudflareStorageCleaner } from './resets/cloudflare-storage-cleaner';
+export { D1ResetStore } from './resets/d1-reset-store';
 export { DurableBallotLedger } from './results/durable-ballot-ledger';
 export { ResultsDesk, type ResultsDeskEnv } from './results/results-desk';
 export { SystemClock } from './system-clock';

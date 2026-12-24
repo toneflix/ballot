@@ -1,5 +1,6 @@
 import {
   CloudflareImportQueue,
+  CloudflareStorageCleaner,
   D1AuditLog,
   D1AuditTrail,
   D1BrandingRepository,
@@ -11,6 +12,7 @@ import {
   D1MappingPresets,
   D1MemberRepository,
   D1OfficeRepository,
+  D1ResetStore,
   D1RoleAssignmentRepository,
   D1SessionRepository,
   D1SignInLinkRepository,
@@ -37,6 +39,7 @@ import {
   BallotEditor,
   CandidacyRules,
   CheckReceipt,
+  CleanStorage,
   CloseElection,
   ColumnMapper,
   CreateElection,
@@ -78,6 +81,8 @@ import {
   PublicResults,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ResetData,
+  ResetPolicy,
   ResultPermissions,
   ResultsElections,
   ReviewImport,
@@ -157,6 +162,9 @@ export function buildServices(env: Bindings): Services {
   const notifier = notifierConfig(env).forRequests(env.NOTIFICATIONS);
   const candidacy = new CandidacyRules(offices, candidates, members, assignments, rulebook);
   const addCandidate = new AddCandidate(finder, candidacy, candidates, audit, ids, clock);
+
+  const cleaner = new CloudflareStorageCleaner(env.DB, env.FILES, env.BALLOT_BOX);
+  const resetPolicy = new ResetPolicy(access, env.RESETS_ENABLED === '1');
 
   return {
     authenticate: new Authenticate(sessions, users, clock),
@@ -266,6 +274,8 @@ export function buildServices(env: Bindings): Services {
     setColorScheme: new SetColorScheme(getWorkspace, access, branding, getBranding, audit),
     setLogo: new SetLogo(getWorkspace, access, branding, files, getBranding, ids, audit),
     getLogo: new GetLogo(branding, files),
+    resetData: new ResetData(resetPolicy, elections, getWorkspace, new D1ResetStore(env.DB), cleaner, audit),
+    cleanStorage: new CleanStorage(cleaner),
     voting: buildVotingServices(env, {
       config,
       clock,

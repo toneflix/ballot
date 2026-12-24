@@ -2,6 +2,7 @@ import type {
   AddCandidate,
   Authenticate,
   CheckReceipt,
+  CleanStorage,
   CloseElection,
   CreateElection,
   CreateWorkspace,
@@ -36,6 +37,7 @@ import type {
   ProcessImportBatch,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ResetData,
   ResultPermissions,
   ReviewImport,
   RevokeRole,
@@ -109,6 +111,8 @@ export interface Services {
   setColorScheme: SetColorScheme;
   setLogo: SetLogo;
   getLogo: GetLogo;
+  resetData: ResetData;
+  cleanStorage: CleanStorage;
   voting: VotingServices;
 }
 

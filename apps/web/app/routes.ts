@@ -10,6 +10,7 @@ export default [
   route('auth/verify', 'routes/verify.tsx'),
   route('sign-out', 'routes/sign-out.tsx'),
   route('workspaces/new', 'routes/workspaces-new.tsx'),
+  route('system/reset', 'routes/system-reset.tsx'),
   ...prefix('results/:election', [
     layout(publicPage('routes/results/layout.tsx'), [
       index('routes/results/live.tsx'),
