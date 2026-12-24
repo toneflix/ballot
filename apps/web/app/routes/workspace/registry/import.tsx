@@ -2,10 +2,11 @@ import type { Schemas } from '@ballot/api-client';
 import { useEffect } from 'react';
 import { Form, Link, redirect, useNavigation, useRevalidator, useSearchParams } from 'react-router';
 import { Badge } from '../../../components/ui/badge';
-import { Button } from '../../../components/ui/button';
+import { Button, PlainButton } from '../../../components/ui/button';
 import { Card, CardHeader } from '../../../components/ui/card';
 import { Field, FormMessage, Select, TextInput } from '../../../components/ui/form';
 import { PageHeader } from '../../../components/ui/page-header';
+import { Spinner } from '../../../components/ui/spinner';
 import { StatTile } from '../../../components/ui/stat-tile';
 import { api, apiUrl, expectData } from '../../../lib/api';
 import { errorMessage, text } from '../../../lib/forms';
@@ -280,7 +281,10 @@ function Progress({ job }: { job: Job }) {
 
   return (
     <Card className="p-6">
-      <p className="text-sm font-semibold">{job.status === 'committing' ? 'Saving members' : 'Checking rows'}</p>
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <Spinner className="size-4 text-accent" />
+        {job.status === 'committing' ? 'Saving members' : 'Checking rows'}
+      </p>
       <p className="mt-1 text-[13px] text-muted">
         {done.toLocaleString('en')} of {job.total_rows.toLocaleString('en')} rows. You can leave this page; it keeps
         going.
@@ -366,13 +370,13 @@ function ReviewRow({ row }: { row: Row }) {
                 <input type="hidden" name="intent" value="resolve" />
                 <input type="hidden" name="row" value={row.row_number} />
                 <input type="hidden" name="resolution" value={resolution} />
-                <button
+                <PlainButton
                   type="submit"
                   disabled={busy || row.resolution === resolution}
                   className="h-8 rounded-lg bg-canvas px-2.5 text-[12px] font-medium hover:bg-accent-tint disabled:opacity-50"
                 >
                   {{ merge: 'Merge', keep_both: 'Keep both', skip: 'Skip' }[resolution]}
-                </button>
+                </PlainButton>
               </Form>
             ))}
         </div>
