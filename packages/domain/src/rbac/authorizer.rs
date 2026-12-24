@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{Permission, Role, RoleAssignment, Scope, ScopeType};
+use super::{Access, CustomRole, Permission, Role, RoleAssignment, Scope, ScopeType};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -8,6 +8,8 @@ pub enum DenyReason {
     ScopeMismatch,
     MissingPermission,
     CandidateConflict,
+    /// The actor would hand out a permission they neither hold nor could assign through a built-in role.
+    ExceedsOwnAccess,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,13 +25,21 @@ impl Decision {
     }
 }
 
-/// A request to assign `role` at `target`, with the facts the grant rules need about the grantee.
+/// A request to give `access` at `target`, with the facts the grant rules need about the grantee.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GrantRequest {
-    pub role: Role,
+    #[serde(flatten)]
+    pub access: Access,
     pub target: Scope,
     #[serde(default)]
     pub grantee_is_candidate: bool,
+}
+
+/// A custom role to be saved. `owner` is the workspace it belongs to, or the system for a shared one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RoleDefinition {
+    pub owner: Scope,
+    pub role: CustomRole,
 }
 
 /// The single authority for every permission question in the system.
@@ -49,21 +59,19 @@ impl Authorizer {
             };
         }
 
-        let allowed = assignments
-            .iter()
-            .filter(|assignment| assignment.is_well_formed())
-            .filter(|assignment| {
-                assignment.covers(target)
-                    || (permission.is_visible_from_below() && assignment.sits_inside(target))
-            })
-            .filter(|assignment| !permission.is_secret() || assignment.is_direct_on(target))
-            .any(|assignment| assignment.role.grants(permission));
+        let seen_from_below = permission.is_visible_from_below()
+            && assignments
+                .iter()
+                .filter(|assignment| assignment.is_well_formed())
+                .any(|assignment| {
+                    assignment.sits_inside(target) && assignment.access.grants(permission)
+                });
 
-        Self::outcome(allowed)
+        Self::outcome(seen_from_below || self.holds(assignments, permission, target))
     }
 
     /// Answers whether `permission` holds on every child of `within`, such as every election in a
-    /// workspace. Only roles held at `within` or wider count, and secret permissions never do.
+    /// workspace. Only access held at `within` or wider counts, and direct-only permissions never do.
     pub fn decide_across(
         &self,
         assignments: &[RoleAssignment],
@@ -76,15 +84,48 @@ impl Authorizer {
             };
         }
 
-        let allowed = !permission.is_secret()
-            && assignments
-                .iter()
-                .filter(|assignment| assignment.is_well_formed())
-                .filter(|assignment| assignment.scope_type.depth() <= within.scope_type().depth())
-                .filter(|assignment| assignment.covers(within))
-                .any(|assignment| assignment.role.grants(permission));
+        Self::outcome(self.holds(assignments, permission, within))
+    }
 
-        Self::outcome(allowed)
+    /// True when an assignment covering `place` grants the permission there and on everything inside it.
+    fn holds(&self, assignments: &[RoleAssignment], permission: Permission, place: &Scope) -> bool {
+        if permission.is_direct_only() && permission.scope_type() != place.scope_type() {
+            return false;
+        }
+
+        assignments
+            .iter()
+            .filter(|assignment| assignment.is_well_formed() && assignment.covers(place))
+            .filter(|assignment| !permission.is_direct_only() || assignment.is_direct_on(place))
+            .any(|assignment| assignment.access.grants(permission))
+    }
+
+    /// True when the actor may pass `permission` on at `held_at` within `place`: they hold it themselves,
+    /// or a built-in role they may assign there includes it.
+    fn can_confer(
+        &self,
+        actor: &[RoleAssignment],
+        permission: Permission,
+        place: &Scope,
+        held_at: ScopeType,
+    ) -> bool {
+        self.holds(actor, permission, place)
+            || Role::ALL
+                .into_iter()
+                .filter(|role| role.scope_type() == held_at && role.grants(permission))
+                .any(|role| self.holds(actor, role.assigner_permission(), place))
+    }
+
+    fn can_confer_all(
+        &self,
+        actor: &[RoleAssignment],
+        permissions: &[Permission],
+        place: &Scope,
+        held_at: ScopeType,
+    ) -> bool {
+        permissions
+            .iter()
+            .all(|permission| self.can_confer(actor, *permission, place, held_at))
     }
 
     fn outcome(allowed: bool) -> Decision {
@@ -109,20 +150,80 @@ impl Authorizer {
             .collect()
     }
 
+    /// Answers whether the actor may give, or take away, the requested access.
     pub fn decide_grant(&self, actor: &[RoleAssignment], request: &GrantRequest) -> Decision {
-        if request.role.scope_type() != request.target.scope_type() {
+        let held_at = request.target.scope_type();
+        if !request.access.can_be_held_at(held_at) {
             return Decision::Deny {
                 reason: DenyReason::ScopeMismatch,
             };
         }
 
-        if request.role.scope_type() == ScopeType::Election && request.grantee_is_candidate {
+        if held_at == ScopeType::Election && request.grantee_is_candidate {
             return Decision::Deny {
                 reason: DenyReason::CandidateConflict,
             };
         }
 
-        self.decide(actor, request.role.assigner_permission(), &request.target)
+        let (assigner, permissions) = match &request.access {
+            Access::Role(role) => (role.assigner_permission(), &[][..]),
+            Access::CustomRole(role) => (held_at.assigner_permission(), &role.permissions[..]),
+            Access::Permission(permission) => (
+                held_at.assigner_permission(),
+                std::slice::from_ref(permission),
+            ),
+        };
+
+        self.decide_conferral(actor, assigner, permissions, &request.target, held_at)
+    }
+
+    /// Answers whether the actor may save a custom role with these permissions.
+    pub fn decide_definition(
+        &self,
+        actor: &[RoleAssignment],
+        definition: &RoleDefinition,
+    ) -> Decision {
+        let RoleDefinition { owner, role } = definition;
+        let manager = match owner {
+            Scope::System => Permission::ManageSystemRoles,
+            Scope::Workspace { .. } => Permission::ManageWorkspaceRoles,
+            Scope::Election { .. } => {
+                return Decision::Deny {
+                    reason: DenyReason::ScopeMismatch,
+                };
+            }
+        };
+
+        if role.scope_type.depth() < owner.scope_type().depth() || !role.is_well_formed() {
+            return Decision::Deny {
+                reason: DenyReason::ScopeMismatch,
+            };
+        }
+
+        self.decide_conferral(actor, manager, &role.permissions, owner, role.scope_type)
+    }
+
+    fn decide_conferral(
+        &self,
+        actor: &[RoleAssignment],
+        required: Permission,
+        permissions: &[Permission],
+        place: &Scope,
+        held_at: ScopeType,
+    ) -> Decision {
+        if !self.holds(actor, required, place) {
+            return Decision::Deny {
+                reason: DenyReason::MissingPermission,
+            };
+        }
+
+        if !self.can_confer_all(actor, permissions, place, held_at) {
+            return Decision::Deny {
+                reason: DenyReason::ExceedsOwnAccess,
+            };
+        }
+
+        Decision::Allow
     }
 }
 
@@ -243,7 +344,7 @@ mod tests {
     #[test]
     fn malformed_assignments_grant_nothing() {
         let wrong_scope = RoleAssignment {
-            role: Role::Owner,
+            access: Role::Owner.into(),
             scope_type: ScopeType::System,
             scope_id: None,
             workspace_id: None,
@@ -276,7 +377,7 @@ mod tests {
     #[test]
     fn only_owners_and_super_admins_assign_owners() {
         let owner_grant = GrantRequest {
-            role: Role::Owner,
+            access: Role::Owner.into(),
             target: workspace(),
             grantee_is_candidate: false,
         };
@@ -301,7 +402,7 @@ mod tests {
     fn candidates_cannot_hold_election_roles() {
         let admin = [RoleAssignment::workspace(Role::Admin, WS)];
         let request = GrantRequest {
-            role: Role::Umpire,
+            access: Role::Umpire.into(),
             target: election(),
             grantee_is_candidate: true,
         };
@@ -318,7 +419,7 @@ mod tests {
     fn election_managers_cannot_assign_election_roles() {
         let manager = [RoleAssignment::election(Role::ElectionManager, WS, EL)];
         let request = GrantRequest {
-            role: Role::Observer,
+            access: Role::Observer.into(),
             target: election(),
             grantee_is_candidate: false,
         };
@@ -377,7 +478,8 @@ mod tests {
                 false,
                 false,
             ),
-            (RoleAssignment::system(Role::SuperAdmin), false, false),
+            (RoleAssignment::system(Role::SuperAdmin), true, true),
+            (RoleAssignment::system(Role::Support), false, false),
         ] {
             let actor = std::slice::from_ref(&actor);
 
@@ -392,6 +494,205 @@ mod tests {
                 "{actor:?}"
             );
         }
+    }
+
+    fn custom(scope_type: ScopeType, permissions: &[Permission]) -> CustomRole {
+        CustomRole {
+            scope_type,
+            permissions: permissions.to_vec(),
+        }
+    }
+
+    fn grant(actor: &RoleAssignment, access: impl Into<Access>, target: Scope) -> Decision {
+        Authorizer.decide_grant(
+            std::slice::from_ref(actor),
+            &GrantRequest {
+                access: access.into(),
+                target,
+                grantee_is_candidate: false,
+            },
+        )
+    }
+
+    fn denied(reason: DenyReason) -> Decision {
+        Decision::Deny { reason }
+    }
+
+    #[test]
+    fn super_admins_control_everything_but_umpire_duties() {
+        let super_admin = [RoleAssignment::system(Role::SuperAdmin)];
+
+        for permission in Permission::ALL {
+            let target = match permission.scope_type() {
+                ScopeType::System => Scope::System,
+                ScopeType::Workspace => workspace(),
+                ScopeType::Election => election(),
+            };
+
+            assert_eq!(
+                allowed(&super_admin, permission, &target),
+                !permission.is_direct_only(),
+                "{permission:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn single_permissions_work_on_their_own_scope() {
+        let editor = [RoleAssignment::election(Permission::EditBallot, WS, EL)];
+        let across = [RoleAssignment::workspace(Permission::EditBallot, WS)];
+
+        assert!(allowed(&editor, Permission::EditBallot, &election()));
+        assert!(allowed(&editor, Permission::ViewElection, &election()));
+        assert!(allowed(
+            &editor,
+            Permission::ViewWorkspaceProfile,
+            &workspace()
+        ));
+        assert!(!allowed(
+            &editor,
+            Permission::OpenCloseElection,
+            &election()
+        ));
+        assert!(allowed(&across, Permission::EditBallot, &election()));
+        assert!(Authorizer
+            .decide_across(&across, Permission::ViewElection, &workspace())
+            .is_allowed());
+    }
+
+    #[test]
+    fn custom_roles_grant_only_their_permissions() {
+        let role = custom(
+            ScopeType::Workspace,
+            &[Permission::RunImports, Permission::EditVoterList],
+        );
+        let holder = [RoleAssignment::workspace(role, WS)];
+
+        assert!(allowed(&holder, Permission::RunImports, &workspace()));
+        assert!(allowed(&holder, Permission::ViewVoterList, &election()));
+        assert!(!allowed(&holder, Permission::ManageRegistry, &workspace()));
+        assert!(!allowed(&holder, Permission::EditBallot, &election()));
+    }
+
+    #[test]
+    fn umpire_duties_cannot_be_held_above_an_election() {
+        let role = custom(ScopeType::Workspace, &[Permission::ViewParticipation]);
+        let holder = [
+            RoleAssignment::workspace(role.clone(), WS),
+            RoleAssignment::workspace(Permission::SignResult, WS),
+        ];
+        let owner = RoleAssignment::workspace(Role::Owner, WS);
+
+        assert!(!allowed(
+            &holder,
+            Permission::ViewParticipation,
+            &election()
+        ));
+        assert!(!allowed(&holder, Permission::SignResult, &election()));
+        assert_eq!(
+            grant(&owner, role, workspace()),
+            denied(DenyReason::ScopeMismatch)
+        );
+        assert_eq!(
+            grant(&owner, Permission::SignResult, election()),
+            Decision::Allow
+        );
+    }
+
+    #[test]
+    fn nobody_grants_more_than_they_could_assign() {
+        let admin = RoleAssignment::workspace(Role::Admin, WS);
+        let owner = RoleAssignment::workspace(Role::Owner, WS);
+
+        for permission in [
+            Permission::ManageWorkspace,
+            Permission::AssignWorkspaceOwner,
+        ] {
+            assert_eq!(
+                grant(&admin, permission, workspace()),
+                denied(DenyReason::ExceedsOwnAccess)
+            );
+            assert_eq!(
+                grant(
+                    &admin,
+                    custom(ScopeType::Workspace, &[permission]),
+                    workspace()
+                ),
+                denied(DenyReason::ExceedsOwnAccess)
+            );
+            assert_eq!(grant(&owner, permission, workspace()), Decision::Allow);
+        }
+        assert_eq!(
+            grant(&admin, Permission::RunImports, workspace()),
+            Decision::Allow
+        );
+    }
+
+    #[test]
+    fn assigning_system_roles_does_not_reach_super_admin() {
+        let assigner = RoleAssignment::system(Permission::AssignSystemRoles);
+
+        assert_eq!(
+            grant(&assigner, Role::Support, Scope::System),
+            Decision::Allow
+        );
+        assert_eq!(
+            grant(&assigner, Role::SuperAdmin, Scope::System),
+            denied(DenyReason::MissingPermission)
+        );
+        assert_eq!(
+            grant(&assigner, Permission::AssignSuperAdmin, Scope::System),
+            denied(DenyReason::ExceedsOwnAccess)
+        );
+    }
+
+    #[test]
+    fn custom_roles_stay_within_their_owner_and_author() {
+        let define = |actor: &RoleAssignment, owner: Scope, role: CustomRole| {
+            Authorizer
+                .decide_definition(std::slice::from_ref(actor), &RoleDefinition { owner, role })
+        };
+        let admin = RoleAssignment::workspace(Role::Admin, WS);
+        let registrar = RoleAssignment::workspace(Role::Registrar, WS);
+        let super_admin = RoleAssignment::system(Role::SuperAdmin);
+        let counter = custom(
+            ScopeType::Election,
+            &[Permission::WatchTallies, Permission::SignResult],
+        );
+        let system_role = custom(ScopeType::System, &[Permission::CreateWorkspace]);
+
+        assert_eq!(
+            define(&admin, workspace(), counter.clone()),
+            Decision::Allow
+        );
+        assert_eq!(
+            define(&super_admin, Scope::System, counter.clone()),
+            Decision::Allow
+        );
+        assert_eq!(
+            define(&admin, Scope::System, counter.clone()),
+            denied(DenyReason::MissingPermission)
+        );
+        assert_eq!(
+            define(&registrar, workspace(), counter),
+            denied(DenyReason::MissingPermission)
+        );
+        assert_eq!(
+            define(&super_admin, workspace(), system_role.clone()),
+            denied(DenyReason::ScopeMismatch)
+        );
+        assert_eq!(
+            define(&super_admin, Scope::System, system_role),
+            Decision::Allow
+        );
+        assert_eq!(
+            define(
+                &admin,
+                workspace(),
+                custom(ScopeType::Workspace, &[Permission::ManageWorkspace])
+            ),
+            denied(DenyReason::ExceedsOwnAccess)
+        );
     }
 
     #[test]
@@ -412,6 +713,15 @@ mod tests {
         assert_eq!(
             assignment,
             RoleAssignment::election(Role::AccreditationOfficer, WS, EL)
+        );
+        let custom_role: RoleAssignment = serde_json::from_str(
+            r#"{"custom_role":{"scope_type":"workspace","permissions":["run_imports"]},"scope_type":"workspace","scope_id":"ws-1","workspace_id":"ws-1"}"#,
+        )
+        .unwrap();
+
+        assert_eq!(
+            custom_role,
+            RoleAssignment::workspace(custom(ScopeType::Workspace, &[Permission::RunImports]), WS)
         );
         assert_eq!(
             serde_json::to_string(&Decision::Deny {

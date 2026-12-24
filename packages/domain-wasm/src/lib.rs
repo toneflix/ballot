@@ -8,7 +8,8 @@ use ballot_domain::ledger::{
 };
 use ballot_domain::nomination::{NominationFacts, NominationRules, SecondAttempt};
 use ballot_domain::rbac::{
-    Authorizer, GrantRequest, Permission, RoleAssignment, Scope, UmpireQuorum,
+    AccessCatalog, Authorizer, GrantRequest, Permission, RoleAssignment, RoleDefinition, Scope,
+    UmpireQuorum,
 };
 use ballot_domain::registry::{MemberInput, MemberRecord, PhoneRegion};
 use ballot_domain::voting::{BallotDefinition, Choice};
@@ -39,6 +40,12 @@ struct PermissionsAtInput {
 struct DecideGrantInput {
     actor: Vec<RoleAssignment>,
     request: GrantRequest,
+}
+
+#[derive(Deserialize)]
+struct DecideDefinitionInput {
+    actor: Vec<RoleAssignment>,
+    definition: RoleDefinition,
 }
 
 #[derive(Deserialize)]
@@ -137,6 +144,18 @@ pub fn decide_grant(input: &str) -> Result<String, JsError> {
     let input: DecideGrantInput = parse(input)?;
 
     to_json(&Authorizer.decide_grant(&input.actor, &input.request))
+}
+
+#[wasm_bindgen(js_name = decideDefinition)]
+pub fn decide_definition(input: &str) -> Result<String, JsError> {
+    let input: DecideDefinitionInput = parse(input)?;
+
+    to_json(&Authorizer.decide_definition(&input.actor, &input.definition))
+}
+
+#[wasm_bindgen(js_name = accessCatalog)]
+pub fn access_catalog() -> Result<String, JsError> {
+    to_json(&AccessCatalog::new())
 }
 
 #[wasm_bindgen(js_name = auditLink)]
