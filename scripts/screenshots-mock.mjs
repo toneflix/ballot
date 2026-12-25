@@ -7,6 +7,7 @@ import { Camera, d1, ROOT, Servers } from './screenshot-harness.mjs';
 
 const OUT = join(ROOT, 'docs/screenshots', process.argv[2] ?? 'latest');
 const WORKSPACE = '/w/ochs2010-alumni';
+const EXCO = '0193f000-0000-7000-8000-000000000201';
 
 d1('DELETE FROM sign_in_links');
 
@@ -17,13 +18,20 @@ async function runMock({ page, visit, shot }) {
   await page.getByText('+ Mock election').click();
   await shot('mock-new');
 
+  await visit(`${WORKSPACE}/elections/${EXCO}`);
+  await shot('mock-from-election-button');
+  await page.getByRole('link', { name: 'Try as a mock' }).click();
+  await page.getByText('Try this election as a mock').waitFor();
+  await shot('mock-from-election');
+  await page.fill('input[name=title]', 'Mock election');
+
   await page.getByRole('button', { name: 'Create mock election' }).click();
   await page.waitForURL('**/mock');
   const base = page.url().replace(/\/mock$/, '');
   const id = base.split('/').at(-1);
 
   await page.getByRole('button', { name: 'Cast ballots' }).click();
-  await page.getByText('25 ballots cast.').waitFor();
+  await page.getByText(/\d+ ballots cast\./).waitFor();
   await shot('mock-controls');
 
   await visit(`/results/${id}`);

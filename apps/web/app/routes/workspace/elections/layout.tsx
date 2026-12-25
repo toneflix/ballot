@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { PendingOutlet } from '../../../components/shell/pending-outlet';
 import { MockBadge, StatusBadge } from '../../../components/ui/badge';
+import { buttonClass } from '../../../components/ui/button';
 import { PageHeader } from '../../../components/ui/page-header';
 import { Tabs } from '../../../components/ui/tabs';
 import { api, expectData } from '../../../lib/api';
@@ -65,6 +66,11 @@ export default function ElectionLayout({ loaderData }: Route.ComponentProps) {
         title={election.title}
         actions={
           <>
+            {!election.mock && workspacePermissions.includes('create_election') && (
+              <Link to={`${base}/new-mock`} className={buttonClass('secondary')}>
+                Try as a mock
+              </Link>
+            )}
             {election.mock && <MockBadge />}
             <StatusBadge status={election.status} label={statusLabel(election.status)} />
           </>

@@ -6,7 +6,7 @@ export const INDICATOR_DELAY_MS = 120;
 
 /** Layouts that stay on screen while one of their tabs replaces another. */
 const TABBED_LAYOUTS = [
-  { base: '/w/:workspace/elections/:election', tabs: ['', '/voters', '/roles', '/mock', '/settings'] },
+  { base: '/w/:workspace/elections/:election', tabs: ['', '/voters', '/roles', '/mock', '/new-mock', '/settings'] },
   { base: '/results/:election', tabs: ['', '/ballots', '/commitments'] },
 ];
 

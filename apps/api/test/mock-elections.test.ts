@@ -108,6 +108,10 @@ describe('mock elections', () => {
       ['Treasurer', 2],
     ]);
 
+    const source = await call<{ election: object; counts: object }>(`/elections/${SAMPLE_ELECTIONS.exco}`, owner);
+    expect(source.body.election).toMatchObject({ status: 'draft', mock: false });
+    expect(source.body.counts).toMatchObject({ offices: 4, candidates: 9 });
+
     const move = (stage: string) => call(`/elections/${id}/mock/stage`, owner, { method: 'POST', body: { stage } });
     expect((await cast(id, owner, 1)).status).toBe(422);
     expect((await move('open')).status).toBe(204);
