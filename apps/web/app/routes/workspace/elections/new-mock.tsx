@@ -31,7 +31,7 @@ export default function NewMock({ actionData }: Route.ComponentProps) {
   if (counts.offices === 0) {
     return (
       <EmptyState title="Nothing to copy yet">
-        Add a position and its candidates first, then come back to try them out.{' '}
+        Add an office and its candidates first, then come back to try them out.{' '}
         <Link to={base} className="font-medium text-accent-strong hover:underline">
           Go to the ballot
         </Link>
