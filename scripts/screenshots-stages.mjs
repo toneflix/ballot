@@ -44,13 +44,13 @@ try {
     await press('Open voting');
     await view.shot('stages-open-early');
     await press('Open voting');
-    await page.getByText('the ballot is frozen').waitFor();
+    await page.getByText("the ballot can't be changed").waitFor();
     await view.shot('stages-voting-open');
 
     await view.visit(`${WORKSPACE}/elections`);
     await page.getByText('+ New election').click();
     await page.fill('input[name=title]', 'Branch election');
-    await press('Create draft');
+    await press('Create election');
     await page.getByText("What's next").waitFor();
     await view.shot('stages-missing');
   });
