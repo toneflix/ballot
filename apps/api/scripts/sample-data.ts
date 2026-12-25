@@ -25,8 +25,20 @@ const workspaces: Row[] = [
 ].map((row) => ({ ...row, sample: 1, created_at: NOW }));
 
 const elections: Row[] = [
-  { id: SAMPLE_ELECTIONS.exco, workspace_id: SAMPLE_WORKSPACES.ochs, title: '2026 exco election', status: 'draft' },
-  { id: SAMPLE_ELECTIONS.test, workspace_id: SAMPLE_WORKSPACES.ochs, title: 'Test election', status: 'draft' },
+  {
+    id: SAMPLE_ELECTIONS.exco,
+    workspace_id: SAMPLE_WORKSPACES.ochs,
+    slug: '2026-exco-election',
+    title: '2026 exco election',
+    status: 'draft',
+  },
+  {
+    id: SAMPLE_ELECTIONS.test,
+    workspace_id: SAMPLE_WORKSPACES.ochs,
+    slug: 'test-election',
+    title: 'Test election',
+    status: 'draft',
+  },
 ].map((row) => ({ ...row, opens_at: null, closes_at: null, sample: 1, created_at: NOW }));
 
 export const DEFAULT_DATA = {

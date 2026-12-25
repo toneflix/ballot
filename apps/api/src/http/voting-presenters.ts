@@ -15,6 +15,7 @@ import type {
 export const PresentVoting = {
   publicElection: ({ election, workspace, ...view }: PublicElection) => ({
     id: election.id,
+    slug: election.slug,
     title: election.title,
     status: election.status,
     opens_at: election.opensAt,

@@ -34,6 +34,7 @@ export { CandidacyRules } from './elections/candidacy-rules';
 export { CreateElection } from './elections/create-election';
 export type { ElectionDetailsInput } from './elections/election-details';
 export { ElectionFinder } from './elections/election-finder';
+export { ElectionSlug } from './elections/election-slug';
 export type * from './elections/entities';
 export { GetBallot } from './elections/get-ballot';
 export { type ElectionView, GetElection } from './elections/get-election';
@@ -45,6 +46,7 @@ export {
   type StageAhead,
 } from './elections/move-election-stage';
 export type * from './elections/ports';
+export { ResolveElectionId } from './elections/resolve-election-id';
 export { ScheduledOpening } from './elections/scheduled-opening';
 export * from './elections/stage-checks';
 export { UpdateElection } from './elections/update-election';

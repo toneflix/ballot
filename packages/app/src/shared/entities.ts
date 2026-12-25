@@ -42,6 +42,8 @@ export type ElectionStatus = (typeof ELECTION_STATUSES)[number];
 export interface Election {
   id: string;
   workspaceId: string;
+  /** Names the election in public links. It stays the same when the title changes. */
+  slug: string;
   title: string;
   status: ElectionStatus;
   opensAt: string | null;

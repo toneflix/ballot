@@ -57,7 +57,7 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
   return redirect(`/vote/${params.election}/code/${data.challenge_id}`);
 }
 
-export default function Accredit({ loaderData, actionData }: Route.ComponentProps) {
+export default function Accredit({ loaderData, actionData, params }: Route.ComponentProps) {
   const { election, purpose } = loaderData;
   const submitting = useNavigation().state === 'submitting';
   const [token, setToken] = useState<string | undefined>();
@@ -83,7 +83,7 @@ export default function Accredit({ loaderData, actionData }: Route.ComponentProp
         purpose === 'vote' && (
           <p className="text-xs leading-relaxed text-muted">
             No email or phone on file?{' '}
-            <Link to={`/vote/${election.id}/id-review`} className="font-medium text-accent-strong underline">
+            <Link to={`/vote/${params.election}/id-review`} className="font-medium text-accent-strong underline">
               Ask an umpire to check your ID
             </Link>
             . Your details are never kept with your vote.

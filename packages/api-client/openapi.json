@@ -531,6 +531,10 @@
           "workspace_id": {
             "type": "string"
           },
+          "slug": {
+            "type": "string",
+            "description": "Names the election in public links, where its id works too."
+          },
           "title": {
             "type": "string"
           },
@@ -570,6 +574,7 @@
         "required": [
           "id",
           "workspace_id",
+          "slug",
           "title",
           "status",
           "opens_at",
@@ -2262,6 +2267,9 @@
               "id": {
                 "type": "string"
               },
+              "slug": {
+                "type": "string"
+              },
               "title": {
                 "type": "string"
               },
@@ -2315,6 +2323,7 @@
             },
             "required": [
               "id",
+              "slug",
               "title",
               "status",
               "opens_at",
@@ -2910,6 +2919,9 @@
           "id": {
             "type": "string"
           },
+          "slug": {
+            "type": "string"
+          },
           "title": {
             "type": "string"
           },
@@ -3010,6 +3022,7 @@
         },
         "required": [
           "id",
+          "slug",
           "title",
           "status",
           "opens_at",
@@ -8989,10 +9002,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -9032,10 +9047,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -9076,10 +9093,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -9115,10 +9134,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           },
@@ -9189,10 +9210,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           },
@@ -9262,11 +9285,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -9346,10 +9370,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           },
@@ -9420,10 +9446,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -10411,11 +10439,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -10456,11 +10485,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -10665,11 +10695,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -11365,11 +11396,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -11420,11 +11452,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }
@@ -11485,11 +11518,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           },
@@ -11568,11 +11602,12 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64,
-              "description": "Election id."
+              "maxLength": 100,
+              "description": "Election id or slug.",
+              "example": "2026-exco-election"
             },
             "required": true,
-            "description": "Election id.",
+            "description": "Election id or slug.",
             "name": "election",
             "in": "path"
           }

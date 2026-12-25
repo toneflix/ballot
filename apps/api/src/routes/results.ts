@@ -11,6 +11,7 @@ import {
 } from '@ballot/app';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
+import { PublicElectionParams } from '../http/public-election';
 import { requireSession } from '../http/require-session';
 import { ErrorSchema, errorResponses, json, PageQuerySchema, PermissionSchema, pageOf } from '../http/schemas';
 import { BrandingSchema, presentBranding } from './branding';
@@ -60,6 +61,7 @@ const ResultsOverviewSchema = z
   .object({
     election: z.object({
       id: z.string(),
+      slug: z.string(),
       title: z.string(),
       status: z.enum(['nomination', 'accreditation', 'open', 'closed', 'published']),
       opens_at: z.string().nullable(),
@@ -131,6 +133,7 @@ const Wire = {
     return {
       election: {
         id: election.id,
+        slug: election.slug,
         title: election.title,
         status: election.status as 'nomination' | 'accreditation' | 'open' | 'closed' | 'published',
         opens_at: election.opensAt,
@@ -203,13 +206,13 @@ const publicRoute = <P extends string>(path: P, summary: string) => ({
 
 const overview = createRoute({
   ...publicRoute('/public/elections/{election}/overview', 'Results overview: turnout, branding and the signing key'),
-  request: { params: ElectionParams },
+  request: { params: PublicElectionParams },
   responses: { 200: json(ResultsOverviewSchema, 'The election.'), 404: errorResponses[404] },
 });
 
 const live = createRoute({
   ...publicRoute('/public/elections/{election}/results', 'Turnout, tallies when shown, and the latest commitment'),
-  request: { params: ElectionParams },
+  request: { params: PublicElectionParams },
   responses: { 200: json(LiveResultsSchema, 'Current results.'), 404: errorResponses[404] },
 });
 
@@ -217,7 +220,7 @@ const feed = createRoute({
   ...publicRoute('/public/elections/{election}/live', 'WebSocket feed of turnout and tallies'),
   description:
     'Upgrade to a WebSocket. Each message is JSON: ballot_count, tallies (null when hidden), latest_sequence, closed.',
-  request: { params: ElectionParams },
+  request: { params: PublicElectionParams },
   responses: {
     101: { description: 'Switching to a WebSocket.' },
     404: errorResponses[404],
@@ -227,7 +230,7 @@ const feed = createRoute({
 
 const commitments = createRoute({
   ...publicRoute('/public/elections/{election}/commitments', 'Signed commitments, oldest first'),
-  request: { params: ElectionParams, query: PageQuerySchema },
+  request: { params: PublicElectionParams, query: PageQuerySchema },
   responses: {
     200: json(pageOf(SignedCommitmentSchema, 'SignedCommitmentPage'), 'A page of commitments.'),
     404: errorResponses[404],
@@ -237,7 +240,7 @@ const commitments = createRoute({
 
 const ballots = createRoute({
   ...publicRoute('/public/elections/{election}/ballots', 'The anonymous ballot log, after close'),
-  request: { params: ElectionParams, query: PageQuerySchema },
+  request: { params: PublicElectionParams, query: PageQuerySchema },
   responses: {
     200: json(pageOf(PublishedBallotSchema, 'PublishedBallotPage'), 'A page of ballots in id order.'),
     404: errorResponses[404],
@@ -247,7 +250,7 @@ const ballots = createRoute({
 
 const receipts = createRoute({
   ...publicRoute('/public/elections/{election}/receipts', 'Receipt hashes, sorted, after close'),
-  request: { params: ElectionParams, query: PageQuerySchema },
+  request: { params: PublicElectionParams, query: PageQuerySchema },
   responses: {
     200: json(pageOf(z.string(), 'ReceiptHashPage'), 'A page of receipt hashes in order.'),
     404: errorResponses[404],
@@ -261,7 +264,7 @@ const receiptCheck = createRoute({
   tags: ['Results'],
   summary: 'Checks that a receipt is in the final receipt set',
   request: {
-    params: ElectionParams,
+    params: PublicElectionParams,
     body: { content: { 'application/json': { schema: z.object({ receipt: z.string().max(40) }) } } },
   },
   responses: {
@@ -385,13 +388,13 @@ const visibility = createRoute({
 
 export function registerResultsRoutes(app: OpenAPIHono<AppEnv>) {
   app.openapi(overview, async (c) => {
-    const view = await c.var.services.getElectionOverview.execute(c.req.valid('param').election);
+    const view = await c.var.services.getElectionOverview.execute(c.var.electionId);
 
     return c.json(Wire.overview(view), 200);
   });
 
   app.openapi(live, async (c) => {
-    const results = await c.var.services.getLiveResults.execute(c.req.valid('param').election);
+    const results = await c.var.services.getLiveResults.execute(c.var.electionId);
 
     return c.json(Wire.live(results), 200);
   });
@@ -401,25 +404,19 @@ export function registerResultsRoutes(app: OpenAPIHono<AppEnv>) {
       return c.json({ error: { code: 'upgrade_required', message: 'Connect with a WebSocket.' } }, 426);
     }
 
-    return c.var.services.watchResults.execute(c.req.valid('param').election) as never;
+    return c.var.services.watchResults.execute(c.var.electionId) as never;
   });
 
   app.openapi(commitments, async (c) => {
     const { limit, cursor } = c.req.valid('query');
-    const page = await c.var.services.listCommitments.execute(
-      c.req.valid('param').election,
-      Pagination.request(limit, cursor),
-    );
+    const page = await c.var.services.listCommitments.execute(c.var.electionId, Pagination.request(limit, cursor));
 
     return c.json({ items: page.items.map(Wire.commitment), next_cursor: page.nextCursor }, 200);
   });
 
   app.openapi(ballots, async (c) => {
     const { limit, cursor } = c.req.valid('query');
-    const page = await c.var.services.listPublishedBallots.execute(
-      c.req.valid('param').election,
-      Pagination.request(limit, cursor),
-    );
+    const page = await c.var.services.listPublishedBallots.execute(c.var.electionId, Pagination.request(limit, cursor));
     const items = page.items.map((ballot) => ({
       id: ballot.id,
       choices: ballot.choices.map((choice) => ({ office_id: choice.officeId, candidate_id: choice.candidateId })),
@@ -432,7 +429,7 @@ export function registerResultsRoutes(app: OpenAPIHono<AppEnv>) {
   app.openapi(receipts, async (c) => {
     const { limit, cursor } = c.req.valid('query');
     const page = await c.var.services.listPublishedReceipts.execute(
-      c.req.valid('param').election,
+      c.var.electionId,
       Pagination.request(limit, cursor),
     );
 
@@ -440,7 +437,7 @@ export function registerResultsRoutes(app: OpenAPIHono<AppEnv>) {
   });
 
   app.openapi(receiptCheck, async (c) => {
-    const check = await c.var.services.checkReceipt.execute(c.req.valid('param').election, c.req.valid('json').receipt);
+    const check = await c.var.services.checkReceipt.execute(c.var.electionId, c.req.valid('json').receipt);
 
     return c.json(Wire.receipt(check), 200);
   });

@@ -32,5 +32,7 @@ export interface AppEnv {
   Variables: {
     services: Services;
     auth: Authenticated;
+    /** The election a public path names. */
+    electionId: string;
   };
 }

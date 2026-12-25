@@ -91,6 +91,7 @@ import {
   RequestSignInLink,
   ResetData,
   ResetPolicy,
+  ResolveElectionId,
   ResultPermissions,
   ResultsElections,
   ReviewImport,
@@ -223,6 +224,7 @@ export function buildServices(env: Bindings): Services {
     createMockElection: new CreateMockElection(
       getWorkspace,
       finder,
+      elections,
       offices,
       candidates,
       mocks,
@@ -233,6 +235,7 @@ export function buildServices(env: Bindings): Services {
       clock,
     ),
     getElection: new GetElection(finder, offices, candidates, voters, access, rulebook),
+    resolveElectionId: new ResolveElectionId(elections),
     updateElection: new UpdateElection(finder, elections, rulebook, audit),
     moveElectionStage: new MoveElectionStage(finder, stageChecks, stageMover),
     scheduledOpening: new ScheduledOpening(elections, stageChecks, stageMover),

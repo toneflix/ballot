@@ -125,14 +125,14 @@ export default function Code({ loaderData, actionData, params }: Route.Component
       <ResendOptions
         key={params.challenge}
         sent={sent}
-        electionId={election.id}
+        election={params.election}
         idReview={election.id_review && purpose === 'vote'}
       />
     </VoterScreen>
   );
 }
 
-function ResendOptions({ sent, electionId, idReview }: { sent: SentCode; electionId: string; idReview: boolean }) {
+function ResendOptions({ sent, election, idReview }: { sent: SentCode; election: string; idReview: boolean }) {
   const left = useCountdown(RESEND_AFTER_SECONDS);
 
   return (
@@ -154,7 +154,7 @@ function ResendOptions({ sent, electionId, idReview }: { sent: SentCode; electio
         <Alternative key={option.channel} option={option} />
       ))}
       {idReview && (
-        <Link to={`/vote/${electionId}/id-review`} className="text-sm font-medium text-accent-strong hover:underline">
+        <Link to={`/vote/${election}/id-review`} className="text-sm font-medium text-accent-strong hover:underline">
           Ask an umpire to check my ID
         </Link>
       )}

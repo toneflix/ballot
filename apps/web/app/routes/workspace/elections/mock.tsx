@@ -100,7 +100,7 @@ export default function MockControls({ loaderData, actionData }: Route.Component
         <h2 className="text-sm font-semibold">Try it yourself</h2>
         <ul className="mt-2 flex flex-col gap-2 text-[13px] text-muted">
           <li>
-            <Link to={`/vote/${election.id}`} className="font-medium text-accent-strong hover:underline">
+            <Link to={`/vote/${election.slug}`} className="font-medium text-accent-strong hover:underline">
               Vote as a tester
             </Link>{' '}
             with your own email. You are on the voter list, and so are the testers you added.

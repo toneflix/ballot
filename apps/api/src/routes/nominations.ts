@@ -1,6 +1,7 @@
 import { Pagination } from '@ballot/app';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
+import { PublicElectionParams } from '../http/public-election';
 import { requireSession } from '../http/require-session';
 import { errorResponses, json, PageQuerySchema, pageOf } from '../http/schemas';
 import { VoterPassCookie } from '../http/voter-pass-cookie';
@@ -30,7 +31,7 @@ const form = createRoute({
   tags: ['Nominations'],
   summary: 'The offices open for nomination and who is nominating',
   description: passNote,
-  request: { params: ElectionParams },
+  request: { params: PublicElectionParams },
   responses: {
     200: json(
       z
@@ -54,7 +55,7 @@ const nominees = createRoute({
   summary: 'Search the voter list for a nominee',
   description: passNote,
   request: {
-    params: ElectionParams,
+    params: PublicElectionParams,
     query: z.object({ q: z.string().max(100), turnstile_token: z.string().max(4096).optional() }),
   },
   responses: {
@@ -76,7 +77,7 @@ const submit = createRoute({
   tags: ['Nominations'],
   summary: 'Nominate a listed voter for an office',
   description: passNote,
-  request: { params: ElectionParams, body: body(NominationRequestSchema) },
+  request: { params: PublicElectionParams, body: body(NominationRequestSchema) },
   responses: {
     201: json(PublicNominationSchema, 'Nominated. Seconders and the nominee come next.'),
     401: errorResponses[401],
@@ -275,10 +276,7 @@ export function registerNominationRoutes(app: OpenAPIHono<AppEnv>) {
   };
 
   app.openapi(form, async (c) => {
-    const result = await c.var.services.voting.voterNominations.form(
-      VoterPassCookie.read(c),
-      c.req.valid('param').election,
-    );
+    const result = await c.var.services.voting.voterNominations.form(VoterPassCookie.read(c), c.var.electionId);
 
     return c.json(
       {
@@ -293,7 +291,7 @@ export function registerNominationRoutes(app: OpenAPIHono<AppEnv>) {
     const query = c.req.valid('query');
     const matches = await c.var.services.voting.voterNominations.searchNominees(
       VoterPassCookie.read(c),
-      c.req.valid('param').election,
+      c.var.electionId,
       query.q,
       { token: query.turnstile_token, ip: c.req.header('CF-Connecting-IP') ?? null },
     );
@@ -305,7 +303,7 @@ export function registerNominationRoutes(app: OpenAPIHono<AppEnv>) {
     const input = c.req.valid('json');
     const nomination = await c.var.services.voting.voterNominations.submit(
       VoterPassCookie.read(c),
-      c.req.valid('param').election,
+      c.var.electionId,
       {
         officeId: input.office_id,
         nomineeMemberId: input.nominee_member_id,

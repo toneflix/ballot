@@ -49,6 +49,13 @@ send the same token as a bearer header. Every sign-in and sign-out is a hash-cha
   checks. An election that isn't ready is looked at again on the next run. Drafts are never opened by the cron.
 - `ElectionStageMover` makes every move, by hand or on schedule, and writes one audit event for each.
 
+## Public election links
+
+- Every election has a unique `slug`, made from its title when it is created. It stays the same when the title
+  changes, so shared links keep working. When two elections share a title, the later one ends with part of its id.
+- Everything under `/public/elections/{election}`, and so `/vote/...` and `/results/...` in the app, takes the id or
+  the slug. `resolveElection` turns either into the id before a route runs. Links the system shares use the slug.
+
 ## Results and verification
 
 - Each ballot is a leaf: `sha256("ballot-leaf\n" + canonical JSON {id, choices})`. Receipts (`XXXX-XXXX-XXXX`,
