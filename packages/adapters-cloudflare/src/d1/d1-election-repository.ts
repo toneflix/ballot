@@ -85,4 +85,29 @@ export class D1ElectionRepository implements ElectionRepository {
       .bind(election.title, election.opensAt, election.closesAt, election.id)
       .run();
   }
+
+  async moveStage(election: Election, from: ElectionStatus): Promise<boolean> {
+    const { meta } = await this.db
+      .prepare('UPDATE elections SET status = ?, opens_at = ? WHERE id = ? AND status = ?')
+      .bind(election.status, election.opensAt, election.id, from)
+      .run();
+
+    return meta.changes > 0;
+  }
+
+  async dueForOpening(now: string, cursor: string | null, limit: number): Promise<string[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT id FROM elections
+          WHERE status IN ('nomination', 'accreditation')
+            AND opens_at <= ?1 AND (closes_at IS NULL OR closes_at > ?1)
+            AND (?2 IS NULL OR id > ?2)
+          ORDER BY id
+          LIMIT ?3`,
+      )
+      .bind(now, cursor, limit)
+      .all<{ id: string }>();
+
+    return results.map((row) => row.id);
+  }
 }

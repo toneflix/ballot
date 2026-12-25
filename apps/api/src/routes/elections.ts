@@ -11,11 +11,13 @@ import {
   ElectionDetailsSchema,
   ElectionParams,
   ElectionPresent,
+  ElectionStageSchema,
   ElectionViewSchema,
   OfficeInputSchema,
   OfficeParams,
   OfficeSchema,
   OfficeWithCandidatesSchema,
+  StagesAheadSchema,
 } from './elections-shapes';
 
 const session = { security: [{ session: [] }], middleware: [requireSession] };
@@ -66,6 +68,36 @@ const updateElection = createRoute({
   request: { params: ElectionParams, body: body(ElectionDetailsSchema) },
   responses: {
     200: json(z.object({ election: ElectionSummarySchema }).openapi('ElectionUpdated'), 'The election.'),
+    ...changeErrors,
+  },
+});
+
+const listStages = createRoute({
+  method: 'get',
+  path: '/elections/{election}/stages',
+  tags: ['Elections'],
+  summary: 'The stages still ahead and what each one needs before it can open',
+  ...session,
+  request: { params: ElectionParams },
+  responses: {
+    200: json(StagesAheadSchema, 'The later stages, in order. Empty once voting has opened.'),
+    401: errorResponses[401],
+    403: errorResponses[403],
+    404: errorResponses[404],
+  },
+});
+
+const openStage = createRoute({
+  method: 'post',
+  path: '/elections/{election}/stages',
+  tags: ['Elections'],
+  summary: 'Open nominations, accreditation or voting',
+  description:
+    'Elections only move forward. Voting also opens by itself at the election’s opening time once the election has left draft and nothing blocks it. Opening voting early moves the opening time to now.',
+  ...session,
+  request: { params: ElectionParams, body: body(z.object({ stage: ElectionStageSchema }).openapi('OpenStage')) },
+  responses: {
+    200: json(z.object({ election: ElectionSummarySchema }).openapi('StageOpened'), 'The election.'),
     ...changeErrors,
   },
 });
@@ -215,6 +247,22 @@ export function registerElectionRoutes(app: OpenAPIHono<AppEnv>) {
       c.var.auth.user,
       c.req.valid('param').election,
       details(c.req.valid('json')),
+    );
+
+    return c.json({ election: Present.election(election) }, 200);
+  });
+
+  app.openapi(listStages, async (c) => {
+    const stages = await c.var.services.moveElectionStage.ahead(c.var.auth.user, c.req.valid('param').election);
+
+    return c.json({ stages }, 200);
+  });
+
+  app.openapi(openStage, async (c) => {
+    const election = await c.var.services.moveElectionStage.execute(
+      c.var.auth.user,
+      c.req.valid('param').election,
+      c.req.valid('json').stage,
     );
 
     return c.json({ election: Present.election(election) }, 200);

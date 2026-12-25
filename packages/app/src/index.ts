@@ -37,7 +37,14 @@ export { GetBallot } from './elections/get-ballot';
 export { type ElectionView, GetElection } from './elections/get-election';
 export { type CandidateChanges, ManageCandidates } from './elections/manage-candidates';
 export { ManageOffices, type OfficeInput } from './elections/manage-offices';
+export {
+  ElectionStageMover,
+  MoveElectionStage,
+  type StageAhead,
+} from './elections/move-election-stage';
 export type * from './elections/ports';
+export { ScheduledOpening } from './elections/scheduled-opening';
+export * from './elections/stage-checks';
 export { UpdateElection } from './elections/update-election';
 export * from './nominations/entities';
 export {

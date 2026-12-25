@@ -33,12 +33,14 @@ import type {
   MapImport,
   MemberNormalizer,
   MemberRegistry,
+  MoveElectionStage,
   ProcessImportBatch,
   PurgeExpiredSignIns,
   RequestSignInLink,
   ResultPermissions,
   ReviewImport,
   RevokeRole,
+  ScheduledOpening,
   ScheduledResults,
   SetColorScheme,
   SetLogo,
@@ -76,6 +78,8 @@ export interface Services {
   createElection: CreateElection;
   getElection: GetElection;
   updateElection: UpdateElection;
+  moveElectionStage: MoveElectionStage;
+  scheduledOpening: ScheduledOpening;
   getBallot: GetBallot;
   manageOffices: ManageOffices;
   addCandidate: AddCandidate;

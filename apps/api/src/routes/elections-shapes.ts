@@ -1,4 +1,11 @@
-import type { Candidate, ElectionView, Office, OfficeWithCandidates } from '@ballot/app';
+import {
+  type Candidate,
+  ELECTION_STAGES,
+  type ElectionView,
+  type Office,
+  type OfficeWithCandidates,
+  STAGE_BLOCKERS,
+} from '@ballot/app';
 import { z } from '@hono/zod-openapi';
 import { Present } from '../http/presenters';
 import { ElectionSummarySchema, PermissionSchema } from '../http/schemas';
@@ -32,6 +39,19 @@ export const ElectionViewSchema = z
     }),
   })
   .openapi('ElectionView');
+
+export const ElectionStageSchema = z.enum(ELECTION_STAGES).openapi('ElectionStage');
+
+export const StagesAheadSchema = z
+  .object({
+    stages: z.array(
+      z.object({
+        stage: ElectionStageSchema,
+        blockers: z.array(z.object({ code: z.enum(STAGE_BLOCKERS), message: z.string() })),
+      }),
+    ),
+  })
+  .openapi('StagesAhead');
 
 export const OfficeInputSchema = z
   .object({
