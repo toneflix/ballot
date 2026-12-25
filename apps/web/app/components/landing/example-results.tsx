@@ -42,7 +42,7 @@ export function ExampleResults() {
   return (
     <figure>
       <OfficeTallies definition={DEFINITION} tallies={TALLIES} />
-      <figcaption className="mt-3 text-[12px] text-muted">Example results with made-up names.</figcaption>
+      <figcaption className="mt-3 text-[12px] text-muted">These names and numbers are made up.</figcaption>
     </figure>
   );
 }

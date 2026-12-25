@@ -1,69 +1,50 @@
 import { Link } from 'react-router';
+import { BallotPicture } from '../components/landing/ballot-picture';
 import { ElectionFinder } from '../components/landing/election-finder';
 import { ExampleResults } from '../components/landing/example-results';
-import { SplitRecords } from '../components/landing/split-records';
 import { buttonClass } from '../components/ui/button';
 import { Logo } from '../components/ui/logo';
 import type { Route } from './+types/landing';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Toneflix Ballot · Elections anyone can check' },
+  { title: "Toneflix Ballot · Elections that don't end in an argument" },
   {
     name: 'description',
     content:
-      'Run elections where only approved voters take part, ballots are stored without names, and anyone can recount the result.',
+      'Online voting for alumni groups, associations and clubs. Your vote stays secret, and everyone can trust the result.',
   },
 ];
 
-const VOTING_STEPS = [
+const WORRIES = [
   {
-    title: "Confirm it's you",
-    text: 'Enter the email or phone number your organizers have for you, then the one-time code we send. Some elections also let an umpire check your ID.',
+    question: 'Who counted the votes?',
+    answer: 'Check it yourself. When voting ends, anyone can count the ballots again. There are no names on them.',
   },
   {
-    title: 'Cast your ballot',
-    text: 'Pick a candidate for each office, check your choices and submit. You vote once, and the ballot goes in without your name.',
+    question: 'Will they know who I voted for?',
+    answer:
+      'No. We never keep your name with your vote, so nobody can look it up. That includes the people running the election.',
   },
   {
-    title: 'Keep your receipt',
-    text: 'You get a short code. After voting closes, enter it on the results page to confirm that your ballot was counted.',
+    question: 'What stops someone voting twice?',
+    answer: 'Only members on the list can vote, and each of them gets one ballot.',
   },
-];
-
-const VISIBILITY = [
-  { record: 'Turnout', everyone: 'Yes', umpires: 'Yes' },
   {
-    record: 'Totals for each candidate',
-    everyone: 'Live or at close, as the organizers choose',
-    umpires: 'Live',
+    question: "What if I can't be there?",
+    answer:
+      "Vote from your phone, wherever you are. We'll send you a code, so there's no app or password to deal with.",
   },
-  { record: 'Who has voted', everyone: 'No', umpires: 'Yes, with the day' },
-  { record: 'Every ballot, without names', everyone: 'After voting closes', umpires: 'After voting closes' },
-  { record: 'Who a person voted for', everyone: 'No', umpires: 'No' },
-];
-
-const ORGANIZER_TOOLS = [
-  {
-    title: 'Voter list',
-    text: 'Import members from CSV, Excel or a contacts file, and fix duplicates before they are saved.',
-  },
-  { title: 'Nominations', text: 'Collect nominations with seconders. Nominees accept before they reach the ballot.' },
-  {
-    title: 'Separate roles',
-    text: 'Managers set up the election, umpires oversee it, and the audit log records what they do.',
-  },
-  { title: 'Your identity', text: 'Add your logo and colors to the results pages your members see.' },
 ];
 
 const CONTAINER = 'mx-auto max-w-6xl px-5 md:px-8';
-const HEADING = 'text-3xl font-semibold tracking-tight text-balance md:text-4xl';
+const HEADING = 'text-3xl font-semibold tracking-tight text-balance md:text-[44px] md:leading-[1.1]';
 
 function Header() {
   return (
     <header className={`${CONTAINER} flex h-20 items-center justify-between gap-4`}>
       <Logo />
       <Link to="/workspaces" className={`${buttonClass('ghost')} -mr-4`}>
-        Organizer sign in
+        Sign in
       </Link>
     </header>
   );
@@ -71,89 +52,51 @@ function Header() {
 
 function Hero() {
   return (
-    <div className={`${CONTAINER} grid items-center gap-14 pt-10 pb-20 lg:grid-cols-[1.1fr_1fr] lg:pt-16 lg:pb-28`}>
+    <div className={`${CONTAINER} grid items-center gap-14 pt-8 pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-14 lg:pb-28`}>
       <div>
-        <h1 className="text-[40px] leading-[1.05] font-semibold tracking-tight text-balance md:text-6xl">
-          Everyone can check the count. No one can see your vote.
+        <h1 className="text-[42px] leading-[1.05] font-semibold tracking-tight text-balance md:text-[64px]">
+          Elections that don't end in an argument.
         </h1>
-        <p className="mt-6 mb-9 max-w-lg text-[17px] leading-relaxed text-graphite-300">
-          Toneflix Ballot runs elections for associations, alumni groups and other organizations. Only approved voters
-          take part, and anyone can recount the result.
+        <p className="mt-6 mb-10 max-w-lg text-lg leading-relaxed text-graphite-300">
+          Toneflix Ballot is online voting for alumni groups, associations and clubs. Your vote stays secret, and
+          everyone can trust the result.
         </p>
         <ElectionFinder />
       </div>
-      <SplitRecords />
+      <BallotPicture />
     </div>
   );
 }
 
-function VotingSteps() {
+function Worries() {
   return (
     <section className={`${CONTAINER} py-20 md:py-28`}>
-      <h2 className={HEADING}>Voting takes three steps</h2>
-      <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-        {VOTING_STEPS.map((step, index) => (
-          <li key={step.title}>
-            <span className="grid size-9 place-items-center rounded-full bg-accent-tint text-sm font-semibold text-accent-strong">
-              {index + 1}
-            </span>
-            <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-            <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{step.text}</p>
-          </li>
+      <h2 className={HEADING}>The questions every election gets</h2>
+      <dl className="mt-12 grid gap-x-16 gap-y-12 md:grid-cols-2">
+        {WORRIES.map((worry) => (
+          <div key={worry.question}>
+            <dt className="text-xl font-semibold tracking-tight md:text-2xl">“{worry.question}”</dt>
+            <dd className="mt-3 max-w-md text-[17px] leading-relaxed text-muted">{worry.answer}</dd>
+          </div>
         ))}
-      </ol>
+      </dl>
     </section>
   );
 }
 
-function Visibility() {
+function Results() {
   return (
-    <section className="bg-white py-20 md:py-28">
-      <div className={CONTAINER}>
-        <h2 className={HEADING}>Who can see what</h2>
-        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-          Umpires oversee the election, so they can tell who has voted. How someone voted is never recorded against
-          their name.
-        </p>
-        <table className="mt-10 w-full table-fixed text-left text-[13px] sm:text-[15px]">
-          <thead className="text-[13px] text-muted">
-            <tr>
-              <th className="py-3 pr-4 pl-3 font-medium">Record</th>
-              <th className="py-3 pr-4 font-medium">Everyone</th>
-              <th className="py-3 font-medium">Umpires</th>
-            </tr>
-          </thead>
-          <tbody>
-            {VISIBILITY.map((row) => (
-              <tr key={row.record} className="border-t border-canvas align-top last:bg-accent-tint">
-                <th scope="row" className="py-4 pr-4 pl-3 font-semibold">
-                  {row.record}
-                </th>
-                <td className="py-4 pr-4">{row.everyone}</td>
-                <td className="py-4 pr-3">{row.umpires}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <section className="bg-white">
+      <div className={`${CONTAINER} grid items-center gap-12 py-20 md:py-28 lg:grid-cols-[1fr_1.3fr]`}>
+        <div>
+          <h2 className={HEADING}>One result, and everyone sees it</h2>
+          <p className="mt-5 max-w-md text-[17px] leading-relaxed text-muted">
+            No waiting for someone to announce the winner. It's all on one page, and two umpires sign off before it's
+            official.
+          </p>
+        </div>
+        <ExampleResults />
       </div>
-    </section>
-  );
-}
-
-function Recount() {
-  return (
-    <section className={`${CONTAINER} grid items-center gap-12 py-20 md:py-28 lg:grid-cols-[1fr_1.3fr]`}>
-      <div>
-        <h2 className={HEADING}>Recount it yourself</h2>
-        <p className="mt-4 text-[15px] leading-relaxed text-muted">
-          While ballots arrive, the count is signed every five minutes. When voting closes, every ballot is published
-          without names, and your browser can recount them all and check the final signature.
-        </p>
-        <p className="mt-4 text-[15px] leading-relaxed text-muted">
-          The result becomes official once two umpires have signed the same count.
-        </p>
-      </div>
-      <ExampleResults />
     </section>
   );
 }
@@ -161,24 +104,15 @@ function Recount() {
 function Organizers() {
   return (
     <section className="bg-graphite-950 text-white">
-      <div className={`${CONTAINER} grid gap-12 py-20 md:py-28 lg:grid-cols-[1fr_1.6fr]`}>
-        <div>
-          <h2 className={HEADING}>For organizers</h2>
-          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-graphite-300">
-            Each organization gets its own workspace for members, elections and results.
-          </p>
-          <Link to="/workspaces" className={`${buttonClass()} mt-7 h-12 px-5`}>
-            Sign in to your workspace
-          </Link>
-        </div>
-        <dl className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
-          {ORGANIZER_TOOLS.map((tool) => (
-            <div key={tool.title}>
-              <dt className="text-lg font-semibold">{tool.title}</dt>
-              <dd className="mt-2 text-[15px] leading-relaxed text-graphite-300">{tool.text}</dd>
-            </div>
-          ))}
-        </dl>
+      <div className={`${CONTAINER} py-20 md:py-28`}>
+        <h2 className={HEADING}>Running the election?</h2>
+        <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-graphite-300">
+          Bring your member list, add the candidates and pick your dates. We'll take care of the codes, the counting and
+          the results.
+        </p>
+        <Link to="/workspaces" className={`${buttonClass()} mt-8 h-12 px-5`}>
+          Sign in to set it up
+        </Link>
       </div>
       <footer className={CONTAINER}>
         <div className="border-t border-graphite-800 py-8">
@@ -196,9 +130,8 @@ export default function Landing() {
         <Header />
         <Hero />
       </div>
-      <VotingSteps />
-      <Visibility />
-      <Recount />
+      <Worries />
+      <Results />
       <Organizers />
     </main>
   );
