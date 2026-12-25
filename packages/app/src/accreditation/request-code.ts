@@ -69,7 +69,7 @@ export class RequestCode {
 
   async execute(request: CodeRequest): Promise<SentCode> {
     if (!(await this.humans.verify(request.humanToken, request.ip))) {
-      throw new InvalidInputError('Complete the bot check and try again.');
+      throw new InvalidInputError("Tick the box to show you're not a robot, then try again.");
     }
 
     const { election, workspace } = await this.elections.find(request.electionId);
@@ -121,7 +121,9 @@ export class RequestCode {
     const voter = previous.entryId ? await this.voters.findByEntry(previous.entryId) : null;
     if (!voter) {
       if (target !== previous.channel) {
-        throw new InvalidInputError('That contact cannot receive a code for this election.');
+        throw new InvalidInputError(
+          "We can't send a code there for this election. Check it, or try another email or phone number.",
+        );
       }
 
       const decoy = { voter: null, channel: target, sentTo: previous.sentTo, contactHash: previous.contactHash };
@@ -136,7 +138,9 @@ export class RequestCode {
     const route = this.rules.route(policy, { email: voter.email !== null, phone: voter.phone !== null });
     const allowed = 'ok' in route && route.ok.kind === 'code' ? [route.ok.channel, ...route.ok.alternatives] : [];
     if (!allowed.includes(target)) {
-      throw new InvalidInputError('That contact cannot receive a code for this election.');
+      throw new InvalidInputError(
+        "We can't send a code there for this election. Check it, or try another email or phone number.",
+      );
     }
 
     const sent = await this.send(
@@ -252,7 +256,9 @@ export class RequestCode {
 function contactFor(voter: ListedVoter, channel: CodeChannel): string {
   const contact = channel === 'email' ? voter.email : voter.phone;
   if (!contact) {
-    throw new InvalidInputError('That contact cannot receive a code for this election.');
+    throw new InvalidInputError(
+      "We can't send a code there for this election. Check it, or try another email or phone number.",
+    );
   }
 
   return contact;

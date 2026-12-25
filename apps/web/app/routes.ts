@@ -5,10 +5,11 @@ const publicPage = (file: string) => (process.env.BALLOT_SSR === '1' ? file.repl
 
 /** Each workspace section is its own route module, so feature tracks can work on them independently. */
 export default [
-  index('routes/home.tsx'),
+  index('routes/landing.tsx'),
   route('sign-in', 'routes/sign-in.tsx'),
   route('auth/verify', 'routes/verify.tsx'),
   route('sign-out', 'routes/sign-out.tsx'),
+  route('workspaces', 'routes/workspaces.tsx'),
   route('workspaces/new', 'routes/workspaces-new.tsx'),
   route('system', 'routes/system/layout.tsx', [
     index('routes/system/people.tsx'),

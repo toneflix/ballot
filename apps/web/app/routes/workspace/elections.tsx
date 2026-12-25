@@ -93,7 +93,7 @@ export default function Elections({ loaderData, actionData }: Route.ComponentPro
                   <TextInput name="closes_at" type="datetime-local" />
                 </Field>
                 <Button type="submit" disabled={busy}>
-                  Create draft
+                  Create election
                 </Button>
               </Form>
               {error && (
@@ -108,9 +108,7 @@ export default function Elections({ loaderData, actionData }: Route.ComponentPro
               + Mock election
             </summary>
             <Card className="mt-3 p-5">
-              <p className="mb-4 text-[13px] text-muted">
-                A full rehearsal with simulated voters. It is labelled as a mock on every page.
-              </p>
+              <p className="mb-4 text-[13px] text-muted">Practise with made-up voters. Every page says it's a mock.</p>
               <MockElectionForm elections={elections.items.filter((election) => !election.mock)} busy={busy} />
               {mockError && (
                 <div className="mt-4">
@@ -125,8 +123,8 @@ export default function Elections({ loaderData, actionData }: Route.ComponentPro
       {elections.items.length === 0 ? (
         <EmptyState title="No elections yet">
           {canCreate
-            ? 'Create a draft to start adding offices and candidates.'
-            : 'Elections you are part of appear here.'}
+            ? 'Create one, then add the offices and candidates.'
+            : "You'll see the elections you're part of here."}
         </EmptyState>
       ) : (
         <Card className="overflow-hidden">

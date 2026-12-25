@@ -72,7 +72,7 @@ export default function ElectionSettings({ loaderData, actionData }: Route.Compo
               Save changes
             </Button>
           ) : (
-            <FormMessage tone="ok">Voting has opened, so these details are frozen.</FormMessage>
+            <FormMessage tone="ok">Voting has started, so these can't be changed.</FormMessage>
           )}
           {actionData && 'error' in actionData && <FormMessage>{actionData.error}</FormMessage>}
           {actionData && 'ok' in actionData && <FormMessage tone="ok">{actionData.ok}</FormMessage>}
@@ -86,8 +86,8 @@ export default function ElectionSettings({ loaderData, actionData }: Route.Compo
           action="Reset election"
           error={actionData && 'resetError' in actionData ? actionData.resetError : undefined}
         >
-          Deletes its votes, results, accreditations and nominations and returns it to draft. Offices, candidates, the
-          voter list and roles stay. This cannot be undone.
+          This deletes the votes, results, check-ins and nominations, and takes the election back to draft. Offices,
+          candidates, the voter list and roles stay. You can't undo this.
         </ResetCard>
       )}
     </div>

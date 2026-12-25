@@ -3,7 +3,7 @@ import { Form, Link, redirect, useNavigation, useSearchParams } from 'react-rout
 import { Button, PlainButton } from '../../components/ui/button';
 import { CodeInput } from '../../components/voter/code-input';
 import { bigButtonClass, VoterNotice, VoterScreen } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import { type SentCode, safeNext, voterJourney } from '../../lib/voter';
 import type { Route } from './+types/code';
 
@@ -22,7 +22,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     .GET('/public/elections/{election}', {
       params: { path: { election: params.election } },
     })
-    .then((result) => expectData(result));
+    .then((result) => expectPublic(result));
 
   return { election, ...saved };
 }
@@ -58,7 +58,7 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
     const expired = response.status === 401;
 
     return {
-      error: expired ? 'This code has expired or was already used. Ask for a new one.' : errorMessage(error),
+      error: expired ? 'That code has run out or was already used. Ask for a new one.' : errorMessage(error),
     };
   }
 
@@ -115,7 +115,7 @@ export default function Code({ loaderData, actionData, params }: Route.Component
       <Form method="post" className="flex flex-col gap-5">
         <input type="hidden" name="intent" value="verify" />
         {actionData?.error && <VoterNotice>{actionData.error}</VoterNotice>}
-        {resent && !actionData && <VoterNotice tone="accent">A new code is on its way.</VoterNotice>}
+        {resent && !actionData && <VoterNotice tone="accent">We've sent you a new code.</VoterNotice>}
         <CodeInput key={params.challenge} length={CODE_DIGITS} name="code" />
         <Button type="submit" disabled={submitting} className={bigButtonClass}>
           {submitting ? 'Checking…' : purpose === 'vote' ? 'Open my ballot' : 'Continue'}

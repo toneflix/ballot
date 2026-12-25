@@ -19,7 +19,7 @@ export class BallotEditor {
 
   ensureEditable(election: Election): void {
     if (!this.rulebook.rules(election.status).ballot_editable) {
-      throw new InvalidInputError('Offices and candidates are frozen once voting opens.');
+      throw new InvalidInputError("Voting has started, so the ballot can't be changed.");
     }
   }
 }

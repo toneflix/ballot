@@ -46,7 +46,7 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
     });
     if (!data) {
       return {
-        error: `${errorMessage(error)} ${added.toLocaleString('en')} members were added before it stopped; run it again to finish.`,
+        error: `${errorMessage(error)} ${added.toLocaleString('en')} members were added before it stopped. Run it again to add the rest.`,
       };
     }
 
@@ -62,7 +62,7 @@ function contact(voter: { member: { email: string | null; phone: string | null }
     return null;
   }
 
-  return voter.member.phone ? <Badge>Phone only</Badge> : <Badge tone="warn">No contact, umpire review</Badge>;
+  return voter.member.phone ? <Badge>Phone only</Badge> : <Badge tone="warn">No contact, needs an ID check</Badge>;
 }
 
 export default function Voters({ loaderData, actionData }: Route.ComponentProps) {
@@ -95,7 +95,7 @@ export default function Voters({ loaderData, actionData }: Route.ComponentProps)
             <Form method="post">
               <input type="hidden" name="intent" value="add_registry" />
               <Button type="submit" disabled={busy}>
-                {busy ? 'Adding…' : 'Add the whole registry'}
+                {busy ? 'Adding…' : 'Add all members'}
               </Button>
             </Form>
           </div>
@@ -104,7 +104,7 @@ export default function Voters({ loaderData, actionData }: Route.ComponentProps)
 
       {!view.rules.voter_list_editable && (
         <div className="mb-4">
-          <FormMessage tone="ok">The list locked when accreditation opened.</FormMessage>
+          <FormMessage tone="ok">Voters have started checking in, so this list can't be changed.</FormMessage>
         </div>
       )}
       {actionData && 'error' in actionData && (
@@ -157,7 +157,7 @@ export default function Voters({ loaderData, actionData }: Route.ComponentProps)
               {voters.items.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-5 py-6 text-muted">
-                    {params.get('q') ? 'No voters match.' : 'Nobody is on the list yet.'}
+                    {params.get('q') ? 'No voters found.' : 'Nobody is on the list yet.'}
                   </td>
                 </tr>
               )}

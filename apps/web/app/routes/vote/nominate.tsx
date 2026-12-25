@@ -12,7 +12,7 @@ import {
   VoterNotice,
   VoterScreen,
 } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import { initials } from '../../lib/format';
 import { longDate } from '../../lib/voter';
 import type { Route } from './+types/nominate';
@@ -23,31 +23,33 @@ type Match = Schemas['NomineeMatches']['items'][number];
 
 const SEARCH_DELAY_MS = 250;
 
+const confirmPath = (electionId: string) =>
+  `/vote/${electionId}?for=nominate&next=${encodeURIComponent(`/vote/${electionId}/nominate`)}`;
+
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const election = await api
     .GET('/public/elections/{election}', {
       params: { path: { election: params.election } },
     })
-    .then((result) => expectData(result));
+    .then((result) => expectPublic(result));
   const result = await api.GET('/public/elections/{election}/nomination-form', {
     params: { path: { election: params.election } },
   });
   if (result.response.status === 401) {
-    const next = encodeURIComponent(`/vote/${params.election}/nominate`);
-    throw redirect(`/vote/${params.election}?for=nominate&next=${next}`);
+    throw redirect(confirmPath(params.election));
   }
   if (result.response.status === 403) {
     return { election, form: null, closed: errorMessage(result.error) };
   }
 
-  return { election, form: expectData(result), closed: null };
+  return { election, form: expectPublic(result), closed: null };
 }
 
 export async function clientAction({ params, request }: Route.ClientActionArgs) {
   const form = await request.formData();
   const field = (name: string) => String(form.get(name) ?? '').trim();
 
-  const { data, error } = await api.POST('/public/elections/{election}/nominations', {
+  const { data, error, response } = await api.POST('/public/elections/{election}/nominations', {
     params: { path: { election: params.election } },
     body: {
       office_id: field('office_id'),
@@ -57,6 +59,9 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
       ...(field('turnstile_token') ? { turnstile_token: field('turnstile_token') } : {}),
     },
   });
+  if (response.status === 401) {
+    return redirect(confirmPath(params.election));
+  }
   if (!data) {
     return { error: errorMessage(error) };
   }
@@ -144,7 +149,7 @@ function NomineePicker({ electionId, takeToken }: { electionId: string; takeToke
   const { matches, searching } = useNomineeSearch(electionId, picked ? '' : query, takeToken);
 
   return (
-    <VoterField label="Nominee">
+    <VoterField label="Who are you nominating?">
       <input type="hidden" name="nominee_member_id" value={picked?.member_id ?? ''} />
       <input
         value={picked ? picked.full_name : query}
@@ -159,7 +164,7 @@ function NomineePicker({ electionId, takeToken }: { electionId: string; takeToke
       {searching && (
         <span role="status" className="flex items-center gap-2 text-xs font-normal text-muted">
           <Spinner className="size-3" />
-          Searching the voter list…
+          Looking…
         </span>
       )}
       {!picked && matches.length > 0 && (
@@ -236,11 +241,11 @@ export default function Nominate({ loaderData, actionData }: Route.ComponentProp
           <OfficeChips offices={form.offices} />
           <NomineePicker electionId={election.id} takeToken={takeToken} />
           {!form.nominator && (
-            <VoterField label="Your name" hint="Shown to organizers and the nominee">
+            <VoterField label="Your name" hint="The organizers and the person you nominate will see this">
               <input name="nominator_name" required autoComplete="name" className={inputClass} />
             </VoterField>
           )}
-          <VoterField label="Why this person?" hint="Shown to organizers and the nominee">
+          <VoterField label="Why this person?" hint="The organizers and the person you nominate will see this">
             <textarea name="reason" required minLength={3} maxLength={2000} className={textareaClass} />
           </VoterField>
           {needsToken && <HumanCheck key={`${round}-${retry}`} onToken={setToken} />}
@@ -248,12 +253,12 @@ export default function Nominate({ loaderData, actionData }: Route.ComponentProp
           <p className="text-[13px] leading-relaxed text-muted">
             Next,{' '}
             {seconders > 0
-              ? `${seconders} other ${seconders === 1 ? 'voter' : 'voters'} must second this nomination using the link you'll get, and `
+              ? `${seconders} other ${seconders === 1 ? 'voter needs' : 'voters need'} to back it, using a link we'll give you, and `
               : ''}
-            the nominee must accept.
+            the person you nominate has to say yes.
           </p>
           <Button type="submit" disabled={submitting} className={bigButtonClass}>
-            {submitting ? 'Sending…' : 'Submit nomination'}
+            {submitting ? 'Sending…' : 'Send nomination'}
           </Button>
         </Form>
       )}

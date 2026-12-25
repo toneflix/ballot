@@ -129,7 +129,7 @@ export default function MockControls({ loaderData, actionData }: Route.Component
       <Card className="p-6">
         <h2 className="text-sm font-semibold">Delete this mock election</h2>
         <p className="mt-1 mb-4 text-[13px] text-muted">
-          Removes its ballots, simulated voters and results. This cannot be undone.
+          This removes its ballots, simulated voters and results. You can't undo it.
         </p>
         <Form method="post">
           <Button name="intent" value="delete" variant="danger" disabled={busy}>

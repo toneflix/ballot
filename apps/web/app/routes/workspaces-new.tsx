@@ -11,11 +11,11 @@ export const meta: Route.MetaFunction = () => [{ title: 'New workspace · Tonefl
 
 export async function clientLoader() {
   const [me, regions] = await Promise.all([
-    api.GET('/me').then((result) => expectData(result, '/sign-in')),
+    api.GET('/me').then(expectData),
     api.GET('/reference/phone-regions').then(expectData),
   ]);
   if (!me.permissions.includes('create_workspace')) {
-    throw redirect('/');
+    throw redirect('/workspaces');
   }
 
   return { regions: regions.regions };
@@ -43,12 +43,12 @@ export default function NewWorkspace({ loaderData, actionData }: Route.Component
 
   return (
     <AuthCard title="New workspace">
-      <p className="mt-2 text-sm text-muted">An organization or country that runs its own elections.</p>
+      <p className="mt-2 text-sm text-muted">A home for one group and all its elections.</p>
       <Form method="post" className="mt-6 flex flex-col gap-4">
         <Field label="Name">
           <TextInput name="name" required maxLength={120} placeholder="OCHS2010 Alumni" />
         </Field>
-        <Field label="Address" hint="Lowercase letters, digits and hyphens.">
+        <Field label="Address" hint="This goes in your links. Use lowercase letters, numbers and hyphens.">
           <TextInput name="slug" required pattern="[a-z0-9][a-z0-9-]{1,46}[a-z0-9]" placeholder="ochs2010-alumni" />
         </Field>
         <div className="grid grid-cols-2 gap-3">
@@ -69,7 +69,7 @@ export default function NewWorkspace({ loaderData, actionData }: Route.Component
           Create workspace
         </Button>
         {actionData?.error && <FormMessage>{actionData.error}</FormMessage>}
-        <Link to="/" className="text-center text-[13px] text-muted hover:text-ink">
+        <Link to="/workspaces" className="text-center text-[13px] text-muted hover:text-ink">
           Cancel
         </Link>
       </Form>

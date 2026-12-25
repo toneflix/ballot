@@ -195,11 +195,11 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
       <div>
         {!view.rules.ballot_editable && (
           <div className="mb-4">
-            <FormMessage tone="ok">Voting has opened, so the ballot is frozen.</FormMessage>
+            <FormMessage tone="ok">Voting has started, so the ballot can't be changed.</FormMessage>
           </div>
         )}
         {offices.length === 0 && !editable ? (
-          <EmptyState title="No offices yet">Offices and their candidates appear here.</EmptyState>
+          <EmptyState title="No offices yet">Offices and candidates show up here.</EmptyState>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {offices.map((office) => (
@@ -225,7 +225,7 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
                 <TextInput name="seats" type="number" min={1} max={10} defaultValue={1} />
               </Field>
               <div className="pb-2.5">
-                <Checkbox name="allow_abstain" label="Allow abstain" defaultChecked />
+                <Checkbox name="allow_abstain" label="Let voters abstain" defaultChecked />
               </div>
               <Button type="submit" disabled={busy}>
                 Add office

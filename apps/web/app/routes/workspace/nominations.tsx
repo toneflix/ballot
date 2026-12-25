@@ -18,8 +18,8 @@ type Settings = NonNullable<Schemas['NominationSettingsView']['settings']>;
 type Nomination = Schemas['Nomination'];
 
 const WHO_LABELS: Record<Settings['who'], string> = {
-  listed_voters: 'Listed voters, confirmed by code',
-  accredited_voters: 'Accredited voters only',
+  listed_voters: 'Anyone on the voter list',
+  accredited_voters: "Only voters who've checked in",
   anyone: 'Anyone with the link',
 };
 
@@ -215,7 +215,7 @@ function Board({
             <tr>
               <th className="px-5 py-2.5 font-normal">Nominee</th>
               <th className="px-3 py-2.5 font-normal">Nominated by</th>
-              <th className="px-3 py-2.5 font-normal">Seconders</th>
+              <th className="px-3 py-2.5 font-normal">Backers</th>
               <th className="px-5 py-2.5 font-normal">Status</th>
             </tr>
           </thead>
@@ -303,7 +303,7 @@ function Rules({ settings, locked }: { settings: Settings | null; locked: boolea
             </select>
           </label>
           <label className="mt-3 flex items-center justify-between py-2 text-sm">
-            Seconders needed
+            People needed to back a nomination
             <input
               type="number"
               name="seconders_required"
@@ -314,7 +314,7 @@ function Rules({ settings, locked }: { settings: Settings | null; locked: boolea
             />
           </label>
           <label className="flex items-center justify-between py-2 text-sm">
-            Nominations per person per office
+            Nominations each person can make per office
             <input
               type="number"
               name="per_person_per_office"
@@ -324,9 +324,17 @@ function Rules({ settings, locked }: { settings: Settings | null; locked: boolea
               className={numberClass}
             />
           </label>
-          <Toggle name="allow_self" label="Allow self-nomination" defaultChecked={settings?.allow_self ?? false} />
-          <Toggle name="must_accept" label="Nominee must accept" defaultChecked disabled />
-          <Toggle name="show_public" label="Show nominees publicly" defaultChecked={settings?.show_public ?? false} />
+          <Toggle
+            name="allow_self"
+            label="People can nominate themselves"
+            defaultChecked={settings?.allow_self ?? false}
+          />
+          <Toggle name="must_accept" label="Nominees have to say yes" defaultChecked disabled />
+          <Toggle
+            name="show_public"
+            label="Everyone can see the nominees"
+            defaultChecked={settings?.show_public ?? false}
+          />
           <div className="mt-2 grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5 text-xs text-muted">
               Opens
@@ -348,7 +356,7 @@ function Rules({ settings, locked }: { settings: Settings | null; locked: boolea
             </label>
           </div>
           <p className="mt-4 text-xs leading-relaxed text-muted">
-            Approved nominees become candidates when nominations close.
+            When nominations close, the people you approve become candidates.
           </p>
           {!locked && (
             <Button type="submit" variant="soft" disabled={submitting} className="mt-4">
@@ -379,7 +387,7 @@ function CloseNominations() {
       <Button type="button" variant="soft" onClick={() => setConfirming(false)}>
         Keep open
       </Button>
-      <Button type="submit">Close and add approved nominees</Button>
+      <Button type="submit">Close and add them to the ballot</Button>
     </Form>
   );
 }
@@ -442,7 +450,7 @@ export default function Nominations({ loaderData, actionData }: Route.ComponentP
       {summary && (
         <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Stat label="Nominations" value={summary.total} />
-          <Stat label="Waiting on seconders or nominee" value={summary.waiting} />
+          <Stat label="Waiting on other people" value={summary.waiting} />
           <Stat label="Ready for your review" value={summary.ready} tone="accent" />
           <Stat label="Approved" value={summary.approved} />
         </div>
@@ -452,7 +460,7 @@ export default function Nominations({ loaderData, actionData }: Route.ComponentP
           <Board summary={summary} page={page} office={office} />
         ) : (
           <Card className="p-6 text-sm text-muted">
-            Nominations are not set up for this election. Choose the rules to open them.
+            Nominations aren't open yet. Set the rules below to get started.
           </Card>
         )}
         <Rules settings={settings} locked={closed} />

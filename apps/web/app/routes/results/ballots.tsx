@@ -56,14 +56,13 @@ function VerifyPanel({ electionId, publicKey }: { electionId: string; publicKey:
     <Card className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold">Verify the result yourself</h2>
+          <h2 className="text-sm font-semibold">Count it yourself</h2>
           <p className="mt-1 max-w-xl text-[13px] text-muted">
-            Downloads every ballot, receipt and commitment and rechecks them on this device, with the same code the
-            server uses. Nothing is sent back.
+            Your browser downloads every ballot and counts them again, right here on your device.
           </p>
         </div>
         <Button onClick={run} pending={outcome === 'running'}>
-          {outcome === 'running' ? 'Checking…' : 'Verify in my browser'}
+          {outcome === 'running' ? 'Checking…' : 'Count the votes'}
         </Button>
       </div>
       {outcome !== 'idle' && (
@@ -88,7 +87,7 @@ function VerifyPanel({ electionId, publicKey }: { electionId: string; publicKey:
       {outcome === 'passed' && (
         <p className="mt-3">
           <Badge tone="accent" dot>
-            Everything checks out
+            It all adds up
           </Badge>
         </p>
       )}
@@ -104,8 +103,8 @@ export default function BallotLog() {
 
   if (!page) {
     return (
-      <EmptyState title="The ballot log is published at close">
-        Once voting closes, every ballot appears here with its hash, without anything about who cast it.
+      <EmptyState title="You can see the ballots when voting ends">
+        Every ballot will be listed here, with no names on them.
       </EmptyState>
     );
   }
@@ -122,22 +121,22 @@ export default function BallotLog() {
       <VerifyPanel electionId={overview.election.id} publicKey={overview.public_key} />
       <Card className="overflow-hidden">
         <header className="px-5 pt-5 pb-3">
-          <h2 className="text-sm font-semibold">Toneflix Ballot log</h2>
+          <h2 className="text-sm font-semibold">Every ballot</h2>
           <p className="mt-1 text-[13px] text-muted">
-            In random id order. No ballot carries a voter, a time or a receipt.
+            They're in random order, with no names or times, so nobody can tell whose is whose.
           </p>
         </header>
         <div className="overflow-x-auto">
           <table className="w-full min-w-160 text-left text-[13px]">
             <thead className="text-[11px] text-muted">
               <tr>
-                <th className="px-5 py-2.5 font-medium">Toneflix Ballot</th>
+                <th className="px-5 py-2.5 font-medium">Ballot</th>
                 {offices.map((office) => (
                   <th key={office.id} className="px-5 py-2.5 font-medium">
                     {office.title}
                   </th>
                 ))}
-                <th className="px-5 py-2.5 font-medium">Leaf hash</th>
+                <th className="px-5 py-2.5 font-medium">Fingerprint</th>
               </tr>
             </thead>
             <tbody>

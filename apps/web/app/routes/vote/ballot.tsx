@@ -4,7 +4,7 @@ import { redirect, useFetcher } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { ChoiceRow } from '../../components/voter/choice-row';
 import { bigButtonClass, VoterNotice, VoterScreen } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import { voterJourney } from '../../lib/voter';
 import type { Route } from './+types/ballot';
 
@@ -23,7 +23,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     throw redirect(`/vote/${params.election}`);
   }
 
-  return expectData(result);
+  return expectPublic(result);
 }
 
 export async function clientAction({ params, request }: Route.ClientActionArgs) {
@@ -118,12 +118,10 @@ export default function Ballot({ loaderData }: Route.ComponentProps) {
       <VoterScreen
         workspace={election.workspace.name}
         mock={election.mock}
-        title="You have already voted"
+        title="You've already voted"
         subtitle={election.title}
       >
-        <VoterNotice tone="accent">
-          Your ballot is in the box. Each voter can vote once, and a cast ballot can't be changed.
-        </VoterNotice>
+        <VoterNotice tone="accent">Your vote is in, and it can't be changed. Thanks for taking part.</VoterNotice>
       </VoterScreen>
     );
   }
@@ -133,10 +131,10 @@ export default function Ballot({ loaderData }: Route.ComponentProps) {
       <VoterScreen
         workspace={election.workspace.name}
         mock={election.mock}
-        title="Voting is not open"
+        title="Voting isn't open yet"
         subtitle={election.title}
       >
-        <VoterNotice>The ballot opens when voting starts. You're confirmed, so come back then.</VoterNotice>
+        <VoterNotice>You're all set. Come back when voting starts.</VoterNotice>
       </VoterScreen>
     );
   }
@@ -162,19 +160,19 @@ export default function Ballot({ loaderData }: Route.ComponentProps) {
             Change
           </Button>
           <Button onClick={submit} pending={sending} className="h-13 flex-1 rounded-2xl text-[15px]">
-            {sending ? 'Casting…' : 'Cast my ballot'}
+            {sending ? 'Casting…' : 'Cast my vote'}
           </Button>
         </div>
       ) : (
         <>
           <div className="mb-3 flex items-center justify-between text-xs font-semibold">
             <span>
-              {chosen} of {offices.length} offices chosen
+              {chosen} of {offices.length} done
             </span>
             <Progress offices={offices} picks={picks} />
           </div>
           <Button onClick={() => setReviewing(true)} disabled={!complete} className={bigButtonClass}>
-            Review and submit
+            Check my choices
           </Button>
         </>
       )}
@@ -186,11 +184,11 @@ export default function Ballot({ loaderData }: Route.ComponentProps) {
       workspace={election.workspace.name}
       mock={election.mock}
       step="Step 3 of 3"
-      title={reviewing ? 'Check your choices' : 'Your ballot'}
+      title={reviewing ? 'Happy with these?' : 'Your ballot'}
       subtitle={
         reviewing
-          ? 'Once you cast it, your ballot is final and stored without your name.'
-          : `${election.title}. Pick one per office${offices.some((office) => office.allow_abstain) ? ' or abstain' : ''}. Once you submit, it's final.`
+          ? "You can't change your vote after this. Your name isn't kept with it."
+          : `${election.title}. Pick one person for each office${offices.some((office) => office.allow_abstain) ? ', or abstain' : ''}.`
       }
     >
       {reviewing ? (

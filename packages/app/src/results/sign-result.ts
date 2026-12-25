@@ -35,17 +35,17 @@ export class SignResult {
 
     const { election } = found;
     if ((election.status !== 'closed' && election.status !== 'published') || found.finalSequence === null) {
-      throw new InvalidInputError('The result can be signed once voting has closed and the final count is in.');
+      throw new InvalidInputError('The result can be signed once voting has closed and the final result is in.');
     }
 
     const { latest } = await this.ledger.snapshot(election.id);
     if (!latest?.commitment.isFinal || !this.crypto.verify(latest, this.crypto.publicKey(election.id))) {
       throw new InvalidInputError(
-        'The final commitment does not verify. Do not sign; report this to the system admin.',
+        "Something is wrong with the final result. Don't sign it, and tell the system admin.",
       );
     }
     if (latest.commitment.ballotRoot !== ballotRoot) {
-      throw new InvalidInputError('The final count changed since you reviewed it. Reload and check it again.');
+      throw new InvalidInputError('The final result changed since you reviewed it. Reload and check it again.');
     }
 
     const now = this.clock.now().toISOString();

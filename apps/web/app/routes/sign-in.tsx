@@ -3,6 +3,7 @@ import { AuthCard, Notice } from '../components/ui/auth-card';
 
 import { Button } from '../components/ui/button';
 import { api } from '../lib/api';
+import { signInReturn } from '../lib/sign-in-return';
 import type { Route } from './+types/sign-in';
 
 export const meta: Route.MetaFunction = () => [{ title: 'Sign in · Toneflix Ballot' }];
@@ -12,6 +13,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   const { response } = await api.POST('/auth/sign-in-links', {
     body: { email },
   });
+  signInReturn.remember(new URL(request.url).searchParams.get('next'));
 
   return { sent: response.status === 202, invalid: response.status === 422 };
 }
@@ -24,10 +26,10 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
     return (
       <AuthCard title="Check your email">
         <p className="mt-2 text-sm text-muted">
-          If that address belongs to an admin, a sign-in link is on its way. It works once and expires soon.
+          If you have an account, your sign-in link is on its way. Use it soon, because it doesn't last long.
         </p>
         <Link
-          to="/sign-in"
+          to={{ search: params.toString() }}
           reloadDocument
           className="mt-6 inline-block text-sm font-medium text-accent-strong hover:underline"
         >
@@ -39,11 +41,13 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
 
   return (
     <AuthCard title="Sign in to Toneflix Ballot">
-      <p className="mt-2 text-sm text-muted">For workspace admins, umpires and election officers.</p>
-      {params.has('expired') && <Notice tone="warn">Your session ended. Sign in again to continue.</Notice>}
-      {actionData?.invalid && <Notice tone="warn">Enter a valid email address.</Notice>}
+      <p className="mt-2 text-sm text-muted">
+        This is for the people running an election. To vote, use the link your organizers sent you.
+      </p>
+      {params.has('next') && <Notice tone="warn">Sign in and we'll take you back to that page.</Notice>}
+      {actionData?.invalid && <Notice tone="warn">That email doesn't look right. Check it and try again.</Notice>}
       {actionData && !actionData.sent && !actionData.invalid && (
-        <Notice tone="warn">We could not send a link right now. Try again in a moment.</Notice>
+        <Notice tone="warn">We couldn't send your link. Try again in a moment.</Notice>
       )}
       <Form method="post" className="mt-6 flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-[13px] font-medium">

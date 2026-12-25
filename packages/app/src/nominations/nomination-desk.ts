@@ -197,7 +197,7 @@ export class NominationDesk {
     await this.elections.require(user, electionId, 'edit_ballot');
     const settings = await this.mustHaveSettings(election.id);
     if (election.status !== 'draft' && election.status !== 'nomination') {
-      throw new InvalidInputError('Candidates can only be added before accreditation starts.');
+      throw new InvalidInputError('Add candidates before voters start checking in.');
     }
 
     if (!settings.closedAt) {
