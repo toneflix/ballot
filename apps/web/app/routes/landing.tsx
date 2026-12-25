@@ -7,11 +7,11 @@ import { Logo } from '../components/ui/logo';
 import type { Route } from './+types/landing';
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Toneflix Ballot · Elections that don't end in an argument" },
+  { title: 'Toneflix Ballot · Secure elections everyone can trust' },
   {
     name: 'description',
     content:
-      'Online voting for alumni groups, associations and clubs. Your vote stays secret, and everyone can trust the result.',
+      'Online voting for alumni groups, associations and clubs. Your vote stays secret, and anyone can check the count.',
   },
 ];
 
@@ -55,11 +55,11 @@ function Hero() {
     <div className={`${CONTAINER} grid items-center gap-14 pt-8 pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-14 lg:pb-28`}>
       <div>
         <h1 className="text-[42px] leading-[1.05] font-semibold tracking-tight text-balance md:text-[64px]">
-          Elections that don't end in an argument.
+          Secure elections everyone can trust.
         </h1>
         <p className="mt-6 mb-10 max-w-lg text-lg leading-relaxed text-graphite-300">
-          Toneflix Ballot is online voting for alumni groups, associations and clubs. Your vote stays secret, and
-          everyone can trust the result.
+          Toneflix Ballot is online voting for alumni groups, associations and clubs. Your vote stays secret, and anyone
+          can check the count.
         </p>
         <ElectionFinder />
       </div>
