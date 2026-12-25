@@ -48,6 +48,20 @@ export class D1OfficeRepository implements OfficeRepository {
     return row?.total ?? 0;
   }
 
+  async titlesWithoutCandidates(electionId: string, limit: number): Promise<string[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT o.title FROM offices o
+          WHERE o.election_id = ?1 AND NOT EXISTS (SELECT 1 FROM candidates c WHERE c.office_id = o.id)
+          ORDER BY o.position, o.id
+          LIMIT ?2`,
+      )
+      .bind(electionId, limit)
+      .all<{ title: string }>();
+
+    return results.map((row) => row.title);
+  }
+
   async create(office: Office): Promise<void> {
     await this.db
       .prepare(

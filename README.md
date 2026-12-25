@@ -79,5 +79,6 @@ dashboard fields, every variable and secret, and how resources and migrations ar
 - `NOTIFICATIONS_MODE=queue` sends through the notifications queue with retries; `inline` sends during the request.
 - Voter pages use Cloudflare Turnstile. Set `TURNSTILE_SECRET_KEY` on the API and build the app with
   `VITE_TURNSTILE_SITE_KEY`. Outside development and test the API refuses code requests without a valid token.
+- `node scripts/screenshots-stages.mjs <folder>` captures the stage controls on the election page.
 - `node scripts/voting-screenshots.mjs <folder>` captures the voter, umpire and nominations screens with sample
   data in its own local state.

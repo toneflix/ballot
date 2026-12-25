@@ -6,6 +6,8 @@ export interface OfficeRepository {
   /** Offices in ballot order. Elections hold at most `limit` offices, so this is never cut short. */
   listForElection(electionId: string, limit: number): Promise<Office[]>;
   countForElection(electionId: string): Promise<number>;
+  /** Titles of offices nobody stands for, in ballot order, up to `limit`. */
+  titlesWithoutCandidates(electionId: string, limit: number): Promise<string[]>;
   create(office: Office): Promise<void>;
   update(office: Office): Promise<void>;
   /** Removes the office and its candidates. */

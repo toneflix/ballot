@@ -39,6 +39,16 @@ Admins sign in with a one-time email link (15 minutes, 3 per hour). Opening the 
 mail scanners cannot use it up. The API sets an HttpOnly, `SameSite=Strict` session cookie; non-browser clients
 send the same token as a bearer header. Every sign-in and sign-out is a hash-chained audit event.
 
+## Election stages
+
+- An election moves forward through draft, nominations, accreditation and voting. Managers with
+  `open_close_election` open each stage from the election page and may skip one. It never moves back.
+- `StageChecks` decides what a stage still needs. Accreditation needs a voter list and closed nominations, if they
+  were set up. Voting also needs a candidate for every office, two umpires and a closing time still ahead.
+- The five-minute cron opens voting at the election's opening time when it has left draft and passes the same
+  checks. An election that isn't ready is looked at again on the next run. Drafts are never opened by the cron.
+- `ElectionStageMover` makes every move, by hand or on schedule, and writes one audit event for each.
+
 ## Results and verification
 
 - Each ballot is a leaf: `sha256("ballot-leaf\n" + canonical JSON {id, choices})`. Receipts (`XXXX-XXXX-XXXX`,

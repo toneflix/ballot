@@ -10,7 +10,7 @@ const app = createWorkerApp(buildServices);
 /** The triggers in wrangler.jsonc. */
 const CRONS = {
   purge: '17 3 * * *',
-  results: '*/5 * * * *',
+  elections: '*/5 * * * *',
 };
 
 export default {
@@ -20,12 +20,13 @@ export default {
     const services = buildServices(env);
 
     switch (controller.cron) {
-      case CRONS.results: {
+      case CRONS.elections: {
+        const opened = await services.scheduledOpening.openDue(new Date());
         const closed = await services.scheduledResults.closeDue(new Date());
         const committed = await services.scheduledResults.commitOpen();
         const cleaned = await services.cleanStorage.execute();
         console.log(
-          `Closed ${closed} elections and signed ${committed} interim commitments. Cleaned up ${cleaned} stored items.`,
+          `Opened ${opened} elections, closed ${closed} and signed ${committed} interim commitments. Cleaned up ${cleaned} stored items.`,
         );
         break;
       }

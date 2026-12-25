@@ -1101,6 +1101,87 @@
           "election"
         ]
       },
+      "StagesAhead": {
+        "type": "object",
+        "properties": {
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "$ref": "#/components/schemas/ElectionStage"
+                },
+                "blockers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "enum": [
+                          "nominations_not_set_up",
+                          "nominations_closed",
+                          "nominations_not_closed",
+                          "no_voters",
+                          "no_offices",
+                          "offices_without_candidates",
+                          "too_few_umpires",
+                          "closing_time_passed"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "stage",
+                "blockers"
+              ]
+            }
+          }
+        },
+        "required": [
+          "stages"
+        ]
+      },
+      "ElectionStage": {
+        "type": "string",
+        "enum": [
+          "nomination",
+          "accreditation",
+          "open"
+        ]
+      },
+      "StageOpened": {
+        "type": "object",
+        "properties": {
+          "election": {
+            "$ref": "#/components/schemas/ElectionSummary"
+          }
+        },
+        "required": [
+          "election"
+        ]
+      },
+      "OpenStage": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/ElectionStage"
+          }
+        },
+        "required": [
+          "stage"
+        ]
+      },
       "Ballot": {
         "type": "object",
         "properties": {
@@ -6009,6 +6090,171 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ElectionUpdated"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in without access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Clashes with existing data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/elections/{election}/stages": {
+      "get": {
+        "tags": [
+          "Elections"
+        ],
+        "summary": "The stages still ahead and what each one needs before it can open",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The later stages, in order. Empty once voting has opened.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagesAhead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in without access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Elections"
+        ],
+        "summary": "Open nominations, accreditation or voting",
+        "description": "Elections only move forward. Voting also opens by itself at the election’s opening time once the election has left draft and nothing blocks it. Opening voting early moves the opening time to now.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Election id."
+            },
+            "required": true,
+            "description": "Election id.",
+            "name": "election",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenStage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The election.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageOpened"
                 }
               }
             }
