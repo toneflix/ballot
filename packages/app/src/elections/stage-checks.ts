@@ -100,7 +100,7 @@ export class StageChecks {
     ]);
 
     if (offices === 0) {
-      blockers.push({ code: 'no_offices', message: 'Add at least one position to the ballot.' });
+      blockers.push({ code: 'no_offices', message: 'Add at least one office to the ballot.' });
     }
     if (empty.length > 0) {
       blockers.push({
