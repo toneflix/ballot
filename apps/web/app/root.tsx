@@ -7,6 +7,12 @@ import { AuthCard } from './components/ui/auth-card';
 import { NavigationProgress } from './components/ui/navigation-progress';
 import { OpeningScreen } from './components/ui/opening-screen';
 
+export const links: Route.LinksFunction = () => [
+  { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+  { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' },
+  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+];
+
 export const meta: Route.MetaFunction = () => [
   { title: 'Toneflix Ballot' },
   {
