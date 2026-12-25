@@ -54,7 +54,7 @@ export class ElectionCloser {
       throw new ConflictError("The totals don't match the ballots, so nothing was signed. Tell the system admin.");
     }
     if (outcome.status !== 'signed') {
-      throw new ConflictError("The final count wasn't signed. Try again.");
+      throw new ConflictError("The final result wasn't signed. Try again.");
     }
 
     const final = outcome.signed;

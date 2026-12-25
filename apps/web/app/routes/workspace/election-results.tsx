@@ -150,14 +150,14 @@ export default function ElectionResults({ loaderData, actionData, params }: Rout
                   <Form method="post" className="mt-4">
                     <input type="hidden" name="ballot_root" value={final.commitment.ballot_root ?? ''} />
                     <Button name="intent" value="sign" disabled={busy}>
-                      Sign the final count
+                      Sign the final result
                     </Button>
                   </Form>
                 )}
               </>
             ) : (
               <p className="mt-1 text-[13px] text-muted">
-                You can do this once voting closes and the final count is in.
+                You can do this once voting closes and the final result is in.
                 {isUmpire ? ' You sign as an umpire.' : ' Only umpires sign.'}
               </p>
             )}

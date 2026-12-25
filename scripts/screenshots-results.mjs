@@ -110,7 +110,7 @@ try {
     await desktop.signIn(servers, umpire);
     await desktop.visit(`/w/${WORKSPACE}/elections/${EXCO}/results`);
     await desktop.shot(umpire.startsWith('umpire1') ? 'election-results-umpire' : 'election-results-second-umpire');
-    await desktop.page.getByRole('button', { name: 'Sign the final count' }).click();
+    await desktop.page.getByRole('button', { name: 'Sign the final result' }).click();
     await desktop.page.waitForLoadState('networkidle');
     await sleep(500);
   }

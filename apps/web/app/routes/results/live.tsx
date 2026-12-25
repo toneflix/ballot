@@ -34,7 +34,7 @@ function CommitmentCard({ latest, base }: { latest: Schemas['SignedCommitment'] 
 
   return (
     <Card className="p-5">
-      <h2 className="text-sm font-semibold">{commitment?.is_final ? 'Final count, signed' : 'Latest signed count'}</h2>
+      <h2 className="text-sm font-semibold">{commitment?.is_final ? 'Final result, signed' : 'Latest signed count'}</h2>
       <p className="mt-1 text-[13px] text-muted">
         We sign the count every few minutes, so nobody can quietly change it later.
       </p>
