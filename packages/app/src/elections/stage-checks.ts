@@ -1,7 +1,8 @@
+import type { AccessControl } from '../access/access-control';
 import type { NominationSettingsRepository } from '../nominations/ports';
 import type { VoterListRepository } from '../registry/ports';
 import type { Election, ElectionStatus } from '../shared/entities';
-import type { Clock, RoleAssignmentRepository } from '../shared/ports';
+import type { Clock } from '../shared/ports';
 import { BallotLimits } from './ballot-limits';
 import type { OfficeRepository } from './ports';
 
@@ -34,7 +35,7 @@ export class StageChecks {
   constructor(
     private readonly offices: OfficeRepository,
     private readonly voters: VoterListRepository,
-    private readonly assignments: RoleAssignmentRepository,
+    private readonly access: AccessControl,
     private readonly nominations: NominationSettingsRepository,
     private readonly clock: Clock,
     private readonly minUmpires: number,
@@ -96,7 +97,7 @@ export class StageChecks {
       this.forAccreditation(election),
       this.offices.countForElection(election.id),
       this.offices.titlesWithoutCandidates(election.id, BallotLimits.MAX_OFFICES),
-      this.assignments.countAt('umpire', election.id),
+      this.access.countHoldersOn(election.id, 'sign_result'),
     ]);
 
     if (offices === 0) {

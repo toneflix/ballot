@@ -176,7 +176,7 @@ export function buildServices(env: Bindings): Services {
   const stageChecks = new StageChecks(
     offices,
     voters,
-    assignments,
+    access,
     new D1NominationSettingsRepository(env.DB),
     clock,
     domainCore().minUmpires(),
