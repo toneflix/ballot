@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="box" gradientUnits="userSpaceOnUse" x1="48" y1="91" x2="48" y2="30">
+      <stop stop-color="#00AFFF"/>
+      <stop offset="1" stop-color="#00EAFF"/>
+    </linearGradient>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="32" y1="56" x2="64" y2="5">
+      <stop stop-color="#00AFFF"/>
+      <stop offset="1" stop-color="#00EAFF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#box)" d="M10 40H27V51H24A5 5 0 0 0 24 61H72A5 5 0 0 0 72 51H69V40H86V58C86 79 72 91 48 91H10Z"/>
+  <path fill="url(#paper)" d="M32 56V30C32 14 43 5 64 5V56Z"/>
+</svg>
