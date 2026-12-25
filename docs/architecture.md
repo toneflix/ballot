@@ -66,7 +66,8 @@ send the same token as a bearer header. Every sign-in and sign-out is a hash-cha
   elections without the flag. Mock voters carry `members.mock_election_id`, which keeps them out of the registry and
   every other voter list. A mock can copy the offices and candidates of a real election, without photos, voters or
   settings. Public and admin pages label the election as a mock.
-- Resets go through `ResetPolicy`: the deployment must set `RESETS_ENABLED` and the user must be a super admin.
+- Resets go through `ResetPolicy`: the deployment must set `RESETS_ENABLED` and the user must hold `reset_data`, which
+  super admins do. System custom roles survive a system reset, since the people holding them do.
   `ResetSql` holds the statements for the API and for the reset on deploy. Each reset queues the ballot boxes and
   files it orphans in `storage_cleanups`, in the same transaction, and the five-minute cron empties the queue.
 
