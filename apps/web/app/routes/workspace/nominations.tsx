@@ -192,7 +192,7 @@ function Board({
     <Card className="overflow-hidden">
       <header className="px-5 pt-5 pb-4">
         <h2 className="text-base font-semibold">
-          {current?.title ?? 'Positions'}
+          {current?.title ?? 'Offices'}
           {page && ` · ${page.items.length}${page.next_cursor ? '+' : ''} nominations`}
         </h2>
         <nav className="mt-3 inline-flex flex-wrap gap-1 rounded-xl bg-canvas p-1">
@@ -235,7 +235,7 @@ function Board({
             {(!page || page.items.length === 0) && (
               <tr>
                 <td colSpan={4} className="px-5 py-8 text-center text-muted">
-                  No nominations for this position yet.
+                  No nominations for this office yet.
                 </td>
               </tr>
             )}
@@ -314,7 +314,7 @@ function Rules({ settings, locked }: { settings: Settings | null; locked: boolea
             />
           </label>
           <label className="flex items-center justify-between py-2 text-sm">
-            Nominations each person can make per position
+            Nominations each person can make per office
             <input
               type="number"
               name="per_person_per_office"

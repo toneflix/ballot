@@ -37,7 +37,7 @@ export default function ElectionLayout({ loaderData }: Route.ComponentProps) {
   const { election, permissions } = view;
   const base = `/w/${workspace.slug}/elections/${election.id}`;
   const tabs = [
-    { label: 'Ballot', to: base, end: true },
+    { label: 'Offices and candidates', to: base, end: true },
     ...(permissions.includes('view_voter_list') ? [{ label: 'Voter list', to: `${base}/voters` }] : []),
     { label: 'Roles', to: `${base}/roles` },
     ...(permissions.includes('run_nominations') ? [{ label: 'Nominations', to: `${base}/nominations` }] : []),

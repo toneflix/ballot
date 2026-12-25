@@ -17,7 +17,7 @@ const RECENT_IMPORTS = 5;
 const ELECTION_CHOICES = 50;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-export const meta: Route.MetaFunction = () => [{ title: 'Members · Toneflix Ballot' }];
+export const meta: Route.MetaFunction = () => [{ title: 'Voter registry · Toneflix Ballot' }];
 
 export async function clientLoader({ params, request }: Route.ClientLoaderArgs) {
   const view = await workspaceViews.load(params.workspace);
@@ -130,7 +130,7 @@ export default function Registry({ loaderData, actionData }: Route.ComponentProp
 
   return (
     <>
-      <PageHeader eyebrow={view.workspace.name} title="Members" />
+      <PageHeader eyebrow={view.workspace.name} title="Voter registry" />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Members" value={summary.total.toLocaleString('en')} />

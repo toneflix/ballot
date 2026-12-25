@@ -156,7 +156,7 @@ function OfficeCard({
             <input type="hidden" name="intent" value="remove_office" />
             <input type="hidden" name="id" value={office.id} />
             <PlainButton type="submit" className="text-[12px] text-muted hover:text-danger-fg">
-              Remove position
+              Remove office
             </PlainButton>
           </Form>
         </div>
@@ -184,7 +184,7 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
           </div>
         )}
         {offices.length === 0 && !editable ? (
-          <EmptyState title="No positions yet">Positions and candidates show up here.</EmptyState>
+          <EmptyState title="No offices yet">Offices and candidates show up here.</EmptyState>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {offices.map((office) => (
@@ -199,11 +199,11 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
             open={Boolean(errorFor('add_office'))}
           >
             <summary className="cursor-pointer list-none py-3 text-center text-[13px] font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-              + Add position
+              + Add office
             </summary>
             <Form method="post" className="grid gap-4 px-5 pb-5 md:grid-cols-[2fr_90px_auto_auto] md:items-end">
               <input type="hidden" name="intent" value="add_office" />
-              <Field label="Position">
+              <Field label="Office">
                 <TextInput name="title" required maxLength={120} placeholder="Treasurer" />
               </Field>
               <Field label="Seats">
@@ -213,7 +213,7 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
                 <Checkbox name="allow_abstain" label="Let voters abstain" defaultChecked />
               </div>
               <Button type="submit" disabled={busy}>
-                Add position
+                Add office
               </Button>
               {errorFor('add_office') && (
                 <div className="md:col-span-4">

@@ -507,7 +507,7 @@ function Finished({ job, workspace }: { job: Job; workspace: string }) {
           problems were left out.
         </p>
         <div className="mt-4 flex gap-4 text-[13px] font-medium text-accent-strong">
-          <Link to={`/w/${workspace}/registry`}>See your members</Link>
+          <Link to={`/w/${workspace}/registry`}>Open the voter registry</Link>
           {job.election_id && (
             <Link to={`/w/${workspace}/elections/${job.election_id}/voters`}>See the voter list</Link>
           )}
@@ -523,7 +523,7 @@ function Finished({ job, workspace }: { job: Job; workspace: string }) {
       </p>
       <p className="mt-1 text-[13px] text-muted">{job.error ?? 'Nothing was saved. Upload the file to try again.'}</p>
       <Link to={`/w/${workspace}/registry`} className="mt-4 inline-block text-[13px] font-medium text-accent-strong">
-        Back to members
+        Back to the voter registry
       </Link>
     </Card>
   );
@@ -537,7 +537,7 @@ export default function ImportJob({ loaderData, actionData, params }: Route.Comp
       <PageHeader
         eyebrow={
           <Link to={`/w/${params.workspace}/registry`} className="hover:text-ink">
-            Members
+            Voter registry
           </Link>
         }
         title={job.file_name}

@@ -92,7 +92,7 @@ export default function Elections({ loaderData, actionData }: Route.ComponentPro
       {elections.items.length === 0 ? (
         <EmptyState title="No elections yet">
           {canCreate
-            ? 'Create one, then add the positions and candidates.'
+            ? 'Create one, then add the offices and candidates.'
             : "You'll see the elections you're part of here."}
         </EmptyState>
       ) : (

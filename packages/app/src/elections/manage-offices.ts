@@ -26,7 +26,7 @@ export class ManageOffices {
     const election = await this.editor.open(user, electionId);
     const count = await this.offices.countForElection(election.id);
     if (count >= BallotLimits.MAX_OFFICES) {
-      throw new InvalidInputError(`An election can have up to ${BallotLimits.MAX_OFFICES} positions.`);
+      throw new InvalidInputError(`An election can have up to ${BallotLimits.MAX_OFFICES} offices.`);
     }
 
     const office: Office = {
@@ -65,7 +65,7 @@ export class ManageOffices {
   private async find(officeId: string): Promise<Office> {
     const office = await this.offices.findById(officeId);
     if (!office) {
-      throw new NotFoundError('Position not found.');
+      throw new NotFoundError('Office not found.');
     }
 
     return office;
@@ -74,10 +74,10 @@ export class ManageOffices {
   private clean(input: OfficeInput): OfficeInput {
     const title = input.title.trim().replace(/\s+/g, ' ');
     if (!title || title.length > BallotLimits.MAX_TITLE_LENGTH) {
-      throw new InvalidInputError(`Give the position a name of up to ${BallotLimits.MAX_TITLE_LENGTH} characters.`);
+      throw new InvalidInputError(`Give the office a name of up to ${BallotLimits.MAX_TITLE_LENGTH} characters.`);
     }
     if (!Number.isInteger(input.seats) || input.seats < 1 || input.seats > BallotLimits.MAX_SEATS) {
-      throw new InvalidInputError(`A position has between 1 and ${BallotLimits.MAX_SEATS} seats.`);
+      throw new InvalidInputError(`An office has between 1 and ${BallotLimits.MAX_SEATS} seats.`);
     }
 
     return { title, seats: input.seats, allowAbstain: input.allowAbstain };

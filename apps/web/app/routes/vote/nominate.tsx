@@ -121,7 +121,7 @@ function useNomineeSearch(electionId: string, query: string, takeToken: () => st
 function OfficeChips({ offices }: { offices: { id: string; title: string }[] }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-[13px] font-semibold">Position</legend>
+      <legend className="mb-2 text-[13px] font-semibold">Office</legend>
       <div className="flex flex-wrap gap-2">
         {offices.map((office, index) => (
           <label key={office.id} className="cursor-pointer">

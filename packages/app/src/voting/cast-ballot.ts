@@ -16,11 +16,11 @@ export interface VoterBallot {
 }
 
 const BALLOT_ERRORS: Record<string, string> = {
-  missing_office: 'Pick someone or abstain for every position.',
-  duplicate_office: 'Pick only once for each position.',
+  missing_office: 'Pick someone or abstain for every office.',
+  duplicate_office: 'Pick only once for each office.',
   unknown_office: 'This ballot has changed. Reload and try again.',
   unknown_candidate: 'This ballot has changed. Reload and try again.',
-  abstain_not_allowed: 'You have to pick someone for one of the positions.',
+  abstain_not_allowed: 'You have to pick someone for one of the offices.',
 };
 
 /**

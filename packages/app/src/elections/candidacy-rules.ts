@@ -31,10 +31,10 @@ export class CandidacyRules {
 
     const office = await this.offices.findById(officeId);
     if (!office || office.electionId !== election.id) {
-      throw new InvalidInputError("That position isn't on this ballot.");
+      throw new InvalidInputError("That office isn't on this ballot.");
     }
     if ((await this.candidates.countForOffice(office.id)) >= BallotLimits.MAX_CANDIDATES_PER_OFFICE) {
-      throw new InvalidInputError(`A position can have up to ${BallotLimits.MAX_CANDIDATES_PER_OFFICE} candidates.`);
+      throw new InvalidInputError(`An office can have up to ${BallotLimits.MAX_CANDIDATES_PER_OFFICE} candidates.`);
     }
     if (!memberId) {
       return { office, member: null };

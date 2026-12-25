@@ -107,7 +107,7 @@ export class VoterNominations {
     const office = await this.offices.findById(input.officeId);
     const nominee = await this.voters.findByMember(election.id, input.nomineeMemberId);
     if (!office || office.electionId !== election.id || !nominee) {
-      throw new NotFoundError("We can't find that person or position in this election.");
+      throw new NotFoundError("We can't find that person or office in this election.");
     }
 
     const made = nominator ? await this.nominations.countByNominator(office.id, nominator.entryId) : 0;

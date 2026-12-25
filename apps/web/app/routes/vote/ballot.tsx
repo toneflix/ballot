@@ -177,7 +177,7 @@ export default function Ballot({ loaderData }: Route.ComponentProps) {
       subtitle={
         reviewing
           ? "You can't change your vote after this. Your name isn't kept with it."
-          : `${election.title}. Pick one person for each position${offices.some((office) => office.allow_abstain) ? ', or abstain' : ''}.`
+          : `${election.title}. Pick one person for each office${offices.some((office) => office.allow_abstain) ? ', or abstain' : ''}.`
       }
     >
       {reviewing ? (
