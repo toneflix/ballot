@@ -10,6 +10,7 @@ interface ElectionRow {
   opens_at: string | null;
   closes_at: string | null;
   sample: number;
+  mock: number;
   created_at: string;
 }
 
@@ -21,6 +22,7 @@ const toElection = (row: ElectionRow): Election => ({
   opensAt: row.opens_at,
   closesAt: row.closes_at,
   sample: toBool(row.sample),
+  mock: toBool(row.mock),
   createdAt: row.created_at,
 });
 
@@ -63,8 +65,8 @@ export class D1ElectionRepository implements ElectionRepository {
   async create(election: Election): Promise<void> {
     await this.db
       .prepare(
-        `INSERT INTO elections (id, workspace_id, title, status, opens_at, closes_at, sample, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO elections (id, workspace_id, title, status, opens_at, closes_at, sample, mock, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         election.id,
@@ -74,6 +76,7 @@ export class D1ElectionRepository implements ElectionRepository {
         election.opensAt,
         election.closesAt,
         election.sample ? 1 : 0,
+        election.mock ? 1 : 0,
         election.createdAt,
       )
       .run();

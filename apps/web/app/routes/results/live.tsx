@@ -132,7 +132,8 @@ export default function LiveResults({ actionData, params }: Route.ComponentProps
       )}
       {election.status === 'published' && (
         <Notice tone="accent">
-          Official: {overview.signature_count} umpires checked the final count against its signed commitment.
+          {overview.election.mock ? 'Mock election' : 'Official'}: {overview.signature_count} umpires checked the final
+          count against its signed commitment.
         </Notice>
       )}
       <div className="grid gap-4 md:grid-cols-2">

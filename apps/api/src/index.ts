@@ -23,7 +23,10 @@ export default {
       case CRONS.results: {
         const closed = await services.scheduledResults.closeDue(new Date());
         const committed = await services.scheduledResults.commitOpen();
-        console.log(`Closed ${closed} elections and signed ${committed} interim commitments.`);
+        const cleaned = await services.cleanStorage.execute();
+        console.log(
+          `Closed ${closed} elections and signed ${committed} interim commitments. Cleaned up ${cleaned} stored items.`,
+        );
         break;
       }
       case CRONS.purge: {

@@ -11,6 +11,7 @@ export { D1ImportJobRepository } from './d1/d1-import-job-repository';
 export { D1ImportRowRepository } from './d1/d1-import-row-repository';
 export { D1MappingPresets } from './d1/d1-mapping-presets';
 export { D1MemberRepository } from './d1/d1-member-repository';
+export { D1MockElectionRepository } from './d1/d1-mock-election-repository';
 export { D1OfficeRepository } from './d1/d1-office-repository';
 export { D1RoleAssignmentRepository } from './d1/d1-role-assignment-repository';
 export { D1SessionRepository } from './d1/d1-session-repository';
@@ -40,6 +41,8 @@ export { NotifierConfig, type NotifierSettings } from './notifications/notifier-
 export { type QueuedMessage, QueuedNotifier } from './notifications/queued-notifier';
 export { ResendEmailDriver } from './notifications/resend-email-driver';
 export { R2FileStore } from './r2-file-store';
+export { CloudflareStorageCleaner } from './resets/cloudflare-storage-cleaner';
+export { D1ResetStore } from './resets/d1-reset-store';
 export { DurableBallotLedger } from './results/durable-ballot-ledger';
 export { ResultsDesk, type ResultsDeskEnv } from './results/results-desk';
 export { SystemClock } from './system-clock';
