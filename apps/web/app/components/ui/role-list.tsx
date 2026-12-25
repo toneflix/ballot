@@ -2,6 +2,7 @@ import type { Schemas } from '@ballot/api-client';
 import { Form } from 'react-router';
 import { roleLabel } from '../../lib/format';
 import { Avatar } from './avatar';
+import { PlainButton } from './button';
 import { Card } from './card';
 
 /** People and the roles they hold, each with a remove button when allowed. */
@@ -49,9 +50,9 @@ export function RoleList({
                     <Form method="post">
                       <input type="hidden" name="intent" value="revoke" />
                       <input type="hidden" name="id" value={assignment.id} />
-                      <button type="submit" className="text-[12px] font-medium text-muted hover:text-danger-fg">
+                      <PlainButton type="submit" className="text-[12px] font-medium text-muted hover:text-danger-fg">
                         Remove
-                      </button>
+                      </PlainButton>
                     </Form>
                   )}
                 </td>

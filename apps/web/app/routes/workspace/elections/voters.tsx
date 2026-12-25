@@ -1,6 +1,6 @@
 import { Form, Link, useNavigation, useSearchParams } from 'react-router';
 import { Badge } from '../../../components/ui/badge';
-import { Button } from '../../../components/ui/button';
+import { Button, PlainButton } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
 import { FormMessage, TextInput } from '../../../components/ui/form';
 import { api, expectData } from '../../../lib/api';
@@ -146,9 +146,9 @@ export default function Voters({ loaderData, actionData }: Route.ComponentProps)
                       <Form method="post">
                         <input type="hidden" name="intent" value="remove" />
                         <input type="hidden" name="id" value={voter.id} />
-                        <button type="submit" className="text-[12px] font-medium text-muted hover:text-danger-fg">
+                        <PlainButton type="submit" className="text-[12px] font-medium text-muted hover:text-danger-fg">
                           Remove
-                        </button>
+                        </PlainButton>
                       </Form>
                     )}
                   </td>

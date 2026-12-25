@@ -13,11 +13,13 @@ export function NavLinks({ base, items }: { base: string; items: NavItem[] }) {
             key={item.label}
             to={item.segment ? `${base}/${item.segment}` : base}
             end={!item.segment}
-            className={({ isActive }) =>
+            className={({ isActive, isPending }) =>
               `flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] transition-colors ${
                 isActive
                   ? 'bg-graphite-800 font-medium text-white'
-                  : 'text-graphite-400 hover:bg-graphite-900 hover:text-white'
+                  : isPending
+                    ? 'bg-graphite-900 text-white'
+                    : 'text-graphite-400 hover:bg-graphite-900 hover:text-white'
               }`
             }
           >

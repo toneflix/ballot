@@ -2,7 +2,7 @@ import type { Schemas } from '@ballot/api-client';
 import { Form, Link, useNavigation } from 'react-router';
 import { Avatar } from '../../../components/ui/avatar';
 import { Badge } from '../../../components/ui/badge';
-import { Button } from '../../../components/ui/button';
+import { Button, PlainButton } from '../../../components/ui/button';
 import { Card, CardHeader } from '../../../components/ui/card';
 import { EmptyState } from '../../../components/ui/empty-state';
 import { Checkbox, Field, FormMessage, TextInput } from '../../../components/ui/form';
@@ -126,9 +126,9 @@ function OfficeCard({
                   <Form method="post" className="mt-2">
                     <input type="hidden" name="intent" value="remove_candidate" />
                     <input type="hidden" name="id" value={candidate.id} />
-                    <button type="submit" className="text-[12px] font-medium text-danger-fg hover:underline">
+                    <PlainButton type="submit" className="text-[12px] font-medium text-danger-fg hover:underline">
                       Remove candidate
-                    </button>
+                    </PlainButton>
                   </Form>
                 </div>
               </details>
@@ -155,9 +155,9 @@ function OfficeCard({
           <Form method="post" className="mt-3">
             <input type="hidden" name="intent" value="remove_office" />
             <input type="hidden" name="id" value={office.id} />
-            <button type="submit" className="text-[12px] text-muted hover:text-danger-fg">
+            <PlainButton type="submit" className="text-[12px] text-muted hover:text-danger-fg">
               Remove office
-            </button>
+            </PlainButton>
           </Form>
         </div>
       )}
