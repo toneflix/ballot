@@ -3,7 +3,7 @@ import { Form, Link, redirect, useNavigation } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { HumanCheck, useRetryKey } from '../../components/voter/human-check';
 import { bigButtonClass, inputClass, VoterField, VoterNotice, VoterScreen } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import { longDate, type VoterPurpose, voterJourney } from '../../lib/voter';
 import type { Route } from './+types/accredit';
 
@@ -19,7 +19,7 @@ export async function clientLoader({ params, request }: Route.ClientLoaderArgs) 
     .GET('/public/elections/{election}', {
       params: { path: { election: params.election } },
     })
-    .then((result) => expectData(result));
+    .then((result) => expectPublic(result));
 
   return {
     election,
@@ -86,22 +86,22 @@ export default function Accredit({ loaderData, actionData }: Route.ComponentProp
             <Link to={`/vote/${election.id}/id-review`} className="font-medium text-accent-strong underline">
               Ask an umpire to check your ID
             </Link>
-            . Your details only confirm you're on the voter list and are never linked to your ballot.
+            . Your details are never kept with your vote.
           </p>
         )
       }
     >
       <h2 className="text-lg font-semibold tracking-tight">Confirm it's you</h2>
       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
-        Use the email or phone number your organizers have for you. We'll send a one-time code.
+        Enter the email or phone number your organizers have for you and we'll send you a code.
       </p>
 
       {!open ? (
         <div className="mt-6">
           <VoterNotice>
             {purpose === 'nominate'
-              ? 'Nominations are not open for this election right now.'
-              : 'Accreditation is not open for this election right now. Check back when voting opens.'}
+              ? "Nominations aren't open right now."
+              : "Voting isn't open yet. Come back when it starts."}
           </VoterNotice>
         </div>
       ) : (
@@ -118,7 +118,7 @@ export default function Accredit({ loaderData, actionData }: Route.ComponentProp
             />
           </VoterField>
           {election.identity_check === 'member_number' && (
-            <VoterField label="Member number" hint="As it appears on your membership record">
+            <VoterField label="Member number" hint="The one on your membership record">
               <input name="member_ref" required className={inputClass} />
             </VoterField>
           )}

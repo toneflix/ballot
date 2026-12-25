@@ -65,13 +65,13 @@ export class ColorScheme {
 
     const hex = value.trim().toLowerCase();
     if (!/^#[0-9a-f]{6}$/.test(hex)) {
-      throw new InvalidInputError('Choose a preset or a colour written like #0e9f6e.');
+      throw new InvalidInputError('Choose one of ours or a color written like #0e9f6e.');
     }
 
     const [hue, saturation] = ColorScheme.hueAndSaturation(ColorScheme.rgb(hex));
     const reserved = (hue < 15 || hue >= 345 || (hue >= 40 && hue < 70)) && saturation > 0.25;
     if (reserved) {
-      throw new InvalidInputError('Red and yellow are kept for warnings. Choose another colour.');
+      throw new InvalidInputError('Red and yellow are kept for warnings. Choose another color.');
     }
 
     return new ColorScheme(hex, PRESETS.graphite.dark, hex);

@@ -32,7 +32,7 @@ export class AccreditationSettings {
       throw new InvalidInputError(POLICY_ERRORS[checked.error] ?? 'This verification order is not valid.');
     }
     if (input.startsAt && input.endsAt && input.startsAt >= input.endsAt) {
-      throw new InvalidInputError('The accreditation window must end after it starts.');
+      throw new InvalidInputError('Voter check-in must close after it opens.');
     }
 
     const policy: AccreditationPolicy = {

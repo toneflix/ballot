@@ -9,7 +9,7 @@ import {
   VoterNotice,
   VoterScreen,
 } from '../../components/voter/voter-screen';
-import { api, errorMessage, expectData } from '../../lib/api';
+import { api, errorMessage, expectPublic } from '../../lib/api';
 import type { Route } from './+types/respond';
 
 export const meta: Route.MetaFunction = () => [{ title: 'Your nomination · Toneflix Ballot' }];
@@ -29,8 +29,8 @@ export async function clientLoader({ params, request }: Route.ClientLoaderArgs) 
       .GET('/public/elections/{election}', {
         params: { path: { election: params.election } },
       })
-      .then((result) => expectData(result)),
-    api.POST('/public/nomination-invitations/view', { body: { token } }).then((result) => expectData(result)),
+      .then((result) => expectPublic(result)),
+    api.POST('/public/nomination-invitations/view', { body: { token } }).then((result) => expectPublic(result)),
   ]);
   if (nomination.election_id !== election.id) {
     throw data('Not found', { status: 404 });
@@ -145,7 +145,7 @@ export default function Respond({ loaderData, actionData }: Route.ComponentProps
           <p className="mt-2 text-[15px] leading-relaxed">"{nomination.reason}"</p>
           <p className="mt-3 flex items-center gap-2 text-xs text-muted">
             <span className="size-1.5 rounded-full bg-accent" />
-            Nominated by {nomination.nominator_name} · seconded by {nomination.seconds}{' '}
+            Nominated by {nomination.nominator_name} · backed by {nomination.seconds}{' '}
             {nomination.seconds === 1 ? 'voter' : 'voters'}
           </p>
         </section>
@@ -155,8 +155,8 @@ export default function Respond({ loaderData, actionData }: Route.ComponentProps
         {answered ? (
           <VoterNotice tone="accent">
             {nomination.accepted
-              ? 'You accepted this nomination. Organizers review it once it has all its seconders.'
-              : 'You declined this nomination.'}
+              ? "You're in. The organizers will take it from here."
+              : 'You said no to this nomination. Thanks for letting us know.'}
           </VoterNotice>
         ) : (
           <>
@@ -164,7 +164,7 @@ export default function Respond({ loaderData, actionData }: Route.ComponentProps
             <Form method="post" className="flex flex-col gap-5">
               <VoterField
                 label="Your statement"
-                hint={`Tell voters why you are standing. Up to ${STATEMENT_WORDS} words.`}
+                hint={`Tell voters why you want the job, in up to ${STATEMENT_WORDS} words.`}
               >
                 <textarea
                   name="statement"

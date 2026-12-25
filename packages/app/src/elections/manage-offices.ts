@@ -74,7 +74,7 @@ export class ManageOffices {
   private clean(input: OfficeInput): OfficeInput {
     const title = input.title.trim().replace(/\s+/g, ' ');
     if (!title || title.length > BallotLimits.MAX_TITLE_LENGTH) {
-      throw new InvalidInputError(`Give the office a title of up to ${BallotLimits.MAX_TITLE_LENGTH} characters.`);
+      throw new InvalidInputError(`Give the office a name of up to ${BallotLimits.MAX_TITLE_LENGTH} characters.`);
     }
     if (!Number.isInteger(input.seats) || input.seats < 1 || input.seats > BallotLimits.MAX_SEATS) {
       throw new InvalidInputError(`An office has between 1 and ${BallotLimits.MAX_SEATS} seats.`);

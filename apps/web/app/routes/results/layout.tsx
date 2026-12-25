@@ -11,7 +11,7 @@ import {
 import { BrandedLayout } from '../../components/shell/branded-layout';
 import { PendingOutlet } from '../../components/shell/pending-outlet';
 import { Badge, MockBadge } from '../../components/ui/badge';
-import { api, expectData } from '../../lib/api';
+import { api, expectPublic } from '../../lib/api';
 import { shortDate } from '../../lib/format';
 import { type LiveState, useLiveResults } from '../../lib/live-results';
 
@@ -25,8 +25,8 @@ export interface ResultsContext {
 export async function load(client: ApiClient, electionId: string) {
   const path = { election: electionId };
   const [overview, results] = await Promise.all([
-    client.GET('/public/elections/{election}/overview', { params: { path } }).then((r) => expectData(r)),
-    client.GET('/public/elections/{election}/results', { params: { path } }).then((r) => expectData(r)),
+    client.GET('/public/elections/{election}/overview', { params: { path } }).then((r) => expectPublic(r)),
+    client.GET('/public/elections/{election}/results', { params: { path } }).then((r) => expectPublic(r)),
   ]);
 
   return { overview, results };
@@ -48,7 +48,7 @@ function StatusBadge({ status, official }: { status: string; official: boolean }
   if (status === 'open') {
     return (
       <Badge tone="dark" dot>
-        Live · voting open · not final
+        Live · still voting
       </Badge>
     );
   }
@@ -56,7 +56,7 @@ function StatusBadge({ status, official }: { status: string; official: boolean }
     return <Badge tone="dark">Signed by umpires</Badge>;
   }
   if (status === 'closed') {
-    return <Badge tone="dark">Voting closed · awaiting umpires</Badge>;
+    return <Badge tone="dark">Voting closed · waiting for umpires</Badge>;
   }
 
   return <Badge tone="dark">Voting not open yet</Badge>;
@@ -64,8 +64,8 @@ function StatusBadge({ status, official }: { status: string; official: boolean }
 
 const TABS = [
   { to: '', label: 'Results' },
-  { to: 'ballots', label: 'Ballot log' },
-  { to: 'commitments', label: 'Commitments' },
+  { to: 'ballots', label: 'All ballots' },
+  { to: 'commitments', label: 'Signed counts' },
 ];
 
 export default function ResultsLayout() {

@@ -1,5 +1,5 @@
 import type { Schemas } from '@ballot/api-client';
-import { api, expectData } from './api';
+import { api, expectPublic } from './api';
 
 type Core = typeof import('@ballot/domain-wasm');
 
@@ -8,11 +8,11 @@ export type CheckName = 'signatures' | 'leaves' | 'ballotRoot' | 'recount' | 're
 export type CheckState = 'waiting' | 'running' | 'passed' | 'failed';
 
 export const CHECKS: Array<{ name: CheckName; label: string }> = [
-  { name: 'signatures', label: 'Every commitment is signed with the election key' },
-  { name: 'leaves', label: 'Every ballot hashes to its published leaf' },
-  { name: 'ballotRoot', label: 'The ballots rebuild the final Merkle root' },
-  { name: 'recount', label: 'A recount matches the signed totals' },
-  { name: 'receipts', label: 'The receipt set rebuilds its root and matches the ballot count' },
+  { name: 'signatures', label: 'Every count was signed by this election' },
+  { name: 'leaves', label: 'No ballot was changed' },
+  { name: 'ballotRoot', label: 'No ballot was added or removed' },
+  { name: 'recount', label: 'Counting again gives the same totals' },
+  { name: 'receipts', label: 'There is one receipt for every ballot' },
 ];
 
 const PAGE = 100;
@@ -128,7 +128,7 @@ export class ResultVerifier {
     do {
       const page: { items: unknown[]; next_cursor: string | null } = await api
         .GET(path, { params: { path: { election: this.electionId }, query: { limit: PAGE, cursor } } })
-        .then(expectData);
+        .then(expectPublic);
       items.push(...page.items);
       cursor = page.next_cursor ?? undefined;
     } while (cursor);

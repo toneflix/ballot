@@ -75,7 +75,7 @@ export class VoterList {
   private async editable(user: User, electionId: string): Promise<Election> {
     const election = await this.finder.find(user, electionId, 'edit_voter_list');
     if (!this.rulebook.rules(election.status).voter_list_editable) {
-      throw new InvalidInputError('The voter list is locked once accreditation opens.');
+      throw new InvalidInputError("Voters have started checking in, so this list can't be changed.");
     }
 
     return election;

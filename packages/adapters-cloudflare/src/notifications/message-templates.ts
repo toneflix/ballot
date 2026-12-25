@@ -24,8 +24,8 @@ export const MessageTemplates = {
   signInLink(message: SignInLinkMessage): Email {
     const lines = [
       `Hi ${message.name},`,
-      'Use the button below to sign in to Toneflix Ballot. The link works once and expires in 15 minutes.',
-      'If you did not ask to sign in, you can ignore this email.',
+      'Here is your link to sign in to Toneflix Ballot. It works once and lasts 15 minutes.',
+      "Didn't ask for this? You can ignore it.",
     ];
 
     return {
@@ -65,7 +65,7 @@ export const MessageTemplates = {
     const lines = [
       `Hi ${message.name},`,
       `You have been nominated for ${message.officeTitle} in the ${message.electionTitle} (${message.workspaceName}).`,
-      'Your nomination only counts once you accept it. You can add a photo and a short statement for voters.',
+      'Would you like to run? If you say yes, you can add a photo and tell voters why you want the job.',
     ];
 
     return {

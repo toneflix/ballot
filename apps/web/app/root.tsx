@@ -1,7 +1,7 @@
 import './app.css';
 
 import type { ReactNode } from 'react';
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 import type { Route } from './+types/root';
 import { AuthCard } from './components/ui/auth-card';
 import { NavigationProgress } from './components/ui/navigation-progress';
@@ -11,7 +11,7 @@ export const meta: Route.MetaFunction = () => [
   { title: 'Toneflix Ballot' },
   {
     name: 'description',
-    content: 'Secure elections with accreditation, anonymous ballots and verifiable results.',
+    content: 'Online voting your whole group can trust.',
   },
 ];
 
@@ -46,14 +46,20 @@ export const HydrateFallback = OpeningScreen;
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
+  const { pathname } = useLocation();
+  const managing = /^\/(w|workspaces)(\/|$)/.test(pathname);
+  const missing = managing
+    ? 'It may have moved, or you may not have access to it.'
+    : 'Check that you have the full link your organizers sent you.';
 
   return (
     <AuthCard title={notFound ? 'Page not found' : 'Something went wrong'}>
-      <p className="mt-2 text-sm text-muted">
-        {notFound ? 'It may have moved, or you may not have access to it.' : 'Try again in a moment.'}
-      </p>
-      <a href="/" className="mt-6 inline-block text-sm font-medium text-accent-strong hover:underline">
-        Go to your workspaces
+      <p className="mt-2 text-sm text-muted">{notFound ? missing : 'Try again in a moment.'}</p>
+      <a
+        href={managing ? '/workspaces' : '/'}
+        className="mt-6 inline-block text-sm font-medium text-accent-strong hover:underline"
+      >
+        {managing ? 'Go to your workspaces' : 'Go to the home page'}
       </a>
     </AuthCard>
   );

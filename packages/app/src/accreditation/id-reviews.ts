@@ -59,7 +59,7 @@ export class IdReviews {
 
   async submit(request: IdReviewRequest): Promise<{ token: string }> {
     if (!(await this.humans.verify(request.humanToken, request.ip))) {
-      throw new InvalidInputError('Complete the bot check and try again.');
+      throw new InvalidInputError("Tick the box to show you're not a robot, then try again.");
     }
     if (!PHOTO_TYPES.has(request.photo.contentType) || request.photo.body.byteLength > IdReviews.MAX_PHOTO_BYTES) {
       throw new InvalidInputError('Upload a JPEG, PNG or WebP photo under 5 MB.');
@@ -69,7 +69,7 @@ export class IdReviews {
     const policy = (await this.policies.find(election.id)) ?? defaultPolicy(election.id);
 
     if (!this.calendar.accreditationOpen(election, policy)) {
-      throw new InvalidInputError('Accreditation is not open for this election.');
+      throw new InvalidInputError("Voting isn't open for this election yet.");
     }
 
     const voter = await this.match(election.id, workspace.phoneRegion, request);

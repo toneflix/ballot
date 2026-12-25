@@ -15,7 +15,7 @@ const REVIEW_PAGE = 20;
 const METHOD_LABELS: Record<string, string> = {
   email_code: 'Email code',
   sms_code: 'SMS code',
-  id_review: 'Umpire review',
+  id_review: 'ID check',
 };
 
 /** A section the user's role may not cover: a 403 hides it instead of failing the page. */
@@ -100,11 +100,11 @@ function ReviewCard({
   return (
     <Card>
       <CardHeader
-        title="ID review"
+        title="ID checks"
         action={review && <span className="text-xs text-muted">1 of {Math.max(waiting, reviews.length)}</span>}
       />
       {!review ? (
-        <p className="px-5 pb-6 text-sm text-muted">No one is waiting for an ID check.</p>
+        <p className="px-5 pb-6 text-sm text-muted">Nobody is waiting.</p>
       ) : (
         <div className="grid gap-5 px-5 pb-5 sm:grid-cols-[180px_1fr]">
           <a
@@ -140,7 +140,7 @@ function ReviewCard({
             )}
             {error && <p className="rounded-xl bg-warn-bg px-3 py-2 text-[13px] text-warn-fg">{error}</p>}
             <label className="flex flex-col gap-1.5 text-xs text-muted">
-              Note for the audit log
+              Add a note (goes in the audit log)
               <textarea
                 name="note"
                 maxLength={500}
@@ -180,7 +180,7 @@ function WhoVoted({ roster }: { roster: Schemas['RosterPage'] }) {
     <Card>
       <header className="px-5 pt-5 pb-3">
         <h2 className="text-sm font-semibold">Who has voted</h2>
-        <p className="mt-0.5 text-xs text-muted">Only the day is recorded, never the time</p>
+        <p className="mt-0.5 text-xs text-muted">You can see the day, not the time</p>
         <Form method="get" className="mt-3">
           <input
             name="q"
@@ -212,7 +212,7 @@ function WhoVoted({ roster }: { roster: Schemas['RosterPage'] }) {
             {roster.items.length === 0 && (
               <tr>
                 <td colSpan={3} className="px-5 py-6 text-center text-muted">
-                  No voters match.
+                  No voters found.
                 </td>
               </tr>
             )}
@@ -248,15 +248,15 @@ export default function Umpire({ loaderData, actionData, params }: Route.Compone
                   strokeWidth="1.6"
                 />
               </svg>
-              You can see who has voted. Nobody, umpires included, can see how anyone voted.
+              You can see who has voted, but nobody can see who they voted for. Not even you.
             </p>
           )
         }
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Stat label="Voted" value={overview.voted} of={overview.listed} />
-        <Stat label="Accredited, not yet voted" value={Math.max(0, overview.accredited - overview.voted)} />
-        <Stat label="ID reviews waiting" value={overview.pending_reviews} tone="accent" />
+        <Stat label="Checked in, not voted yet" value={Math.max(0, overview.accredited - overview.voted)} />
+        <Stat label="ID checks waiting" value={overview.pending_reviews} tone="accent" />
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         {reviews && (

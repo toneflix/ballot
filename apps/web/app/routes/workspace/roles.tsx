@@ -73,7 +73,7 @@ export default function Roles({ loaderData, actionData }: Route.ComponentProps) 
               <Field label="Email">
                 <TextInput name="email" type="email" required placeholder="name@example.com" />
               </Field>
-              <Field label="Name" hint="Needed only if they have never signed in.">
+              <Field label="Name" hint="Only if they're new here.">
                 <TextInput name="name" maxLength={120} />
               </Field>
               <Field label="Role">
@@ -94,7 +94,7 @@ export default function Roles({ loaderData, actionData }: Route.ComponentProps) 
                   </optgroup>
                 </Select>
               </Field>
-              <Field label="Election" hint="For election roles only.">
+              <Field label="Election" hint="Only for roles in one election.">
                 <Select name="election_id" defaultValue="">
                   <option value="">Choose an election</option>
                   {elections.map((election) => (

@@ -37,7 +37,7 @@ export class VerifyCode {
   ) {}
 
   async execute(challengeId: string, code: string): Promise<VerifiedVoter> {
-    const expired = new UnauthenticatedError('This code has expired or was used up. Ask for a new one.');
+    const expired = new UnauthenticatedError('That code has run out. Ask for a new one.');
     const now = this.clock.now();
     const { max_attempts: maxAttempts } = this.rules.codeRules();
 
@@ -52,7 +52,7 @@ export class VerifyCode {
     if ((await OneTimeCode.digest(challenge.id, code)) !== challenge.codeHash) {
       const left = maxAttempts - challenge.attempts - 1;
       throw left > 0
-        ? new InvalidInputError(`That code is not right. ${left} ${left === 1 ? 'attempt' : 'attempts'} left.`)
+        ? new InvalidInputError(`That code isn't right. ${left} ${left === 1 ? 'attempt' : 'attempts'} left.`)
         : expired;
     }
 
@@ -76,7 +76,7 @@ export class VerifyCode {
     const policy = (await this.policies.find(electionId)) ?? defaultPolicy(electionId);
 
     if (!election || !this.calendar.accreditationOpen(election, policy)) {
-      throw new ForbiddenError('Accreditation has closed for this election.');
+      throw new ForbiddenError('Voting has closed for this election.');
     }
   }
 

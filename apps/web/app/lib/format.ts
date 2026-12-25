@@ -42,7 +42,7 @@ export const roleLabel = (role: string) => ROLE_LABELS[role] ?? role;
 const STATUS_LABELS: Record<string, string> = {
   draft: 'Draft',
   nomination: 'Nominations open',
-  accreditation: 'Accreditation open',
+  accreditation: 'Voter check-in open',
   open: 'Voting open',
   closed: 'Closed',
   published: 'Published',

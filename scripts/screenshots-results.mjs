@@ -110,7 +110,7 @@ try {
     await desktop.signIn(servers, umpire);
     await desktop.visit(`/w/${WORKSPACE}/elections/${EXCO}/results`);
     await desktop.shot(umpire.startsWith('umpire1') ? 'election-results-umpire' : 'election-results-second-umpire');
-    await desktop.page.getByRole('button', { name: 'Sign the final count' }).click();
+    await desktop.page.getByRole('button', { name: 'Sign the final result' }).click();
     await desktop.page.waitForLoadState('networkidle');
     await sleep(500);
   }
@@ -128,8 +128,8 @@ try {
     await view.shot('receipt-check');
 
     await view.visit(`/results/${EXCO}/ballots`);
-    await view.page.getByRole('button', { name: 'Verify in my browser' }).click();
-    await view.page.getByText('Everything checks out').waitFor({ timeout: 60_000 });
+    await view.page.getByRole('button', { name: 'Count the votes' }).click();
+    await view.page.getByText('It all adds up').waitFor({ timeout: 60_000 });
     await view.shot('ballot-log-verified');
 
     await view.visit(`/results/${EXCO}/commitments`);
@@ -139,7 +139,7 @@ try {
   await camera.each(async (view) => {
     await view.signIn(servers, 'owner@ochs2010.test');
     await view.visit(`/w/${WORKSPACE}/audit`);
-    await view.page.getByRole('button', { name: 'Verify chain' }).click();
+    await view.page.getByRole('button', { name: 'Check the log' }).click();
     await view.page.waitForLoadState('networkidle');
     await sleep(500);
     await view.shot('audit-log');

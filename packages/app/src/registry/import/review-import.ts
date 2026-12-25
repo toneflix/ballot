@@ -188,7 +188,7 @@ export class ReviewImport {
     }
 
     if (!(await this.keepBoth.allowed(job.id, [row])).has(row.position)) {
-      throw new InvalidInputError('This row shares a member number or matches a registry member, so merge or skip it.');
+      throw new InvalidInputError('This looks like someone you already have, so merge or skip it.');
     }
 
     return resolution;

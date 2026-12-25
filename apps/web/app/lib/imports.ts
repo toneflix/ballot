@@ -3,7 +3,7 @@ import type { Schemas } from '@ballot/api-client';
 type Issue = Schemas['MemberIssue'];
 
 export const IMPORT_STATUS_LABELS: Record<Schemas['ImportJob']['status'], string> = {
-  mapping: 'Needs mapping',
+  mapping: 'Match your columns next',
   staging: 'Checking rows',
   review: 'Ready to review',
   committing: 'Saving',
@@ -27,10 +27,10 @@ const ISSUE_TEXT: Record<string, string> = {
   email_invalid: 'Email is not valid',
   phone_invalid: 'Phone number is not valid',
   external_ref_too_long: 'Member number is too long',
-  attribute_too_long: 'A detail is too long',
+  attribute_too_long: 'One of the details is too long',
   too_many_attributes: 'Too many extra details',
   no_contact: 'No email or phone',
-  phone_reformatted: 'Phone was reformatted',
+  phone_reformatted: 'Phone number tidied up',
   ambiguous_match: 'Matches more than one member',
 };
 

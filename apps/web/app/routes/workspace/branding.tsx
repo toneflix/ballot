@@ -92,7 +92,7 @@ function VoterPreview({ branding }: { branding: Schemas['Branding'] }) {
               <span className="text-sm">Candidate B</span>
             </div>
             <span className="flex h-11 items-center justify-center rounded-xl bg-accent-strong text-sm font-semibold text-white">
-              Review and submit
+              Check my choices
             </span>
           </div>
         </BrandedLayout>
@@ -113,8 +113,7 @@ export default function BrandingSettings({ loaderData, actionData }: Route.Compo
     <>
       <PageHeader eyebrow="Settings / Branding" title="Branding" />
       <p className="-mt-3 mb-6 max-w-2xl text-sm text-muted">
-        Applies to this workspace's voter pages, results page and messages. The Toneflix Ballot logo stays in the app
-        and in the footer.
+        This is what your voters see when they vote, check results and get messages from you.
       </p>
       {!canEdit && <Notice tone="warn">Only workspace owners can change branding.</Notice>}
       {actionData?.error && <Notice tone="warn">{actionData.error}</Notice>}
@@ -157,15 +156,15 @@ export default function BrandingSettings({ loaderData, actionData }: Route.Compo
             </div>
             <div className="mt-5 rounded-xl bg-canvas p-4 text-[13px] leading-6">
               <p className="font-semibold">Where it appears</p>
-              <p className="text-muted">Voter sign-in, code and ballot screens, next to the workspace name</p>
-              <p className="text-muted">The public results page header</p>
-              <p className="text-muted">Code and notice emails</p>
-              <p className="text-graphite-400">Not in the admin app, which keeps the Toneflix Ballot logo</p>
+              <p className="text-muted">The voting pages, next to your name</p>
+              <p className="text-muted">The top of the results page</p>
+              <p className="text-muted">Emails to your voters</p>
+              <p className="text-graphite-400">Not here in the admin area</p>
             </div>
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-sm font-semibold">Colour scheme</h2>
+            <h2 className="text-sm font-semibold">Colors</h2>
             <Form method="post" className="mt-4 grid gap-3 sm:grid-cols-2">
               <input type="hidden" name="intent" value="scheme" />
               {schemes.map((scheme) => {
@@ -192,7 +191,7 @@ export default function BrandingSettings({ loaderData, actionData }: Route.Compo
             <Form method="post" className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <input type="hidden" name="intent" value="scheme" />
               <label htmlFor="accent" className="text-sm">
-                Custom accent colour
+                Pick your own color
               </label>
               <span className="flex items-center gap-2">
                 <span className="font-mono text-[12px] text-muted">{accent.toUpperCase()}</span>
@@ -206,13 +205,12 @@ export default function BrandingSettings({ loaderData, actionData }: Route.Compo
                   className="h-8 w-10 cursor-pointer rounded-md bg-transparent"
                 />
                 <Button variant="secondary" disabled={!canEdit || busy || accent === branding.color_scheme}>
-                  Use colour
+                  Use this color
                 </Button>
               </span>
             </Form>
             <p className="mt-4 text-[12px] text-muted">
-              Colours that would make text hard to read are adjusted automatically. Yellow and red stay reserved for
-              warnings.
+              If a color makes text hard to read, we'll adjust it. Yellow and red are kept for warnings.
             </p>
           </Card>
         </div>
