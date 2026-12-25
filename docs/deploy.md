@@ -148,7 +148,7 @@ Accounts are created by invitation, so a new database needs its first super admi
 2. Retry the build, or push to `main`. After the migrations, the deploy creates the account and makes it a super admin.
 3. Open the app's `/sign-in` page, enter that address and follow the emailed link. If `EMAIL_DRIVER` is still `log`,
    the link is in the `ballot-api` logs (_Observability > Logs_).
-4. Create the first workspace and give others access from **System access**.
+4. Create the first workspace and give others access from **Who runs this**.
 
 Every deploy makes sure that address is a super admin, so change or remove the variable before removing their
 access in the app. Without `ADMIN_EMAIL`, the deploy adds the default accounts listed in

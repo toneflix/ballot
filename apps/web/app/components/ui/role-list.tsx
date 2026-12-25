@@ -68,7 +68,7 @@ export function RoleList({
             {assignments.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-5 py-6 text-muted">
-                  Nobody has access here yet.
+                  Nobody has a role here yet.
                 </td>
               </tr>
             )}

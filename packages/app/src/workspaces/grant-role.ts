@@ -130,20 +130,20 @@ export class GrantRole {
 
     switch (decision.reason) {
       case 'candidate_conflict':
-        throw new InvalidInputError('A candidate in this election cannot hold a role in it.');
+        throw new InvalidInputError("Candidates can't have a role in their own election.");
       case 'scope_mismatch':
-        throw new InvalidInputError('That access cannot be held at this level.');
+        throw new InvalidInputError("That can't be given here.");
       case 'exceeds_own_access':
-        throw new ForbiddenError('You cannot give access beyond what you hold or could assign.');
+        throw new ForbiddenError('You can only give access you have or are allowed to hand out.');
       default:
-        throw new ForbiddenError('You cannot assign this role.');
+        throw new ForbiddenError("You can't give this role.");
     }
   }
 
   /** The custom role named in the input. It must be shared or belong to the workspace. */
   private async customRole(input: AccessInput, workspaceId: string | null): Promise<CustomRole | null> {
     if ([input.role, input.customRoleId, input.permission].filter(Boolean).length !== 1) {
-      throw new InvalidInputError('Choose one role or one permission.');
+      throw new InvalidInputError('Choose a role or a permission.');
     }
     if (!input.customRoleId) {
       return null;
@@ -151,7 +151,7 @@ export class GrantRole {
 
     const role = await this.customRoles.findById(input.customRoleId);
     if (!role || (role.workspaceId !== null && role.workspaceId !== workspaceId)) {
-      throw new InvalidInputError('That custom role is not available here.');
+      throw new InvalidInputError("That role isn't available here.");
     }
 
     return role;
@@ -166,7 +166,7 @@ export class GrantRole {
     const builtIn = this.access.catalog().roles.find((entry) => entry.role === input.role);
     const level = builtIn?.scope_type ?? customRole?.scopeType ?? (input.electionId ? 'election' : 'workspace');
     if (level === 'system') {
-      throw new InvalidInputError('System roles are assigned outside workspaces.');
+      throw new InvalidInputError("That role covers every workspace, so it can't be given in just one.");
     }
     if (level === 'workspace') {
       return Scopes.workspace(workspaceId);
@@ -177,7 +177,7 @@ export class GrantRole {
 
     const election = await this.elections.findById(input.electionId);
     if (!election || election.workspaceId !== workspaceId) {
-      throw new InvalidInputError('That election is not in this workspace.');
+      throw new InvalidInputError("That election isn't in this workspace.");
     }
 
     return Scopes.forElection(election);
@@ -191,7 +191,7 @@ export class GrantRole {
 
     const trimmed = name?.trim().replace(/\s+/g, ' ');
     if (!trimmed) {
-      throw new InvalidInputError('This person has no account yet. Add their name to create one.');
+      throw new InvalidInputError("They're new here, so add their name too.");
     }
 
     const user: User = {

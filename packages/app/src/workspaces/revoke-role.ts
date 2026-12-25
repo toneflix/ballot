@@ -27,7 +27,7 @@ export class RevokeRole {
       grantee_is_candidate: false,
     });
     if (decision.outcome === 'deny') {
-      throw new ForbiddenError('You cannot remove this role.');
+      throw new ForbiddenError("You can't remove this.");
     }
     await this.ensureNotLast(assignment);
 
@@ -51,8 +51,8 @@ export class RevokeRole {
     if ((await this.assignments.countAt(role, scopeId)) <= 1) {
       throw new InvalidInputError(
         role === 'owner'
-          ? 'A workspace needs at least one owner. Add another owner first.'
-          : 'The system needs at least one super admin. Add another one first.',
+          ? 'Every workspace needs an owner. Add another one first.'
+          : 'There has to be at least one super admin. Add another one first.',
       );
     }
   }

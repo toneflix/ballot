@@ -56,13 +56,13 @@ export function AssignAccessCard({
         <Field label="Email">
           <TextInput name="email" type="email" required placeholder="name@example.com" />
         </Field>
-        <Field label="Name" hint="Needed only if they have never signed in.">
+        <Field label="Name" hint="Only if they're new here.">
           <TextInput name="name" maxLength={120} />
         </Field>
         <Field label="Role or permission">
           <Select name="access" defaultValue={`role:${defaultRole}`}>
             {levels.map((level) => (
-              <optgroup key={level} label={`${LEVEL_LABELS[level]} roles`}>
+              <optgroup key={level} label={`${LEVEL_LABELS[level]}: roles`}>
                 {roles
                   .filter((entry) => entry.scope_type === level)
                   .map(({ role }) => (
@@ -82,7 +82,7 @@ export function AssignAccessCard({
             {(Object.keys(LEVEL_LABELS) as ScopeType[])
               .filter((level) => [...single.values()].includes(level))
               .map((level) => (
-                <optgroup key={level} label={`Single permission: ${LEVEL_LABELS[level].toLowerCase()}`}>
+                <optgroup key={level} label={`${LEVEL_LABELS[level]}: just one permission`}>
                   {[...single]
                     .filter(([, scope]) => scope === level)
                     .map(([permission]) => (

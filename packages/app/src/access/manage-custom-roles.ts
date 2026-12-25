@@ -86,7 +86,7 @@ export class ManageCustomRoles {
     await this.ensureMayDefine(user, role, role.permissions);
 
     if (!(await this.roles.deleteUnassigned(role.id))) {
-      throw new ConflictError('Someone still holds this role. Remove it from them first.');
+      throw new ConflictError('Someone still has this role. Take it away from them first.');
     }
     await this.record(user, 'custom_role.deleted', role);
   }
@@ -114,11 +114,11 @@ export class ManageCustomRoles {
 
     switch (decision.reason) {
       case 'scope_mismatch':
-        throw new InvalidInputError('Some of these permissions cannot be part of a role at this level.');
+        throw new InvalidInputError("Some of these permissions don't work in this kind of role.");
       case 'exceeds_own_access':
-        throw new ForbiddenError('A role cannot include permissions you could not give someone yourself.');
+        throw new ForbiddenError('You can only include permissions you could give someone yourself.');
       default:
-        throw new ForbiddenError('You cannot manage custom roles here.');
+        throw new ForbiddenError("You can't change roles here.");
     }
   }
 
@@ -140,7 +140,7 @@ export class ManageCustomRoles {
   }
 
   private nameTaken(name: string): ConflictError {
-    return new ConflictError(`There is already a custom role called ${name}.`);
+    return new ConflictError(`You already have a role called ${name}.`);
   }
 
   private record(user: User, action: string, role: CustomRole): Promise<void> {

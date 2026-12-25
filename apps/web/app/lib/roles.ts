@@ -66,7 +66,7 @@ export async function roleAction(workspace: string, form: FormData, electionId?:
     body: { ...grantBody(form), election_id: electionId ?? text(form, 'election_id') ?? undefined },
   });
 
-  return outcome(error, 'Access given.');
+  return outcome(error, 'Done. They have access now.');
 }
 
 export async function systemRoleAction(form: FormData): Promise<FormResult> {
@@ -76,7 +76,7 @@ export async function systemRoleAction(form: FormData): Promise<FormResult> {
 
   const { error } = await api.POST('/system/roles', { body: grantBody(form) });
 
-  return outcome(error, 'Access given.');
+  return outcome(error, 'Done. They have access now.');
 }
 
 /** Handles the custom role forms. Roles are created in `workspace`, or shared when it is null. */

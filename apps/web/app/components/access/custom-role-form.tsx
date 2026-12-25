@@ -42,7 +42,7 @@ export function CustomRoleForm({
         <Field label="Description">
           <TextInput name="description" maxLength={200} defaultValue={role?.description ?? ''} />
         </Field>
-        <Field label="Given on" hint={role ? 'The level of a role cannot change.' : undefined}>
+        <Field label="Where it applies" hint={role ? "This can't be changed later." : undefined}>
           <Select
             name="scope_type"
             value={level}
@@ -58,7 +58,7 @@ export function CustomRoleForm({
         </Field>
         {permissionsFor(catalog, level).map((group) => (
           <fieldset key={`${level}-${group.level}`} className="flex flex-col gap-2.5">
-            <legend className="mb-2.5 text-[13px] font-medium">{LEVEL_LABELS[group.level]} permissions</legend>
+            <legend className="mb-2.5 text-[13px] font-medium">{LEVEL_LABELS[group.level]}</legend>
             {group.permissions.map((permission) => (
               <Checkbox
                 key={permission}

@@ -62,7 +62,7 @@ export function RoleCatalog({
         <h2 className="mb-3 text-sm font-semibold">Custom roles</h2>
         <Card>
           {customRoles.length === 0 ? (
-            <p className="px-5 py-6 text-[13px] text-muted">No custom roles yet.</p>
+            <p className="px-5 py-6 text-[13px] text-muted">You haven't made any roles yet.</p>
           ) : (
             <ul>
               {customRoles.map((role) => (
@@ -97,7 +97,7 @@ export function RoleCatalog({
         </Card>
       </section>
       <section>
-        <h2 className="mb-3 text-sm font-semibold">Built-in roles</h2>
+        <h2 className="mb-3 text-sm font-semibold">Ready-made roles</h2>
         <Card>
           <ul>
             {builtInRoles.map((entry) => (

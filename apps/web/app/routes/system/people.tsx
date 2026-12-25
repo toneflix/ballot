@@ -10,7 +10,7 @@ import type { Route } from './+types/people';
 
 const PAGE_SIZE = 50;
 
-export const meta: Route.MetaFunction = () => [{ title: 'System access · Toneflix Ballot' }];
+export const meta: Route.MetaFunction = () => [{ title: 'Who runs Toneflix Ballot' }];
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const cursor = new URL(request.url).searchParams.get('cursor') ?? undefined;
@@ -36,7 +36,7 @@ export default function SystemPeople({ loaderData, actionData }: Route.Component
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
             <h2 className="text-sm font-semibold">Create your first workspace</h2>
-            <p className="mt-1 text-[13px] text-muted">A workspace is an organization that runs its own elections.</p>
+            <p className="mt-1 text-[13px] text-muted">A home for one group and all its elections.</p>
           </div>
           <Link to="/workspaces/new" className={buttonClass()}>
             New workspace
@@ -66,8 +66,7 @@ export default function SystemPeople({ loaderData, actionData }: Route.Component
           result={actionData}
         >
           <p className="text-[11px] text-muted">
-            System access covers every workspace and election. Seeing who has voted and signing results stay with each
-            election’s umpires.
+            They'll have this in every workspace. Only an election's umpires can see who voted or sign the result.
           </p>
         </AssignAccessCard>
       </div>

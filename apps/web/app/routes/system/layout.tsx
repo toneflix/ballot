@@ -23,7 +23,7 @@ export default function SystemLayout({ loaderData }: Route.ComponentProps) {
 
   return (
     <SystemShell user={user} workspaces={workspaces} permissions={permissions}>
-      <PageHeader eyebrow="System" title="System access" />
+      <PageHeader eyebrow="All workspaces" title="Who runs Toneflix Ballot" />
       <Tabs
         items={visibleNav(permissions, SYSTEM_NAV).map((item) => ({
           label: item.label,

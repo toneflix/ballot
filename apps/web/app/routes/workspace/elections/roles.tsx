@@ -42,7 +42,7 @@ export default function ElectionRoles({ loaderData, actionData }: Route.Componen
           result={actionData}
         >
           <p className="text-[11px] text-muted">
-            An election needs two umpires before it can open. Candidates cannot hold access in their own election.
+            You need two umpires before voting can open. Candidates can't have a role in their own election.
           </p>
         </AssignAccessCard>
       )}

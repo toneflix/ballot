@@ -36,7 +36,7 @@ function Frame({ user, workspace, workspaces, systemPermissions, nav, children }
       <div className="mt-5 flex-1">{nav}</div>
       {workspace && systemHome && (
         <div className="mb-2 border-t border-white/5 pt-2">
-          <NavLinks base="/system" items={[{ ...systemHome, label: 'System access', icon: 'roles' }]} />
+          <NavLinks base="/system" items={[{ ...systemHome, label: 'Who runs this', icon: 'roles' }]} />
         </div>
       )}
       <UserMenu user={user} />
@@ -56,7 +56,7 @@ function Frame({ user, workspace, workspaces, systemPermissions, nav, children }
         <summary className="flex h-14 list-none items-center justify-between px-4 [&::-webkit-details-marker]:hidden">
           <Logo />
           <span className="flex items-center gap-2 text-[13px] text-graphite-300">
-            <span className="max-w-40 truncate">{workspace?.name ?? 'System'}</span>
+            <span className="max-w-40 truncate">{workspace?.name ?? 'All workspaces'}</span>
             <span className="grid size-9 place-items-center rounded-lg bg-graphite-900 text-white">
               <Icons.menu />
               <span className="sr-only">Menu</span>

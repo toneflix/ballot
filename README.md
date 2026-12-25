@@ -48,7 +48,7 @@ the same from the `ADMIN_EMAIL` build variable; see [docs/deploy.md](docs/deploy
 Then sign in at `/sign-in` with that address. The command is safe to repeat: someone who already has an account
 keeps it and becomes a super admin, which also restores access if every super admin is lost.
 
-Super admins invite everyone else from **System access**, or from a workspace's **Roles** page.
+Super admins invite everyone else from **Who runs this**, or from a workspace's **Roles** page.
 
 ## Checks
 
@@ -57,7 +57,7 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 pnpm lint && pnpm typecheck && pnpm test
 pnpm build:domain && pnpm generate   # regenerate Wasm, contract and client; CI fails if they drift
 pnpm screenshots milestone-1         # desktop and mobile screenshots into docs/screenshots/
-node scripts/screenshots-access.mjs rbac # people, custom roles and system access screens
+node scripts/screenshots-access.mjs rbac # people, custom roles and system-wide access screens
 pnpm screenshots:results milestone-6 # results, branding and audit screens from a fresh local database
 ```
 

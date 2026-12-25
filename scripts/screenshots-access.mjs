@@ -34,7 +34,7 @@ async function giveAccess(page, email, name, access) {
   await page.fill('input[name=name]', name);
   await page.selectOption('select[name=access]', access);
   await page.click('button:has-text("Give access")');
-  await page.getByText('Access given.').waitFor();
+  await page.getByText('Done. They have access now.').waitFor();
 }
 
 try {

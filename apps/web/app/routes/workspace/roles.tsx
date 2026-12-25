@@ -83,7 +83,7 @@ export default function Roles({ loaderData, actionData }: Route.ComponentProps) 
             defaultRole="admin"
             result={actionData}
           >
-            <Field label="Election" hint="Election roles need one. A single permission covers all of them without it.">
+            <Field label="Election" hint="Only for something in one election.">
               <Select name="election_id" defaultValue="">
                 <option value="">Whole workspace</option>
                 {elections.map((election) => (
