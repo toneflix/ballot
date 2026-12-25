@@ -3,6 +3,7 @@ import type {
   AssignedRole,
   AuditEventInput,
   Election,
+  ElectionStatus,
   RoleAssignmentRecord,
   RoleGrant,
   Session,
@@ -79,6 +80,10 @@ export interface ElectionRepository {
   create(election: Election): Promise<void>;
   /** Saves the title and schedule; status moves belong to their own use cases. */
   updateDetails(election: Election): Promise<void>;
+  /** Saves the election's status and opening time if it is still at `from`. False when it has moved. */
+  moveStage(election: Election, from: ElectionStatus): Promise<boolean>;
+  /** Elections past draft whose voting should have opened by `now` and not closed yet, after `cursor` in id order. */
+  dueForOpening(now: string, cursor: string | null, limit: number): Promise<string[]>;
 }
 
 export interface AuditTrail {

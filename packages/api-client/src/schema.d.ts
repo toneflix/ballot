@@ -1133,6 +1133,147 @@ export interface paths {
         };
         trace?: never;
     };
+    "/elections/{election}/stages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The stages still ahead and what each one needs before it can open */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Election id. */
+                    election: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The later stages, in order. Empty once voting has opened. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StagesAhead"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Signed in without access. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Open nominations, accreditation or voting
+         * @description Elections only move forward. Voting also opens by itself at the election’s opening time once the election has left draft and nothing blocks it. Opening voting early moves the opening time to now.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Election id. */
+                    election: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OpenStage"];
+                };
+            };
+            responses: {
+                /** @description The election. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StageOpened"];
+                    };
+                };
+                /** @description Not signed in. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Signed in without access. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Clashes with existing data. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/elections/{election}/ballot": {
         parameters: {
             query?: never;
@@ -7299,6 +7440,24 @@ export interface components {
         };
         ElectionUpdated: {
             election: components["schemas"]["ElectionSummary"];
+        };
+        StagesAhead: {
+            stages: {
+                stage: components["schemas"]["ElectionStage"];
+                blockers: {
+                    /** @enum {string} */
+                    code: "nominations_not_set_up" | "nominations_closed" | "nominations_not_closed" | "no_voters" | "no_offices" | "offices_without_candidates" | "too_few_umpires" | "closing_time_passed";
+                    message: string;
+                }[];
+            }[];
+        };
+        /** @enum {string} */
+        ElectionStage: "nomination" | "accreditation" | "open";
+        StageOpened: {
+            election: components["schemas"]["ElectionSummary"];
+        };
+        OpenStage: {
+            stage: components["schemas"]["ElectionStage"];
         };
         Ballot: {
             offices: components["schemas"]["OfficeWithCandidates"][];

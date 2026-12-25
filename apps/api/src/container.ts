@@ -12,6 +12,7 @@ import {
   D1MappingPresets,
   D1MemberRepository,
   D1MockElectionRepository,
+  D1NominationSettingsRepository,
   D1OfficeRepository,
   D1ResetStore,
   D1RoleAssignmentRepository,
@@ -48,6 +49,7 @@ import {
   CreateWorkspace,
   ElectionCloser,
   ElectionFinder,
+  ElectionStageMover,
   EndSession,
   GetBallot,
   GetBranding,
@@ -79,6 +81,7 @@ import {
   ManageOffices,
   MapImport,
   MemberRegistry,
+  MoveElectionStage,
   ProcessImportBatch,
   PublicResults,
   PurgeExpiredSignIns,
@@ -89,11 +92,13 @@ import {
   ResultsElections,
   ReviewImport,
   RevokeRole,
+  ScheduledOpening,
   ScheduledResults,
   SetColorScheme,
   SetLogo,
   SetResultsVisibility,
   SignResult,
+  StageChecks,
   StartImport,
   StartSession,
   UpdateElection,
@@ -163,6 +168,15 @@ export function buildServices(env: Bindings): Services {
   const closer = new ElectionCloser(resultsElections, results, ledger, audit, clock);
   const notifier = notifierConfig(env).forRequests(env.NOTIFICATIONS);
   const candidacy = new CandidacyRules(offices, candidates, members, assignments, rulebook);
+  const stageChecks = new StageChecks(
+    offices,
+    voters,
+    assignments,
+    new D1NominationSettingsRepository(env.DB),
+    clock,
+    domainCore().minUmpires(),
+  );
+  const stageMover = new ElectionStageMover(elections, stageChecks, audit, clock);
   const addCandidate = new AddCandidate(finder, candidacy, candidates, audit, ids, clock);
 
   const mocks = new D1MockElectionRepository(env.DB);
@@ -212,6 +226,8 @@ export function buildServices(env: Bindings): Services {
     ),
     getElection: new GetElection(finder, offices, candidates, voters, assignments, rulebook),
     updateElection: new UpdateElection(finder, elections, rulebook, audit),
+    moveElectionStage: new MoveElectionStage(finder, stageChecks, stageMover),
+    scheduledOpening: new ScheduledOpening(elections, stageChecks, stageMover),
     getBallot: new GetBallot(finder, offices, candidates),
     manageOffices: new ManageOffices(editor, offices, audit, ids, clock),
     addCandidate,
