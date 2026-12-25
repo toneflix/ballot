@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { data, Form, useFetcher, useNavigation } from 'react-router';
-import { Button } from '../../components/ui/button';
+import { Button, PlainButton } from '../../components/ui/button';
+import { Spinner } from '../../components/ui/spinner';
 import {
   bigButtonClass,
   textareaClass,
@@ -88,7 +89,8 @@ function PhotoPicker() {
             </svg>
           )}
         </span>
-        <label className="inline-flex h-11 cursor-pointer items-center rounded-xl bg-white px-4 text-sm font-semibold shadow-card hover:bg-canvas">
+        <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold shadow-card hover:bg-canvas">
+          {fetcher.state !== 'idle' && <Spinner />}
           {fetcher.state !== 'idle' ? 'Uploading…' : preview ? 'Change photo' : 'Upload photo'}
           <input
             type="file"
@@ -184,7 +186,7 @@ export default function Respond({ loaderData, actionData }: Route.ComponentProps
               >
                 Accept nomination
               </Button>
-              <button
+              <PlainButton
                 type="submit"
                 name="intent"
                 value="decline"
@@ -192,7 +194,7 @@ export default function Respond({ loaderData, actionData }: Route.ComponentProps
                 className="text-sm font-semibold text-graphite-500 hover:text-ink"
               >
                 Decline
-              </button>
+              </PlainButton>
             </Form>
           </>
         )}

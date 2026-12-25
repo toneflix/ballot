@@ -1,5 +1,5 @@
-import { Outlet } from 'react-router';
 import { AppShell } from '../../components/shell/app-shell';
+import { PendingOutlet } from '../../components/shell/pending-outlet';
 import { api, expectData } from '../../lib/api';
 import { workspaceViews } from '../../lib/workspace';
 import type { Route } from './+types/layout';
@@ -33,7 +33,7 @@ export default function WorkspaceLayout({ loaderData }: Route.ComponentProps) {
       permissions={view.permissions}
       systemPermissions={systemPermissions}
     >
-      <Outlet />
+      <PendingOutlet scope="page" />
     </AppShell>
   );
 }

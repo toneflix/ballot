@@ -1,6 +1,6 @@
-import { Outlet } from 'react-router';
 import { SystemShell } from '../../components/shell/app-shell';
 import { SYSTEM_NAV, visibleNav } from '../../components/shell/nav';
+import { PendingOutlet } from '../../components/shell/pending-outlet';
 import { PageHeader } from '../../components/ui/page-header';
 import { Tabs } from '../../components/ui/tabs';
 import { api, expectData } from '../../lib/api';
@@ -31,7 +31,7 @@ export default function SystemLayout({ loaderData }: Route.ComponentProps) {
           end: true,
         }))}
       />
-      <Outlet context={{ permissions, hasWorkspaces: workspaces.length > 0 }} />
+      <PendingOutlet scope="tab" context={{ permissions, hasWorkspaces: workspaces.length > 0 }} />
     </SystemShell>
   );
 }

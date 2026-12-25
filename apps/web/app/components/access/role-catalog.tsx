@@ -4,6 +4,7 @@ import { Form, Link } from 'react-router';
 import { LEVEL_LABELS, type Permission, permissionLabel, type ScopeType } from '../../lib/access';
 import { roleLabel } from '../../lib/format';
 import { Badge } from '../ui/badge';
+import { PlainButton } from '../ui/button';
 import { Card } from '../ui/card';
 
 function RoleRow({
@@ -80,9 +81,9 @@ export function RoleCatalog({
                         <Form method="post">
                           <input type="hidden" name="intent" value="delete" />
                           <input type="hidden" name="id" value={role.id} />
-                          <button type="submit" className="text-muted hover:text-danger-fg">
+                          <PlainButton type="submit" className="text-muted hover:text-danger-fg">
                             Delete
-                          </button>
+                          </PlainButton>
                         </Form>
                       </span>
                     ) : (
