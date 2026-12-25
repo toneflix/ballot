@@ -42,7 +42,7 @@ class SignInReturn {
     return path ?? SignInReturn.HOME;
   }
 
-  /** Accepts only paths inside the workspace area of this app. */
+  /** Accepts only paths inside the management area of this app. */
   private managementPath(next: string | null): string | null {
     if (!next || !URL.canParse(next, window.location.origin)) {
       return null;
@@ -50,7 +50,9 @@ class SignInReturn {
 
     const { origin, pathname, search } = new URL(next, window.location.origin);
 
-    return origin === window.location.origin && /^\/(w|workspaces)\//.test(pathname) ? pathname + search : null;
+    return origin === window.location.origin && /^\/(w\/|workspaces\/|system(\/|$))/.test(pathname)
+      ? pathname + search
+      : null;
   }
 }
 
