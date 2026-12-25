@@ -39,6 +39,10 @@ export { type CandidateChanges, ManageCandidates } from './elections/manage-cand
 export { ManageOffices, type OfficeInput } from './elections/manage-offices';
 export type * from './elections/ports';
 export { UpdateElection } from './elections/update-election';
+export { CreateMockElection, type MockElectionInput } from './mock-elections/create-mock-election';
+export * from './mock-elections/entities';
+export type * from './mock-elections/ports';
+export { RunMockElection, type SimulatedVotes } from './mock-elections/run-mock-election';
 export * from './nominations/entities';
 export {
   type ClosedNominations,
@@ -70,6 +74,10 @@ export { MemberRegistry } from './registry/member-registry';
 export { IMPORT_FORMATS, ImportFile, type ImportFormat } from './registry/parsers/import-file';
 export type * from './registry/ports';
 export { VoterList } from './registry/voter-list';
+export { CleanStorage } from './resets/clean-storage';
+export type * from './resets/ports';
+export { ResetData } from './resets/reset-data';
+export { ResetPolicy } from './resets/reset-policy';
 export * from './results';
 export * from './shared/entities';
 export * from './shared/errors';

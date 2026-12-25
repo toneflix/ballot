@@ -95,6 +95,7 @@ export default function IdReview({ loaderData, actionData }: Route.ComponentProp
   return (
     <VoterScreen
       back={`/vote/${election.id}`}
+      mock={election.mock}
       title="Ask an umpire to check your ID"
       subtitle={`${election.title}. They'll match your photo ID to the voter list. Nobody else sees it.`}
     >

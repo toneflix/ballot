@@ -1,5 +1,6 @@
 import { Form, Link, redirect, useNavigation } from 'react-router';
-import { StatusBadge } from '../../components/ui/badge';
+import { MockElectionForm, mockElectionFrom } from '../../components/elections/mock-election-form';
+import { MockBadge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { EmptyState } from '../../components/ui/empty-state';
@@ -36,6 +37,18 @@ export async function clientLoader({ params, request }: Route.ClientLoaderArgs) 
 
 export async function clientAction({ params, request }: Route.ClientActionArgs) {
   const form = await request.formData();
+  if (form.get('intent') === 'mock') {
+    const { data, error } = await api.POST('/workspaces/{workspace}/mock-elections', {
+      params: { path: { workspace: params.workspace } },
+      body: mockElectionFrom(form),
+    });
+    if (!data) {
+      return { mockError: errorMessage(error) };
+    }
+
+    throw redirect(`/w/${params.workspace}/elections/${data.election.id}/mock`);
+  }
+
   const { data, error } = await api.POST('/workspaces/{workspace}/elections', {
     params: { path: { workspace: params.workspace } },
     body: {
@@ -55,38 +68,56 @@ export default function Elections({ loaderData, actionData }: Route.ComponentPro
   const { workspace, canCreate, elections } = loaderData;
   const busy = useNavigation().state === 'submitting';
   const base = `/w/${workspace.slug}/elections`;
+  const error = actionData && 'error' in actionData ? actionData.error : undefined;
+  const mockError = actionData && 'mockError' in actionData ? actionData.mockError : undefined;
 
   return (
     <>
       <PageHeader eyebrow={workspace.name} title="Elections" />
 
       {canCreate && (
-        <details className="group mb-6" open={Boolean(actionData?.error)}>
-          <summary className="inline-flex h-10 cursor-pointer list-none items-center rounded-xl bg-accent-strong px-4 text-sm font-semibold text-white shadow-button hover:bg-[#b33a0e] [&::-webkit-details-marker]:hidden">
-            + New election
-          </summary>
-          <Card className="mt-3 p-5">
-            <Form method="post" className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
-              <Field label="Title">
-                <TextInput name="title" required maxLength={120} placeholder="2026 exco election" />
-              </Field>
-              <Field label="Voting opens">
-                <TextInput name="opens_at" type="datetime-local" />
-              </Field>
-              <Field label="Voting closes">
-                <TextInput name="closes_at" type="datetime-local" />
-              </Field>
-              <Button type="submit" disabled={busy}>
-                Create election
-              </Button>
-            </Form>
-            {actionData?.error && (
-              <div className="mt-4">
-                <FormMessage>{actionData.error}</FormMessage>
-              </div>
-            )}
-          </Card>
-        </details>
+        <div className="mb-6 flex flex-wrap gap-3">
+          <details className="open:basis-full" open={Boolean(error)}>
+            <summary className="inline-flex h-10 cursor-pointer list-none items-center rounded-xl bg-accent-strong px-4 text-sm font-semibold text-white shadow-button hover:bg-[#b33a0e] [&::-webkit-details-marker]:hidden">
+              + New election
+            </summary>
+            <Card className="mt-3 p-5">
+              <Form method="post" className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
+                <Field label="Title">
+                  <TextInput name="title" required maxLength={120} placeholder="2026 exco election" />
+                </Field>
+                <Field label="Voting opens">
+                  <TextInput name="opens_at" type="datetime-local" />
+                </Field>
+                <Field label="Voting closes">
+                  <TextInput name="closes_at" type="datetime-local" />
+                </Field>
+                <Button type="submit" disabled={busy}>
+                  Create election
+                </Button>
+              </Form>
+              {error && (
+                <div className="mt-4">
+                  <FormMessage>{error}</FormMessage>
+                </div>
+              )}
+            </Card>
+          </details>
+          <details className="open:basis-full" open={Boolean(mockError)}>
+            <summary className="inline-flex h-10 cursor-pointer list-none items-center rounded-xl bg-white px-4 text-sm font-semibold shadow-card hover:bg-canvas [&::-webkit-details-marker]:hidden">
+              + Mock election
+            </summary>
+            <Card className="mt-3 p-5">
+              <p className="mb-4 text-[13px] text-muted">Practise with made-up voters. Every page says it's a mock.</p>
+              <MockElectionForm elections={elections.items.filter((election) => !election.mock)} busy={busy} />
+              {mockError && (
+                <div className="mt-4">
+                  <FormMessage>{mockError}</FormMessage>
+                </div>
+              )}
+            </Card>
+          </details>
+        </div>
       )}
 
       {elections.items.length === 0 ? (
@@ -114,6 +145,11 @@ export default function Elections({ loaderData, actionData }: Route.ComponentPro
                       <Link to={`${base}/${election.id}`} className="hover:text-accent-strong">
                         {election.title}
                       </Link>
+                      {election.mock && (
+                        <span className="ml-2">
+                          <MockBadge />
+                        </span>
+                      )}
                     </td>
                     <td className="px-5 py-3.5">
                       <StatusBadge status={election.status} label={statusLabel(election.status)} />

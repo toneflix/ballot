@@ -10,7 +10,7 @@ import {
 } from 'react-router';
 import { BrandedLayout } from '../../components/shell/branded-layout';
 import { PendingOutlet } from '../../components/shell/pending-outlet';
-import { Badge } from '../../components/ui/badge';
+import { Badge, MockBadge } from '../../components/ui/badge';
 import { api, expectPublic } from '../../lib/api';
 import { shortDate } from '../../lib/format';
 import { type LiveState, useLiveResults } from '../../lib/live-results';
@@ -52,6 +52,9 @@ function StatusBadge({ status, official }: { status: string; official: boolean }
       </Badge>
     );
   }
+  if (status === 'published') {
+    return <Badge tone="dark">Signed by umpires</Badge>;
+  }
   if (status === 'closed') {
     return <Badge tone="dark">Voting closed · waiting for umpires</Badge>;
   }
@@ -88,7 +91,12 @@ export default function ResultsLayout() {
   return (
     <BrandedLayout
       branding={overview.branding}
-      badge={<StatusBadge status={election.status} official={election.status === 'published'} />}
+      badge={
+        <span className="flex shrink-0 flex-wrap justify-end gap-2">
+          {election.mock && <MockBadge />}
+          <StatusBadge status={election.status} official={election.status === 'published' && !election.mock} />
+        </span>
+      }
       header={
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>

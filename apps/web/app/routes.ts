@@ -11,6 +11,7 @@ export default [
   route('sign-out', 'routes/sign-out.tsx'),
   route('workspaces', 'routes/workspaces.tsx'),
   route('workspaces/new', 'routes/workspaces-new.tsx'),
+  route('system/reset', 'routes/system-reset.tsx'),
   ...prefix('results/:election', [
     layout(publicPage('routes/results/layout.tsx'), [
       index('routes/results/live.tsx'),
@@ -26,6 +27,8 @@ export default [
         index('routes/workspace/elections/ballot.tsx'),
         route('voters', 'routes/workspace/elections/voters.tsx'),
         route('roles', 'routes/workspace/elections/roles.tsx'),
+        route('mock', 'routes/workspace/elections/mock.tsx'),
+        route('new-mock', 'routes/workspace/elections/new-mock.tsx'),
         route('settings', 'routes/workspace/elections/settings.tsx'),
       ]),
       route('elections/:election/results', 'routes/workspace/election-results.tsx'),

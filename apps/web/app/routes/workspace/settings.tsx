@@ -3,25 +3,37 @@ import { Button } from '../../components/ui/button';
 import { Card, CardHeader } from '../../components/ui/card';
 import { Field, FormMessage, Select, TextInput } from '../../components/ui/form';
 import { PageHeader } from '../../components/ui/page-header';
+import { ResetCard } from '../../components/ui/reset-card';
 import { api, expectData } from '../../lib/api';
 import { countryName } from '../../lib/format';
 import { errorMessage, text } from '../../lib/forms';
+import { canReset } from '../../lib/resets';
 import { workspaceViews } from '../../lib/workspace';
 import type { Route } from './+types/settings';
 
 export const meta: Route.MetaFunction = () => [{ title: 'Settings · Toneflix Ballot' }];
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const [view, regions] = await Promise.all([
+  const [view, regions, resettable] = await Promise.all([
     workspaceViews.load(params.workspace),
     api.GET('/reference/phone-regions').then(expectData),
+    canReset(),
   ]);
 
-  return { view, regions: regions.regions };
+  return { view, regions: regions.regions, resettable };
 }
 
 export async function clientAction({ params, request }: Route.ClientActionArgs) {
   const form = await request.formData();
+  if (form.get('intent') === 'reset') {
+    const { error } = await api.POST('/workspaces/{workspace}/reset', {
+      params: { path: { workspace: params.workspace } },
+      body: { confirmation: text(form, 'confirmation') ?? '' },
+    });
+
+    return error ? { resetError: errorMessage(error) } : { resetOk: 'Workspace reset.' };
+  }
+
   const { error } = await api.PATCH('/workspaces/{workspace}', {
     params: { path: { workspace: params.workspace } },
     body: {
@@ -36,7 +48,7 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
 }
 
 export default function Settings({ loaderData, actionData }: Route.ComponentProps) {
-  const { view, regions } = loaderData;
+  const { view, regions, resettable } = loaderData;
   const { workspace, permissions } = view;
   const canEdit = permissions.includes('manage_workspace');
   const busy = useNavigation().state === 'submitting';
@@ -85,6 +97,25 @@ export default function Settings({ loaderData, actionData }: Route.ComponentProp
             </Link>
           </div>
         </Card>
+        {resettable && (
+          <div className="flex flex-col gap-3">
+            {actionData && 'resetOk' in actionData && <FormMessage tone="ok">{actionData.resetOk}</FormMessage>}
+            <ResetCard
+              title="Reset this workspace"
+              confirmation={workspace.name}
+              action="Reset workspace"
+              error={actionData && 'resetError' in actionData ? actionData.resetError : undefined}
+              footer={
+                <Link to="/system/reset" className="font-medium text-accent-strong hover:underline">
+                  Reset the whole system instead
+                </Link>
+              }
+            >
+              This deletes its elections, votes, voter registry and imports. The workspace, its people and roles, and
+              its branding stay. You can't undo this.
+            </ResetCard>
+          </div>
+        )}
       </div>
     </>
   );

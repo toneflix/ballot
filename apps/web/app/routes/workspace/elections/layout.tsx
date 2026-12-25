@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { PendingOutlet } from '../../../components/shell/pending-outlet';
-import { StatusBadge } from '../../../components/ui/badge';
+import { MockBadge, StatusBadge } from '../../../components/ui/badge';
+import { buttonClass } from '../../../components/ui/button';
 import { PageHeader } from '../../../components/ui/page-header';
 import { Tabs } from '../../../components/ui/tabs';
 import { api, expectData } from '../../../lib/api';
@@ -43,6 +44,9 @@ export default function ElectionLayout({ loaderData }: Route.ComponentProps) {
     ...(permissions.includes('run_nominations') ? [{ label: 'Nominations', to: `${base}/nominations` }] : []),
     ...(permissions.includes('view_participation') ? [{ label: 'Umpire console', to: `${base}/umpire` }] : []),
     { label: 'Results', to: `${base}/results` },
+    ...(election.mock && permissions.includes('open_close_election')
+      ? [{ label: 'Mock controls', to: `${base}/mock` }]
+      : []),
     ...(permissions.includes('edit_ballot') ? [{ label: 'Settings', to: `${base}/settings` }] : []),
   ];
   const context: ElectionContext = { view, workspace, workspacePermissions };
@@ -60,7 +64,17 @@ export default function ElectionLayout({ loaderData }: Route.ComponentProps) {
           </>
         }
         title={election.title}
-        actions={<StatusBadge status={election.status} label={statusLabel(election.status)} />}
+        actions={
+          <>
+            {!election.mock && workspacePermissions.includes('create_election') && (
+              <Link to={`${base}/new-mock`} className={buttonClass('secondary')}>
+                Try as a mock
+              </Link>
+            )}
+            {election.mock && <MockBadge />}
+            <StatusBadge status={election.status} label={statusLabel(election.status)} />
+          </>
+        }
       />
       <Tabs items={tabs} />
       <PendingOutlet scope="tab" context={context} />

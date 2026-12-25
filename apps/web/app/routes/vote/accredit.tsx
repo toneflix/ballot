@@ -74,6 +74,7 @@ export default function Accredit({ loaderData, actionData }: Route.ComponentProp
     <VoterScreen
       brand
       workspace={election.workspace.name}
+      mock={election.mock}
       step={purpose === 'vote' ? 'Step 1 of 3' : undefined}
       title={election.title}
       subtitle={closes ? `${subject} ${opening}${closesVerb} ${closes}` : undefined}

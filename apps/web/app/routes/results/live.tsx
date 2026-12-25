@@ -127,7 +127,10 @@ export default function LiveResults({ actionData, params }: Route.ComponentProps
         </EmptyState>
       )}
       {election.status === 'published' && (
-        <Notice tone="accent">It's official. {overview.signature_count} umpires have signed off on this result.</Notice>
+        <Notice tone="accent">
+          {overview.election.mock ? 'This was a mock election.' : "It's official."} {overview.signature_count} umpires
+          have signed off on this result.
+        </Notice>
       )}
       <div className="grid gap-4 md:grid-cols-2">
         <CommitmentCard latest={results.latest} base={base} />

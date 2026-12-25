@@ -135,6 +135,7 @@ export default function Respond({ loaderData, actionData }: Route.ComponentProps
   return (
     <VoterScreen
       workspace={election.workspace.name}
+      mock={election.mock}
       title={`You've been nominated for ${nomination.office.title}`}
       subtitle={election.title}
     >
