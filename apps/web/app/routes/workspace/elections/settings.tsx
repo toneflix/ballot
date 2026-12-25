@@ -56,7 +56,7 @@ export default function ElectionSettings({ actionData }: Route.ComponentProps) {
             Save changes
           </Button>
         ) : (
-          <FormMessage tone="ok">Voting has opened, so these details are frozen.</FormMessage>
+          <FormMessage tone="ok">Voting has started, so these can't be changed.</FormMessage>
         )}
         {actionData && 'error' in actionData && <FormMessage>{actionData.error}</FormMessage>}
         {actionData && 'ok' in actionData && <FormMessage tone="ok">{actionData.ok}</FormMessage>}

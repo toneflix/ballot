@@ -121,7 +121,7 @@ function useNomineeSearch(electionId: string, query: string, takeToken: () => st
 function OfficeChips({ offices }: { offices: { id: string; title: string }[] }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-[13px] font-semibold">Office</legend>
+      <legend className="mb-2 text-[13px] font-semibold">Position</legend>
       <div className="flex flex-wrap gap-2">
         {offices.map((office, index) => (
           <label key={office.id} className="cursor-pointer">
@@ -149,7 +149,7 @@ function NomineePicker({ electionId, takeToken }: { electionId: string; takeToke
   const { matches, searching } = useNomineeSearch(electionId, picked ? '' : query, takeToken);
 
   return (
-    <VoterField label="Nominee">
+    <VoterField label="Who are you nominating?">
       <input type="hidden" name="nominee_member_id" value={picked?.member_id ?? ''} />
       <input
         value={picked ? picked.full_name : query}
@@ -164,7 +164,7 @@ function NomineePicker({ electionId, takeToken }: { electionId: string; takeToke
       {searching && (
         <span role="status" className="flex items-center gap-2 text-xs font-normal text-muted">
           <Spinner className="size-3" />
-          Searching the voter list…
+          Looking…
         </span>
       )}
       {!picked && matches.length > 0 && (
@@ -240,11 +240,11 @@ export default function Nominate({ loaderData, actionData }: Route.ComponentProp
           <OfficeChips offices={form.offices} />
           <NomineePicker electionId={election.id} takeToken={takeToken} />
           {!form.nominator && (
-            <VoterField label="Your name" hint="Shown to organizers and the nominee">
+            <VoterField label="Your name" hint="The organizers and the person you nominate will see this">
               <input name="nominator_name" required autoComplete="name" className={inputClass} />
             </VoterField>
           )}
-          <VoterField label="Why this person?" hint="Shown to organizers and the nominee">
+          <VoterField label="Why this person?" hint="The organizers and the person you nominate will see this">
             <textarea name="reason" required minLength={3} maxLength={2000} className={textareaClass} />
           </VoterField>
           {needsToken && <HumanCheck key={`${round}-${retry}`} onToken={setToken} />}
@@ -252,12 +252,12 @@ export default function Nominate({ loaderData, actionData }: Route.ComponentProp
           <p className="text-[13px] leading-relaxed text-muted">
             Next,{' '}
             {seconders > 0
-              ? `${seconders} other ${seconders === 1 ? 'voter' : 'voters'} must second this nomination using the link you'll get, and `
+              ? `${seconders} other ${seconders === 1 ? 'voter needs' : 'voters need'} to back it, using a link we'll give you, and `
               : ''}
-            the nominee must accept.
+            the person you nominate has to say yes.
           </p>
           <Button type="submit" disabled={submitting} className={bigButtonClass}>
-            {submitting ? 'Sending…' : 'Submit nomination'}
+            {submitting ? 'Sending…' : 'Send nomination'}
           </Button>
         </Form>
       )}

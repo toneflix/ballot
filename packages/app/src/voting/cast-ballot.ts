@@ -16,11 +16,11 @@ export interface VoterBallot {
 }
 
 const BALLOT_ERRORS: Record<string, string> = {
-  missing_office: 'Pick a candidate or abstain for every office.',
-  duplicate_office: 'Pick once per office.',
+  missing_office: 'Pick someone or abstain for every position.',
+  duplicate_office: 'Pick only once for each position.',
   unknown_office: 'This ballot has changed. Reload and try again.',
   unknown_candidate: 'This ballot has changed. Reload and try again.',
-  abstain_not_allowed: 'One of the offices does not allow abstaining.',
+  abstain_not_allowed: 'You have to pick someone for one of the positions.',
 };
 
 /**
@@ -57,10 +57,10 @@ export class CastBallot {
     const pass = await this.passes.resolve(passToken, election.id, 'vote');
 
     if (!this.calendar.votingOpen(election)) {
-      throw new ForbiddenError('Voting is not open for this election.');
+      throw new ForbiddenError("Voting isn't open right now.");
     }
     if (!(await this.voters.findByEntry(pass.entryId)) || !(await this.accreditations.findByEntry(pass.entryId))) {
-      throw new ForbiddenError('Get accredited before you vote.');
+      throw new ForbiddenError("Confirm it's you before you vote.");
     }
 
     const sheet = await this.sheets.forElection(election.id);

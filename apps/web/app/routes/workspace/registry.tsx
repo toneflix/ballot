@@ -17,7 +17,7 @@ const RECENT_IMPORTS = 5;
 const ELECTION_CHOICES = 50;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-export const meta: Route.MetaFunction = () => [{ title: 'Voter registry · Toneflix Ballot' }];
+export const meta: Route.MetaFunction = () => [{ title: 'Members · Toneflix Ballot' }];
 
 export async function clientLoader({ params, request }: Route.ClientLoaderArgs) {
   const view = await workspaceViews.load(params.workspace);
@@ -75,7 +75,7 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
     }
     if (file.size > MAX_FILE_BYTES) {
       return {
-        error: 'The file is larger than 5 MB. Split it and import each part.',
+        error: 'That file is over 5 MB. Split it up and import each part.',
       };
     }
 
@@ -108,7 +108,7 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
     },
   });
 
-  return data ? { ok: `${data.member.full_name} added to the registry.` } : { error: errorMessage(error) };
+  return data ? { ok: `${data.member.full_name} added.` } : { error: errorMessage(error) };
 }
 
 function contact(member: { email: string | null; phone: string | null }) {
@@ -130,7 +130,7 @@ export default function Registry({ loaderData, actionData }: Route.ComponentProp
 
   return (
     <>
-      <PageHeader eyebrow={view.workspace.name} title="Voter registry" />
+      <PageHeader eyebrow={view.workspace.name} title="Members" />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Members" value={summary.total.toLocaleString('en')} />
@@ -141,7 +141,7 @@ export default function Registry({ loaderData, actionData }: Route.ComponentProp
           <span className="text-muted">Codes go by SMS</span>
         </StatTile>
         <StatTile label="No contact" value={summary.no_contact.toLocaleString('en')} tone="warn">
-          Umpires review these
+          They need an ID check to vote
         </StatTile>
       </div>
 
@@ -195,7 +195,7 @@ export default function Registry({ loaderData, actionData }: Route.ComponentProp
                 {members.items.length === 0 && (
                   <tr>
                     <td colSpan={4} className="px-5 py-6 text-muted">
-                      {params.get('q') ? 'No members match.' : 'The registry is empty. Import a member list to begin.'}
+                      {params.get('q') ? 'No members found.' : 'No members yet. Import a list to get started.'}
                     </td>
                   </tr>
                 )}
@@ -229,9 +229,9 @@ export default function Registry({ loaderData, actionData }: Route.ComponentProp
                     className="rounded-xl bg-canvas p-2 text-[13px] font-normal file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-[13px] file:font-semibold file:shadow-card"
                   />
                 </Field>
-                <Field label="Also add to an election" hint="Optional. Members are added to its voter list.">
+                <Field label="Also add to an election" hint="Optional. We'll put them on its voter list too.">
                   <Select name="election_id" defaultValue={params.get('election') ?? ''}>
-                    <option value="">Registry only</option>
+                    <option value="">No, just add members</option>
                     {elections.map((election) => (
                       <option key={election.id} value={election.id}>
                         {election.title}
@@ -240,7 +240,7 @@ export default function Registry({ loaderData, actionData }: Route.ComponentProp
                   </Select>
                 </Field>
                 <Button type="submit" disabled={submitting === 'import'}>
-                  {submitting === 'import' ? 'Uploading…' : 'Upload and map columns'}
+                  {submitting === 'import' ? 'Uploading…' : 'Upload'}
                 </Button>
               </Form>
             </Card>
@@ -257,7 +257,7 @@ export default function Registry({ loaderData, actionData }: Route.ComponentProp
                 <Field label="Email">
                   <TextInput name="email" type="email" />
                 </Field>
-                <Field label="Phone" hint="Local numbers use the workspace country.">
+                <Field label="Phone" hint="Local numbers are fine. We'll use your workspace's country.">
                   <TextInput name="phone" type="tel" />
                 </Field>
                 <Field label="Member number">

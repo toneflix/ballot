@@ -103,15 +103,14 @@ function ChainCheck({ workspaceId }: { workspaceId: string }) {
   return (
     <Card className="mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
       <div>
-        <h2 className="text-sm font-semibold">Tamper check</h2>
+        <h2 className="text-sm font-semibold">Has anything been changed?</h2>
         <p className="mt-1 text-[13px] text-muted">
-          {state.kind === 'idle' &&
-            'Each event carries a hash of the one before it. Recompute every hash to check none was changed.'}
-          {state.kind === 'running' && `Checking… ${state.checked.toLocaleString()} events so far.`}
+          {state.kind === 'idle' && 'Check that nobody has edited or removed anything from this log.'}
+          {state.kind === 'running' && `Checking… ${state.checked.toLocaleString()} so far.`}
           {state.kind === 'intact' &&
-            `All ${state.checked.toLocaleString()} events in the system log check out, up to the newest one.`}
-          {state.kind === 'broken' && `The chain breaks at event #${state.seq}. Report this to the system admin.`}
-          {state.kind === 'failed' && 'The check could not finish. Try again.'}
+            `All good. We checked ${state.checked.toLocaleString()} events and none were changed.`}
+          {state.kind === 'broken' && `Something was changed at event #${state.seq}. Tell the system admin.`}
+          {state.kind === 'failed' && "The check didn't finish. Try again."}
         </p>
       </div>
       <div className="flex items-center gap-3">
@@ -126,7 +125,7 @@ function ChainCheck({ workspaceId }: { workspaceId: string }) {
           </Badge>
         )}
         <Button variant="secondary" onClick={run} pending={state.kind === 'running'}>
-          {state.kind === 'running' ? 'Checking…' : 'Verify chain'}
+          {state.kind === 'running' ? 'Checking…' : 'Check the log'}
         </Button>
       </div>
     </Card>
@@ -145,7 +144,7 @@ export default function AuditLog({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <PageHeader eyebrow="Workspace and election actions, hash-chained" title="Audit log" />
+      <PageHeader eyebrow="Everything people have done here" title="Audit log" />
       <ChainCheck key={workspace.id} workspaceId={workspace.id} />
 
       <Card className="overflow-hidden">
@@ -198,7 +197,7 @@ export default function AuditLog({ loaderData }: Route.ComponentProps) {
               {events.items.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-5 py-8 text-center text-muted">
-                    No events recorded for this workspace yet.
+                    Nothing has happened here yet.
                   </td>
                 </tr>
               )}

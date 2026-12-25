@@ -51,10 +51,10 @@ export class ElectionCloser {
         targetId: election.id,
         payload: {},
       });
-      throw new ConflictError('The running tallies do not match a recount of the ballots. Nothing was signed.');
+      throw new ConflictError("The totals don't match the ballots, so nothing was signed. Tell the system admin.");
     }
     if (outcome.status !== 'signed') {
-      throw new ConflictError('The ballot box did not sign a final commitment.');
+      throw new ConflictError("The final count wasn't signed. Try again.");
     }
 
     const final = outcome.signed;

@@ -77,7 +77,7 @@ export default function Elections({ loaderData, actionData }: Route.ComponentPro
                 <TextInput name="closes_at" type="datetime-local" />
               </Field>
               <Button type="submit" disabled={busy}>
-                Create draft
+                Create election
               </Button>
             </Form>
             {actionData?.error && (
@@ -92,8 +92,8 @@ export default function Elections({ loaderData, actionData }: Route.ComponentPro
       {elections.items.length === 0 ? (
         <EmptyState title="No elections yet">
           {canCreate
-            ? 'Create a draft to start adding offices and candidates.'
-            : 'Elections you are part of appear here.'}
+            ? 'Create one, then add the positions and candidates.'
+            : "You'll see the elections you're part of here."}
         </EmptyState>
       ) : (
         <Card className="overflow-hidden">

@@ -59,7 +59,7 @@ function ShareLink() {
     <section className="rounded-2xl bg-white p-5 shadow-card">
       <h2 className="text-sm font-semibold">Nomination sent</h2>
       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
-        Share this link with the voters who will second it. We've also let the nominee know.
+        Now share this link with people who'll back it. We've told the person you nominated.
       </p>
       <p className="mt-3 truncate rounded-xl bg-canvas px-3.5 py-3 font-mono text-xs">{url}</p>
       <Button
@@ -97,7 +97,7 @@ export default function Second({ loaderData, actionData }: Route.ComponentProps)
           <p className="mt-2 text-[15px] leading-relaxed">"{nomination.reason}"</p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
             <span>
-              Seconded by {nomination.seconds} of {nomination.seconders_required}
+              Backed by {nomination.seconds} of {nomination.seconders_required}
             </span>
             <Badge tone={stage === 'rejected' || stage === 'withdrawn' ? 'neutral' : 'accent'} dot>
               {stageLabel(nomination.stage)}
@@ -105,11 +105,11 @@ export default function Second({ loaderData, actionData }: Route.ComponentProps)
           </div>
         </section>
         {actionData?.error && <VoterNotice>{actionData.error}</VoterNotice>}
-        {actionData?.seconded && <VoterNotice tone="accent">Thanks. Your second is recorded.</VoterNotice>}
+        {actionData?.seconded && <VoterNotice tone="accent">Thanks for backing this nomination.</VoterNotice>}
         {needed && !justMade && !actionData?.seconded && (
           <Form method="post">
             <Button type="submit" disabled={submitting} className={bigButtonClass}>
-              {submitting ? 'Recording…' : 'Second this nomination'}
+              {submitting ? 'Recording…' : 'Back this nomination'}
             </Button>
           </Form>
         )}

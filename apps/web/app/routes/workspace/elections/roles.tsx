@@ -41,7 +41,7 @@ export default function ElectionRoles({ loaderData, actionData }: Route.Componen
             <Field label="Email">
               <TextInput name="email" type="email" required placeholder="umpire@example.com" />
             </Field>
-            <Field label="Name" hint="Needed only if they have never signed in.">
+            <Field label="Name" hint="Only if they're new here.">
               <TextInput name="name" maxLength={120} />
             </Field>
             <Field label="Role">
@@ -54,7 +54,7 @@ export default function ElectionRoles({ loaderData, actionData }: Route.Componen
               </Select>
             </Field>
             <p className="text-[11px] text-muted">
-              An election needs two umpires before it can open. Candidates cannot hold a role in their own election.
+              You need two umpires before voting can open. Candidates can't have a role in their own election.
             </p>
             <Button type="submit" disabled={busy}>
               Assign

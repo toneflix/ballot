@@ -144,7 +144,7 @@ export default function Respond({ loaderData, actionData }: Route.ComponentProps
           <p className="mt-2 text-[15px] leading-relaxed">"{nomination.reason}"</p>
           <p className="mt-3 flex items-center gap-2 text-xs text-muted">
             <span className="size-1.5 rounded-full bg-accent" />
-            Nominated by {nomination.nominator_name} · seconded by {nomination.seconds}{' '}
+            Nominated by {nomination.nominator_name} · backed by {nomination.seconds}{' '}
             {nomination.seconds === 1 ? 'voter' : 'voters'}
           </p>
         </section>
@@ -154,8 +154,8 @@ export default function Respond({ loaderData, actionData }: Route.ComponentProps
         {answered ? (
           <VoterNotice tone="accent">
             {nomination.accepted
-              ? 'You accepted this nomination. Organizers review it once it has all its seconders.'
-              : 'You declined this nomination.'}
+              ? "You're in. The organizers will take it from here."
+              : 'You said no to this nomination. Thanks for letting us know.'}
           </VoterNotice>
         ) : (
           <>
@@ -163,7 +163,7 @@ export default function Respond({ loaderData, actionData }: Route.ComponentProps
             <Form method="post" className="flex flex-col gap-5">
               <VoterField
                 label="Your statement"
-                hint={`Tell voters why you are standing. Up to ${STATEMENT_WORDS} words.`}
+                hint={`Tell voters why you want the job, in up to ${STATEMENT_WORDS} words.`}
               >
                 <textarea
                   name="statement"

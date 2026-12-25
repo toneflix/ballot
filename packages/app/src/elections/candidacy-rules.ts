@@ -26,15 +26,15 @@ export class CandidacyRules {
     memberId: string | null,
   ): Promise<{ office: Office; member: Member | null }> {
     if (!this.rulebook.rules(election.status).ballot_editable) {
-      throw new InvalidInputError('Offices and candidates are frozen once voting opens.');
+      throw new InvalidInputError("Voting has started, so the ballot can't be changed.");
     }
 
     const office = await this.offices.findById(officeId);
     if (!office || office.electionId !== election.id) {
-      throw new InvalidInputError('That office is not on this ballot.');
+      throw new InvalidInputError("That position isn't on this ballot.");
     }
     if ((await this.candidates.countForOffice(office.id)) >= BallotLimits.MAX_CANDIDATES_PER_OFFICE) {
-      throw new InvalidInputError(`An office can have up to ${BallotLimits.MAX_CANDIDATES_PER_OFFICE} candidates.`);
+      throw new InvalidInputError(`A position can have up to ${BallotLimits.MAX_CANDIDATES_PER_OFFICE} candidates.`);
     }
     if (!memberId) {
       return { office, member: null };
@@ -42,7 +42,7 @@ export class CandidacyRules {
 
     const member = await this.members.findById(memberId);
     if (!member || member.workspaceId !== election.workspaceId) {
-      throw new InvalidInputError('That member is not in this workspace’s registry.');
+      throw new InvalidInputError("That person isn't one of your members.");
     }
     if (await this.candidates.standsFor(office.id, member.id)) {
       throw new ConflictError(`${member.fullName} already stands for ${office.title}.`);

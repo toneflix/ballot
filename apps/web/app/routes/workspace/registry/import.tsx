@@ -21,7 +21,7 @@ const PAGE_SIZE = 50;
 const POLL_MS = 1500;
 const STUCK_AFTER_MS = 10 * 60 * 1000;
 const TARGETS = Object.keys(TARGET_LABELS) as Schemas['ColumnMapping']['target'][];
-const STEPS = ['Upload', 'Map columns', 'Check rows', 'Review', 'Imported'];
+const STEPS = ['Upload', 'Match columns', 'Check rows', 'Review', 'Imported'];
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'needs_review', label: 'Needs a look' },
   { value: 'invalid', label: 'Invalid' },
@@ -252,7 +252,7 @@ function Mapping({ job, preview }: { job: Job; preview: Schemas['ImportPreview']
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-canvas px-5 py-4">
           <p className="text-[12px] text-muted">
-            Showing the first {preview.rows.length} rows. Map at least a name and one contact column.
+            Showing the first {preview.rows.length} rows. We need at least a name, plus an email or phone number.
           </p>
           <Button type="submit" disabled={busy}>
             {busy ? 'Saving…' : 'Check rows'}
@@ -286,8 +286,8 @@ function Progress({ job }: { job: Job }) {
         {job.status === 'committing' ? 'Saving members' : 'Checking rows'}
       </p>
       <p className="mt-1 text-[13px] text-muted">
-        {done.toLocaleString('en')} of {job.total_rows.toLocaleString('en')} rows. You can leave this page; it keeps
-        going.
+        {done.toLocaleString('en')} of {job.total_rows.toLocaleString('en')} rows. You can leave this page and we'll
+        keep going.
       </p>
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-canvas">
         <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${percent}%` }} />
@@ -295,7 +295,7 @@ function Progress({ job }: { job: Job }) {
       {stuck && (
         <Form method="post" className="mt-4 flex flex-wrap items-center gap-3">
           <input type="hidden" name="intent" value="cancel" />
-          <p className="text-[12px] text-warn-fg">No progress for a while. Nothing has been saved yet.</p>
+          <p className="text-[12px] text-warn-fg">This seems stuck. Nothing has been saved yet.</p>
           <Button type="submit" variant="secondary">
             Cancel import
           </Button>
@@ -356,9 +356,7 @@ function ReviewRow({ row }: { row: Row }) {
           )}
           {row.status === 'duplicate' && (
             <p className="mt-1.5 text-[12px] text-muted">
-              {row.match_row_number
-                ? `Same person as row ${row.match_row_number} in this file.`
-                : 'Already in the registry.'}
+              {row.match_row_number ? `Same person as row ${row.match_row_number} in this file.` : 'Already a member.'}
             </p>
           )}
         </div>
@@ -422,10 +420,10 @@ function Review({ job, rows, filter }: { job: Job; rows: Schemas['ImportRowPage'
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="New members" value={job.counts.new.toLocaleString('en')} />
         <StatTile label="Updates" value={job.counts.update.toLocaleString('en')}>
-          <span className="text-muted">Matched by member number or contact</span>
+          <span className="text-muted">We already have these people</span>
         </StatTile>
         <StatTile label="Duplicates" value={job.counts.duplicate.toLocaleString('en')} tone="warn">
-          Merged unless you choose otherwise
+          Merged unless you say otherwise
         </StatTile>
         <StatTile label="Invalid" value={job.counts.invalid.toLocaleString('en')} tone="danger">
           Skipped unless fixed
@@ -457,7 +455,7 @@ function Review({ job, rows, filter }: { job: Job; rows: Schemas['ImportRowPage'
           ))}
           {rows.items.length === 0 && (
             <li className="border-t border-canvas px-5 py-6 text-[13px] text-muted">
-              {filter === 'needs_review' ? 'Nothing needs a look. Every row is ready.' : 'No rows here.'}
+              {filter === 'needs_review' ? 'All clear. Every row is ready.' : 'No rows here.'}
             </li>
           )}
         </ul>
@@ -476,8 +474,7 @@ function Review({ job, rows, filter }: { job: Job; rows: Schemas['ImportRowPage'
       <div className="mt-6 lg:sticky lg:bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink px-5 py-4 text-white shadow-card">
         <p className="text-[13px]">
           {importable.toLocaleString('en')} rows will be saved
-          {job.election_id ? ' and added to the voter list' : ''}. Duplicates merge unless you choose otherwise; invalid
-          and skipped rows are left out.
+          {job.election_id ? ' and added to the voter list' : ''}. Rows with problems, and any you skip, are left out.
         </p>
         <div className="flex gap-2">
           <Form method="post">
@@ -505,14 +502,14 @@ function Finished({ job, workspace }: { job: Job; workspace: string }) {
         <p className="text-sm font-semibold">Import finished</p>
         <p className="mt-1 text-[13px] text-muted">
           {job.counts.new.toLocaleString('en')} new, {job.counts.update.toLocaleString('en')} updated and{' '}
-          {job.counts.duplicate.toLocaleString('en')} duplicates handled as you chose
-          {job.election_id ? ', all on the voter list' : ''}. {job.counts.invalid.toLocaleString('en')} invalid rows
-          were left out.
+          {job.counts.duplicate.toLocaleString('en')} duplicates sorted
+          {job.election_id ? ', all on the voter list' : ''}. {job.counts.invalid.toLocaleString('en')} rows with
+          problems were left out.
         </p>
         <div className="mt-4 flex gap-4 text-[13px] font-medium text-accent-strong">
-          <Link to={`/w/${workspace}/registry`}>Open the registry</Link>
+          <Link to={`/w/${workspace}/registry`}>See your members</Link>
           {job.election_id && (
-            <Link to={`/w/${workspace}/elections/${job.election_id}/voters`}>Open the voter list</Link>
+            <Link to={`/w/${workspace}/elections/${job.election_id}/voters`}>See the voter list</Link>
           )}
         </div>
       </Card>
@@ -522,11 +519,11 @@ function Finished({ job, workspace }: { job: Job; workspace: string }) {
   return (
     <Card className="p-6">
       <p className="text-sm font-semibold">
-        {job.status === 'failed' ? 'This import failed' : 'This import was cancelled'}
+        {job.status === 'failed' ? "This import didn't work" : 'This import was cancelled'}
       </p>
-      <p className="mt-1 text-[13px] text-muted">{job.error ?? 'Nothing was saved. Upload the file again to retry.'}</p>
+      <p className="mt-1 text-[13px] text-muted">{job.error ?? 'Nothing was saved. Upload the file to try again.'}</p>
       <Link to={`/w/${workspace}/registry`} className="mt-4 inline-block text-[13px] font-medium text-accent-strong">
-        Back to the registry
+        Back to members
       </Link>
     </Card>
   );
@@ -540,7 +537,7 @@ export default function ImportJob({ loaderData, actionData, params }: Route.Comp
       <PageHeader
         eyebrow={
           <Link to={`/w/${params.workspace}/registry`} className="hover:text-ink">
-            Voter registry
+            Members
           </Link>
         }
         title={job.file_name}

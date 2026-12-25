@@ -11,7 +11,7 @@ export const meta: Route.MetaFunction = () => [
   { title: 'Toneflix Ballot' },
   {
     name: 'description',
-    content: 'Secure elections with accreditation, anonymous ballots and verifiable results.',
+    content: 'Online voting your whole group can trust.',
   },
 ];
 

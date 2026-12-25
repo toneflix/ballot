@@ -33,6 +33,8 @@ const insert = (table, row) =>
 /** Sample voters, offices and candidates for the 2026 exco election and a nominations election. */
 function sampleSql() {
   const statements = [
+    // The seed's own ballot and members share contacts with the voters below.
+    ...['candidates', 'offices', 'voter_list_entries', 'members'].map((table) => `DELETE FROM ${table};`),
     `UPDATE elections SET status = 'open', closes_at = '${LATER}' WHERE id = '${EXCO}';`,
     `UPDATE elections SET status = 'nomination', title = '2027 exco election' WHERE id = '${NOMINATIONS}';`,
     insert('nomination_settings', {
@@ -377,9 +379,9 @@ try {
     await page.getByText('Candidate E', { exact: true }).click();
     await page.getByText('Candidate F', { exact: true }).click();
     await page.locator('fieldset').nth(3).getByText('Abstain').click();
-    await page.getByRole('button', { name: 'Review and submit' }).click();
+    await page.getByRole('button', { name: 'Check my choices' }).click();
     await shot('04-ballot-review');
-    await page.getByRole('button', { name: 'Cast my ballot' }).click();
+    await page.getByRole('button', { name: 'Cast my vote' }).click();
     await page.waitForURL('**/receipt');
     await page.locator('h1').waitFor();
     await shot('05-receipt');

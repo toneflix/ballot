@@ -50,14 +50,14 @@ export default function Settings({ loaderData, actionData }: Route.ComponentProp
             <Field label="Workspace name">
               <TextInput name="name" required maxLength={120} defaultValue={workspace.name} disabled={!canEdit} />
             </Field>
-            <Field label="Address" hint="Used in links. It cannot be changed.">
+            <Field label="Address" hint="This is in your links, so it can't be changed.">
               <TextInput value={`/w/${workspace.slug}`} disabled readOnly />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Country" hint="Two-letter code, such as NG.">
                 <TextInput name="country" required maxLength={2} defaultValue={workspace.country} disabled={!canEdit} />
               </Field>
-              <Field label="Default phone region" hint="How numbers like 0803… are read on import.">
+              <Field label="Default phone region" hint="So we know how to read numbers like 0803…">
                 <Select name="phone_region" defaultValue={workspace.phone_region} disabled={!canEdit}>
                   {regions.map((region) => (
                     <option key={region} value={region}>
@@ -78,9 +78,7 @@ export default function Settings({ loaderData, actionData }: Route.ComponentProp
         </Card>
         <Card>
           <CardHeader title="Branding" />
-          <p className="px-5 text-[13px] text-muted">
-            The logo and colour scheme voters see on their pages, the results page and messages.
-          </p>
+          <p className="px-5 text-[13px] text-muted">The logo and colors your voters see.</p>
           <div className="px-5 pt-3 pb-5">
             <Link to="branding" className="text-[13px] font-medium text-accent-strong hover:underline">
               Edit branding

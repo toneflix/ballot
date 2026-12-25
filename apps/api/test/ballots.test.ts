@@ -67,7 +67,7 @@ describe('ballot box', () => {
 
     const missing = await cast(fixture.electionId, pass, choicesFor(fixture).slice(0, 1));
     expect(missing.status).toBe(422);
-    expect(await missing.text()).toContain('every office');
+    expect(await missing.text()).toContain('every position');
 
     const abstain = fixture.offices.map((office) => ({ office_id: office.id, candidate_id: null }));
     expect((await cast(fixture.electionId, pass, abstain)).status).toBe(201);

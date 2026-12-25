@@ -68,9 +68,10 @@ function Waiting() {
   return (
     <div className="flex flex-col gap-5">
       <div className="rounded-2xl bg-white p-5 shadow-card">
-        <h2 className="text-sm font-semibold">An umpire is checking your ID</h2>
+        <h2 className="text-sm font-semibold">We're checking your ID</h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
-          Keep this page open, or come back to it on this device. Once an umpire approves you, your ballot opens here.
+          An umpire is taking a look. Keep this page open, or come back to it on this device, and your ballot will open
+          here once they're done.
         </p>
       </div>
       <Button
@@ -95,27 +96,27 @@ export default function IdReview({ loaderData, actionData }: Route.ComponentProp
     <VoterScreen
       back={`/vote/${election.id}`}
       title="Ask an umpire to check your ID"
-      subtitle={`${election.title}. Umpires compare your photo ID with the voter list. Only umpires see the photo.`}
+      subtitle={`${election.title}. They'll match your photo ID to the voter list. Nobody else sees it.`}
     >
       {review === 'pending' ? (
         <Waiting />
       ) : !election.id_review ? (
-        <VoterNotice>This election does not accept ID checks. Use the email or phone your organizers hold.</VoterNotice>
+        <VoterNotice>
+          This election doesn't do ID checks. Use the email or phone number your organizers have for you.
+        </VoterNotice>
       ) : (
         <Form method="post" encType="multipart/form-data" className="flex flex-col gap-4">
           {review === 'rejected' && (
-            <VoterNotice tone="danger">
-              An umpire could not match your last request. You can send a new one.
-            </VoterNotice>
+            <VoterNotice tone="danger">The umpire couldn't match your ID to the list. You can try again.</VoterNotice>
           )}
           {actionData?.error && <VoterNotice>{actionData.error}</VoterNotice>}
           <VoterField label="Full name" hint="As it appears on the voter list">
             <input name="full_name" required minLength={2} autoComplete="name" className={inputClass} />
           </VoterField>
-          <VoterField label="Member number" hint="Optional, helps the umpire find you">
+          <VoterField label="Member number" hint="Optional. It helps the umpire find you">
             <input name="member_ref" className={inputClass} />
           </VoterField>
-          <VoterField label="Email or phone" hint="Optional, a contact the umpire can add to your record">
+          <VoterField label="Email or phone" hint="Optional. The umpire can add it to your record">
             <input name="contact" className={inputClass} />
           </VoterField>
           <VoterField label="Photo of your ID">

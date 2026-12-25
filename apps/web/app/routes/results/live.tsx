@@ -23,10 +23,10 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
 }
 
 const RECEIPT_MESSAGES: Record<Schemas['ReceiptCheck']['status'], string> = {
-  pending: 'Receipts can be checked once voting closes and the ballot log is published.',
-  malformed: 'That does not look like a receipt. It has 12 letters and digits, like 7KQ2-M9XD-4TRB.',
-  not_found: 'That receipt is not in the final receipt set. Check it for typos, then tell an umpire.',
-  included: 'Your ballot was counted. Its receipt is in the final receipt set, and the proof below checks out.',
+  pending: 'You can check your receipt once voting closes.',
+  malformed: "That doesn't look like a receipt code. It should look like 7KQ2-M9XD-4TRB.",
+  not_found: "We can't find that code. Check for typos, and if it still doesn't work, tell an umpire.",
+  included: 'Your ballot was counted. The proof is below.',
 };
 
 function CommitmentCard({ latest, base }: { latest: Schemas['SignedCommitment'] | null; base: string }) {
@@ -34,23 +34,20 @@ function CommitmentCard({ latest, base }: { latest: Schemas['SignedCommitment'] 
 
   return (
     <Card className="p-5">
-      <h2 className="text-sm font-semibold">
-        {commitment?.is_final ? 'Final signed commitment' : 'Latest signed commitment'}
-      </h2>
+      <h2 className="text-sm font-semibold">{commitment?.is_final ? 'Final count, signed' : 'Latest signed count'}</h2>
       <p className="mt-1 text-[13px] text-muted">
-        Published every 5 minutes while ballots arrive, and once more at close. Anyone can check the ballot log against
-        the final one.
+        We sign the count every few minutes, so nobody can quietly change it later.
       </p>
       {commitment ? (
         <dl className="mt-4 grid grid-cols-3 gap-2">
           {[
-            ['Sequence', `#${commitment.sequence}`],
+            ['Count number', `#${commitment.sequence}`],
             ['Ballots', commitment.ballot_count.toLocaleString()],
-            ['Merkle root', commitment.ballot_root ? shortHash(commitment.ballot_root) : 'At close'],
+            ['Fingerprint', commitment.ballot_root ? shortHash(commitment.ballot_root) : 'At close'],
           ].map(([label, value]) => (
             <div key={label} className="rounded-xl bg-canvas px-3 py-2.5">
               <dt className="text-[11px] text-muted">{label}</dt>
-              <dd className={`mt-0.5 text-sm font-semibold ${label === 'Merkle root' ? 'font-mono text-[12px]' : ''}`}>
+              <dd className={`mt-0.5 text-sm font-semibold ${label === 'Fingerprint' ? 'font-mono text-[12px]' : ''}`}>
                 {value}
               </dd>
             </div>
@@ -58,7 +55,7 @@ function CommitmentCard({ latest, base }: { latest: Schemas['SignedCommitment'] 
         </dl>
       ) : (
         <p className="mt-4 rounded-xl bg-canvas px-3 py-3 text-[13px] text-muted">
-          The first commitment is signed once ballots arrive.
+          The first count is signed soon after the first vote.
         </p>
       )}
       {commitment && <p className="mt-3 text-[12px] text-muted">Signed {dateTime(commitment.published_at)}</p>}
@@ -66,7 +63,7 @@ function CommitmentCard({ latest, base }: { latest: Schemas['SignedCommitment'] 
         to={`${base}/commitments`}
         className="mt-3 inline-block text-[13px] font-medium text-accent-strong hover:underline"
       >
-        All commitments →
+        See every signed count →
       </Link>
     </Card>
   );
@@ -80,8 +77,8 @@ function ReceiptCard({ open, check }: { open: boolean; check: Schemas['ReceiptCh
       <h2 className="text-sm font-semibold">Check your receipt</h2>
       <p className="mt-1 text-[13px] text-muted">
         {open
-          ? 'Enter the code you got after voting to confirm your ballot was counted.'
-          : 'Opens after voting closes and the ballot log is published.'}
+          ? 'Enter the code you got after voting to see that your ballot was counted.'
+          : 'You can do this once voting closes.'}
       </p>
       <Form method="post" className="mt-4 flex gap-2">
         <input
@@ -121,19 +118,16 @@ export default function LiveResults({ actionData, params }: Route.ComponentProps
   return (
     <div className="space-y-4">
       {notStarted ? (
-        <EmptyState title="Voting has not started">Results appear here as soon as ballots arrive.</EmptyState>
+        <EmptyState title="Voting hasn't started yet">Results show up here once people start voting.</EmptyState>
       ) : tallies && results.definition ? (
         <OfficeTallies definition={results.definition} tallies={tallies} />
       ) : (
-        <EmptyState title="Totals appear when voting closes">
-          This election shows turnout only while voting is open, so no one can see who is ahead until the count is
-          final.
+        <EmptyState title="Results come out when voting closes">
+          Until then you can see how many people have voted, but not who's ahead.
         </EmptyState>
       )}
       {election.status === 'published' && (
-        <Notice tone="accent">
-          Official: {overview.signature_count} umpires checked the final count against its signed commitment.
-        </Notice>
+        <Notice tone="accent">It's official. {overview.signature_count} umpires have signed off on this result.</Notice>
       )}
       <div className="grid gap-4 md:grid-cols-2">
         <CommitmentCard latest={results.latest} base={base} />

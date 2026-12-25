@@ -40,7 +40,7 @@ export class VoterPasses {
 
   /** Finds a live pass for the election and purpose, or fails as unauthenticated. */
   async resolve(token: string | undefined, electionId: string, purpose: PassPurpose): Promise<VoterPass> {
-    const expired = new UnauthenticatedError('Confirm who you are to continue.');
+    const expired = new UnauthenticatedError("Confirm it's you to carry on.");
     if (!token) {
       throw expired;
     }

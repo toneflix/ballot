@@ -34,13 +34,13 @@ export default function Commitments() {
   return (
     <Card className="overflow-hidden">
       <header className="px-5 pt-5 pb-3">
-        <h2 className="text-sm font-semibold">Signed commitments</h2>
+        <h2 className="text-sm font-semibold">Signed counts</h2>
         <p className="mt-1 text-[13px] text-muted">
-          Each is signed with this election's key{' '}
+          We sign the count every few minutes while people vote, so nobody can quietly change it later. To check a
+          signature, use this election's key:{' '}
           <span className="font-mono text-[12px]" title={overview.public_key}>
             {shortHash(overview.public_key)}
           </span>
-          . Only the final one names the ballot and receipt roots, so earlier ones cannot date a ballot.
         </p>
       </header>
       <div className="overflow-x-auto">
@@ -50,7 +50,7 @@ export default function Commitments() {
               <th className="px-5 py-2.5 font-medium">#</th>
               <th className="px-5 py-2.5 font-medium">Signed</th>
               <th className="px-5 py-2.5 font-medium">Ballots</th>
-              <th className="px-5 py-2.5 font-medium">Ballot root</th>
+              <th className="px-5 py-2.5 font-medium">Fingerprint</th>
               <th className="px-5 py-2.5 font-medium">Signature</th>
             </tr>
           </thead>
@@ -73,7 +73,7 @@ export default function Commitments() {
             {loaderData.items.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-5 py-8 text-center text-muted">
-                  No commitments yet. The first is signed within five minutes of the first ballot.
+                  Nothing here yet. The first count is signed soon after the first vote.
                 </td>
               </tr>
             )}
@@ -87,7 +87,7 @@ export default function Commitments() {
             onClick={() => setSearch({ cursor: loaderData.next_cursor ?? '' })}
             className="text-[13px] font-medium text-accent-strong hover:underline"
           >
-            Later commitments →
+            Later counts →
           </button>
         </div>
       )}

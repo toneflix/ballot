@@ -8,11 +8,11 @@ export type CheckName = 'signatures' | 'leaves' | 'ballotRoot' | 'recount' | 're
 export type CheckState = 'waiting' | 'running' | 'passed' | 'failed';
 
 export const CHECKS: Array<{ name: CheckName; label: string }> = [
-  { name: 'signatures', label: 'Every commitment is signed with the election key' },
-  { name: 'leaves', label: 'Every ballot hashes to its published leaf' },
-  { name: 'ballotRoot', label: 'The ballots rebuild the final Merkle root' },
-  { name: 'recount', label: 'A recount matches the signed totals' },
-  { name: 'receipts', label: 'The receipt set rebuilds its root and matches the ballot count' },
+  { name: 'signatures', label: 'Every count was signed by this election' },
+  { name: 'leaves', label: 'No ballot was changed' },
+  { name: 'ballotRoot', label: 'No ballot was added or removed' },
+  { name: 'recount', label: 'Counting again gives the same totals' },
+  { name: 'receipts', label: 'There is one receipt for every ballot' },
 ];
 
 const PAGE = 100;

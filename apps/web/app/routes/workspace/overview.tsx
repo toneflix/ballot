@@ -61,7 +61,7 @@ export default function Overview({ loaderData }: Route.ComponentProps) {
         </section>
       ) : (
         <div className="mb-6">
-          <EmptyState title="No elections yet">Elections created in this workspace appear here.</EmptyState>
+          <EmptyState title="No elections yet">Your elections will show up here.</EmptyState>
         </div>
       )}
 
@@ -113,7 +113,9 @@ export default function Overview({ loaderData }: Route.ComponentProps) {
               </li>
             ))}
             {roles.length === 0 && (
-              <li className="py-2 text-[13px] text-muted">You have system-wide access to this workspace.</li>
+              <li className="py-2 text-[13px] text-muted">
+                You can see this workspace because you help run Toneflix Ballot.
+              </li>
             )}
           </ul>
         </Card>

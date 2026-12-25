@@ -107,7 +107,7 @@ export class VoterNominations {
     const office = await this.offices.findById(input.officeId);
     const nominee = await this.voters.findByMember(election.id, input.nomineeMemberId);
     if (!office || office.electionId !== election.id || !nominee) {
-      throw new NotFoundError('That office or nominee is not on this election.');
+      throw new NotFoundError("We can't find that person or position in this election.");
     }
 
     const made = nominator ? await this.nominations.countByNominator(office.id, nominator.entryId) : 0;
@@ -140,7 +140,7 @@ export class VoterNominations {
     });
     if (!created) {
       throw new InvalidInputError(
-        `${nominee.fullName} is already nominated for ${office.title}. Second that nomination instead.`,
+        `${nominee.fullName} is already nominated for ${office.title}. Back that nomination instead.`,
       );
     }
 
@@ -256,7 +256,7 @@ export class VoterNominations {
   /** Nominating without a voter pass needs the bot check. */
   private async ensureHuman(nominator: ListedVoter | null, proof: HumanProof): Promise<void> {
     if (!nominator && !(await this.humans.verify(proof.token, proof.ip))) {
-      throw new InvalidInputError('Complete the bot check and try again.');
+      throw new InvalidInputError("Tick the box to show you're not a robot, then try again.");
     }
   }
 
@@ -264,7 +264,7 @@ export class VoterNominations {
     const { election, workspace } = await this.elections.find(electionId);
     const settings = await this.settings.find(election.id);
     if (!this.window.isOpen(election, settings)) {
-      throw new ForbiddenError('Nominations are not open for this election.');
+      throw new ForbiddenError("Nominations aren't open right now.");
     }
 
     return { election, workspace, settings };
@@ -291,10 +291,10 @@ export class VoterNominations {
     const pass = await this.passes.resolve(passToken, election.id, 'nominate');
     const voter = await this.voters.findByEntry(pass.entryId);
     if (!voter) {
-      throw new UnauthenticatedError('Confirm who you are to continue.');
+      throw new UnauthenticatedError("Confirm it's you to carry on.");
     }
     if (settings.who === 'accredited_voters' && !(await this.accreditations.findByEntry(voter.entryId))) {
-      throw new ForbiddenError('Only accredited voters can take part in nominations for this election.');
+      throw new ForbiddenError("Only voters who've checked in can take part in nominations.");
     }
 
     return voter;

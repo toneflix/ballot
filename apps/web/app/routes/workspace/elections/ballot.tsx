@@ -156,7 +156,7 @@ function OfficeCard({
             <input type="hidden" name="intent" value="remove_office" />
             <input type="hidden" name="id" value={office.id} />
             <PlainButton type="submit" className="text-[12px] text-muted hover:text-danger-fg">
-              Remove office
+              Remove position
             </PlainButton>
           </Form>
         </div>
@@ -180,11 +180,11 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
       <div>
         {!view.rules.ballot_editable && (
           <div className="mb-4">
-            <FormMessage tone="ok">Voting has opened, so the ballot is frozen.</FormMessage>
+            <FormMessage tone="ok">Voting has started, so the ballot can't be changed.</FormMessage>
           </div>
         )}
         {offices.length === 0 && !editable ? (
-          <EmptyState title="No offices yet">Offices and their candidates appear here.</EmptyState>
+          <EmptyState title="No positions yet">Positions and candidates show up here.</EmptyState>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {offices.map((office) => (
@@ -199,21 +199,21 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
             open={Boolean(errorFor('add_office'))}
           >
             <summary className="cursor-pointer list-none py-3 text-center text-[13px] font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-              + Add office
+              + Add position
             </summary>
             <Form method="post" className="grid gap-4 px-5 pb-5 md:grid-cols-[2fr_90px_auto_auto] md:items-end">
               <input type="hidden" name="intent" value="add_office" />
-              <Field label="Office">
+              <Field label="Position">
                 <TextInput name="title" required maxLength={120} placeholder="Treasurer" />
               </Field>
               <Field label="Seats">
                 <TextInput name="seats" type="number" min={1} max={10} defaultValue={1} />
               </Field>
               <div className="pb-2.5">
-                <Checkbox name="allow_abstain" label="Allow abstain" defaultChecked />
+                <Checkbox name="allow_abstain" label="Let voters abstain" defaultChecked />
               </div>
               <Button type="submit" disabled={busy}>
-                Add office
+                Add position
               </Button>
               {errorFor('add_office') && (
                 <div className="md:col-span-4">

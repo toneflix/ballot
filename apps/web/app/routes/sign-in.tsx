@@ -26,7 +26,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
     return (
       <AuthCard title="Check your email">
         <p className="mt-2 text-sm text-muted">
-          If that address belongs to an admin, a sign-in link is on its way. It works once and expires soon.
+          If you have an account, your sign-in link is on its way. Use it soon, because it doesn't last long.
         </p>
         <Link
           to={{ search: params.toString() }}
@@ -41,13 +41,13 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
 
   return (
     <AuthCard title="Sign in to Toneflix Ballot">
-      <p className="mt-2 text-sm text-muted">For workspace admins, umpires and election officers.</p>
-      {params.has('next') && (
-        <Notice tone="warn">Sign in to open that page. The link we email brings you back to it.</Notice>
-      )}
-      {actionData?.invalid && <Notice tone="warn">Enter a valid email address.</Notice>}
+      <p className="mt-2 text-sm text-muted">
+        This is for the people running an election. To vote, use the link your organizers sent you.
+      </p>
+      {params.has('next') && <Notice tone="warn">Sign in and we'll take you back to that page.</Notice>}
+      {actionData?.invalid && <Notice tone="warn">That email doesn't look right. Check it and try again.</Notice>}
       {actionData && !actionData.sent && !actionData.invalid && (
-        <Notice tone="warn">We could not send a link right now. Try again in a moment.</Notice>
+        <Notice tone="warn">We couldn't send your link. Try again in a moment.</Notice>
       )}
       <Form method="post" className="mt-6 flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-[13px] font-medium">

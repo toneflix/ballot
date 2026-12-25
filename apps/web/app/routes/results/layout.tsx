@@ -48,12 +48,12 @@ function StatusBadge({ status, official }: { status: string; official: boolean }
   if (status === 'open') {
     return (
       <Badge tone="dark" dot>
-        Live · voting open · not final
+        Live · still voting
       </Badge>
     );
   }
   if (status === 'closed') {
-    return <Badge tone="dark">Voting closed · awaiting umpires</Badge>;
+    return <Badge tone="dark">Voting closed · waiting for umpires</Badge>;
   }
 
   return <Badge tone="dark">Voting not open yet</Badge>;
@@ -61,8 +61,8 @@ function StatusBadge({ status, official }: { status: string; official: boolean }
 
 const TABS = [
   { to: '', label: 'Results' },
-  { to: 'ballots', label: 'Ballot log' },
-  { to: 'commitments', label: 'Commitments' },
+  { to: 'ballots', label: 'All ballots' },
+  { to: 'commitments', label: 'Signed counts' },
 ];
 
 export default function ResultsLayout() {

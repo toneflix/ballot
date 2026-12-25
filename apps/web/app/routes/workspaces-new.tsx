@@ -43,12 +43,12 @@ export default function NewWorkspace({ loaderData, actionData }: Route.Component
 
   return (
     <AuthCard title="New workspace">
-      <p className="mt-2 text-sm text-muted">An organization or country that runs its own elections.</p>
+      <p className="mt-2 text-sm text-muted">A home for one group and all its elections.</p>
       <Form method="post" className="mt-6 flex flex-col gap-4">
         <Field label="Name">
           <TextInput name="name" required maxLength={120} placeholder="OCHS2010 Alumni" />
         </Field>
-        <Field label="Address" hint="Lowercase letters, digits and hyphens.">
+        <Field label="Address" hint="This goes in your links. Use lowercase letters, numbers and hyphens.">
           <TextInput name="slug" required pattern="[a-z0-9][a-z0-9-]{1,46}[a-z0-9]" placeholder="ochs2010-alumni" />
         </Field>
         <div className="grid grid-cols-2 gap-3">

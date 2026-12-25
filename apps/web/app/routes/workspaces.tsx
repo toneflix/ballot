@@ -23,8 +23,7 @@ export default function Workspaces({ loaderData }: Route.ComponentProps) {
   return (
     <AuthCard title="No workspaces yet">
       <p className="mt-2 text-sm text-muted">
-        {loaderData.user.name}, you have not been added to a workspace. Ask a workspace owner or the system admin to add
-        you.
+        {loaderData.user.name}, you're not in a workspace yet. Ask whoever runs your elections to add you.
       </p>
       <Form method="post" action="/sign-out" className="mt-6">
         <PlainButton type="submit" className="text-sm font-medium text-accent-strong hover:underline">

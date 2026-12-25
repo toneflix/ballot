@@ -85,22 +85,22 @@ export default function Accredit({ loaderData, actionData }: Route.ComponentProp
             <Link to={`/vote/${election.id}/id-review`} className="font-medium text-accent-strong underline">
               Ask an umpire to check your ID
             </Link>
-            . Your details only confirm you're on the voter list and are never linked to your ballot.
+            . Your details are never kept with your vote.
           </p>
         )
       }
     >
       <h2 className="text-lg font-semibold tracking-tight">Confirm it's you</h2>
       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
-        Use the email or phone number your organizers have for you. We'll send a one-time code.
+        Enter the email or phone number your organizers have for you and we'll send you a code.
       </p>
 
       {!open ? (
         <div className="mt-6">
           <VoterNotice>
             {purpose === 'nominate'
-              ? 'Nominations are not open for this election right now.'
-              : 'Accreditation is not open for this election right now. Check back when voting opens.'}
+              ? "Nominations aren't open right now."
+              : "Voting isn't open yet. Come back when it starts."}
           </VoterNotice>
         </div>
       ) : (
@@ -117,7 +117,7 @@ export default function Accredit({ loaderData, actionData }: Route.ComponentProp
             />
           </VoterField>
           {election.identity_check === 'member_number' && (
-            <VoterField label="Member number" hint="As it appears on your membership record">
+            <VoterField label="Member number" hint="The one on your membership record">
               <input name="member_ref" required className={inputClass} />
             </VoterField>
           )}

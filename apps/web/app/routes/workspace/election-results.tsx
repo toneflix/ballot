@@ -55,9 +55,7 @@ export default function ElectionResults({ loaderData, actionData, params }: Rout
     return (
       <>
         <PageHeader eyebrow="Elections" title="Results" />
-        <EmptyState title="Results start with voting">
-          Turnout, tallies and signed commitments appear here once the election moves past draft.
-        </EmptyState>
+        <EmptyState title="No results yet">They show up here once the election is under way.</EmptyState>
       </>
     );
   }
@@ -93,8 +91,8 @@ export default function ElectionResults({ loaderData, actionData, params }: Rout
           {tallies?.definition && tallies.tallies ? (
             <OfficeTallies definition={tallies.definition} tallies={tallies.tallies} />
           ) : (
-            <EmptyState title="Tallies are for officials">
-              Your role sees turnout only. Election managers, umpires and observers see tallies while voting runs.
+            <EmptyState title="You can't see the totals yet">
+              While people are voting, only election managers, umpires and observers can see them.
             </EmptyState>
           )}
         </div>
@@ -114,8 +112,8 @@ export default function ElectionResults({ loaderData, actionData, params }: Rout
             <Card className="p-5">
               <h2 className="text-sm font-semibold">Close voting now</h2>
               <p className="mt-1 text-[13px] text-muted">
-                Voting closes on its own at the scheduled time. Closing early seals the ballot box, recounts every
-                ballot and signs the final commitment. It cannot be undone.
+                Voting closes by itself at the set time. If you close it now, nobody else can vote, and you can't open
+                it again.
               </p>
               <Form method="post" className="mt-4">
                 <Button name="intent" value="close" disabled={busy}>
@@ -130,14 +128,14 @@ export default function ElectionResults({ loaderData, actionData, params }: Rout
             {final ? (
               <>
                 <p className="mt-1 text-[13px] text-muted">
-                  Two umpires sign the final count before it shows as official. Compare this root with the one on the
-                  public ballot log before signing.
+                  The result is official once two umpires sign it. Before you sign, check that this fingerprint matches
+                  the one on the public results page.
                 </p>
                 <p
                   className="mt-3 rounded-xl bg-canvas px-3 py-2.5 font-mono text-[12px]"
                   title={final.commitment.ballot_root ?? ''}
                 >
-                  Root {shortHash(final.commitment.ballot_root ?? '')} · {final.commitment.ballot_count} ballots
+                  Fingerprint {shortHash(final.commitment.ballot_root ?? '')} · {final.commitment.ballot_count} ballots
                 </p>
                 <ul className="mt-3 space-y-1.5 text-[13px]">
                   {signatures.map((signature) => (
@@ -159,7 +157,7 @@ export default function ElectionResults({ loaderData, actionData, params }: Rout
               </>
             ) : (
               <p className="mt-1 text-[13px] text-muted">
-                Opens when voting closes and the final commitment is signed.
+                You can do this once voting closes and the final count is in.
                 {isUmpire ? ' You sign as an umpire.' : ' Only umpires sign.'}
               </p>
             )}

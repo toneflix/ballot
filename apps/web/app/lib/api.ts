@@ -27,7 +27,7 @@ export function expectPublic<T>(result: { data?: T; response: Response }): T {
     throw data('Not found', { status: 404 });
   }
   if (result.data === undefined) {
-    throw data('The API returned an error', { status });
+    throw data('Something went wrong', { status });
   }
 
   return result.data;
