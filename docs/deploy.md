@@ -103,6 +103,7 @@ There are three places to set things. **Build variables** only exist while the b
 | `APP_URL`                 | Variable | Yes                             | The app's public URL, such as `https://ballot-web.<subdomain>.workers.dev` or your domain.                                                                |
 | `RESULT_SIGNING_KEY`      | Secret   | Yes                             | At least 32 random bytes, such as the output of `openssl rand -hex 32`. Never change it once results are published: every election's key derives from it. |
 | `TURNSTILE_SECRET_KEY`    | Secret   | Yes, for voters to get codes    | Turnstile widget secret key. Without it, code requests are refused in production.                                                                         |
+| `RESETS_ENABLED`          | Variable | No                              | `1` lets super admins reset elections, workspaces or the whole system. Leave unset outside testing.                                                       |
 | `EMAIL_DRIVER`            | Variable | For real email                  | `resend`. Defaults to `log`, which only writes to the Worker log.                                                                                         |
 | `EMAIL_FROM`              | Variable | With `resend`                   | Sender on a domain verified with Resend, such as `Toneflix Ballot <no-reply@example.org>`.                                                                |
 | `EMAIL_API_KEY`           | Secret   | With `resend`                   | Resend API key.                                                                                                                                           |
@@ -123,6 +124,30 @@ Two optional **build variables** create the default admin on each deploy (sectio
 | ------------- | -------------- | --------------- | --------------------------------------- |
 | `ADMIN_EMAIL` | Build variable | For a new setup | Email address of the first super admin. |
 | `ADMIN_NAME`  | Build variable | No              | Their name. Defaults to `System Admin`. |
+
+While testing, two more make every deploy start from empty data:
+
+| Name              | Where          | Value                                                                          |
+| ----------------- | -------------- | ------------------------------------------------------------------------------ |
+| `RESET_ON_DEPLOY` | Build variable | `1` to delete all data on every deploy, except users holding a system role.    |
+| `RESETS_ENABLED`  | Build variable | `1`. Without it `RESET_ON_DEPLOY` is ignored, so a reset takes both variables. |
+
+See [Resetting data](#resetting-data) before setting them.
+
+### Resetting data
+
+With the variable `RESETS_ENABLED` = `1` on `ballot-api`, super admins, and anyone given the permission to clear data, get
+reset forms that ask for a name to be typed back:
+
+| Reset     | Where                      | Removes                                                                    | Keeps                                      |
+| --------- | -------------------------- | -------------------------------------------------------------------------- | ------------------------------------------ |
+| Election  | Election > Settings        | Votes, results, accreditations, nominations. The election is a draft again | Ballot, voter list, roles                  |
+| Workspace | Workspace > Settings       | Elections, registry, imports                                               | The workspace, its people, roles, branding |
+| System    | `/system/reset` in the app | Everything, including the audit log                                        | Users holding a system role                |
+
+Ballot boxes and uploaded files go in the same request where possible; the five-minute cron deletes the rest.
+Variables and build variables are separate, so the deploy reset has its own `RESETS_ENABLED`. Remove both kinds
+before real voters are loaded.
 
 ### `ballot-web`
 
@@ -162,7 +187,8 @@ does the same without a deploy.
 1. Workers Builds clones the repository and installs dependencies with pnpm (the version comes from
    `packageManager` in the root `package.json`). The Wasm package and API client are committed, so no Rust is
    needed.
-2. `ballot-api` (if `apps/api` or `packages` changed): pending migrations, the default admin, then deploy.
+2. `ballot-api` (if `apps/api` or `packages` changed): pending migrations, the data reset if it is
+   turned on, the default admin, then deploy.
 3. `ballot-web` (if `apps/web` or `packages` changed): build, then deploy.
 
 Build logs are under _Worker > Deployments > View build_. A failed migration stops the API build before the new

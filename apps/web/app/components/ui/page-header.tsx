@@ -7,7 +7,7 @@ export function PageHeader({ eyebrow, title, actions }: { eyebrow?: ReactNode; t
         {eyebrow && <div className="mb-1.5 flex items-center gap-2 text-xs text-muted">{eyebrow}</div>}
         <h1 className="text-2xl font-semibold tracking-tight md:text-[28px]">{title}</h1>
       </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

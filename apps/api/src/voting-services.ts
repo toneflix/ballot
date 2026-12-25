@@ -27,15 +27,18 @@ import {
   CastBallot,
   type Clock,
   ElectionAccess,
+  type ElectionFinder,
   type ElectionRepository,
   GetPublicElection,
   type IdGenerator,
   IdReviews,
+  type MockElectionRepository,
   NominationDesk,
   NominationWindow,
   type Notifier,
   PurgeExpiredVoterSecrets,
   RequestCode,
+  RunMockElection,
   UmpireConsole,
   VerifyCode,
   VoterNominations,
@@ -54,6 +57,7 @@ export interface VotingServices {
   accreditationSettings: AccreditationSettings;
   umpireConsole: UmpireConsole;
   castBallot: CastBallot;
+  runMockElection: RunMockElection;
   voterNominations: VoterNominations;
   nominationDesk: NominationDesk;
   purgeExpiredVoterSecrets: PurgeExpiredVoterSecrets;
@@ -71,6 +75,8 @@ export interface SharedServices {
   candidacy: CandidacyRules;
   addCandidate: AddCandidate;
   candidates: CandidateRepository;
+  finder: ElectionFinder;
+  mocks: MockElectionRepository;
 }
 
 const accreditationRules = new WasmAccreditationRules();
@@ -155,6 +161,7 @@ export function buildVotingServices(env: Bindings, shared: SharedServices): Voti
       calendar,
       clock,
     ),
+    runMockElection: new RunMockElection(shared.finder, shared.mocks, sheets, ballotRules, box, audit, ids, clock),
     voterNominations: new VoterNominations(
       electionAccess,
       nominationSettings,

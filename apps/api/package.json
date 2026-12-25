@@ -12,6 +12,7 @@
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "admin:create": "tsx scripts/create-admin.ts",
     "db:seed": "tsx scripts/seed.ts > .wrangler/seed.sql && wrangler d1 execute DB --local --file .wrangler/seed.sql",
+    "db:reset": "mkdir -p .wrangler && tsx scripts/reset.ts > .wrangler/reset.sql && wrangler d1 execute DB --remote --yes --file .wrangler/reset.sql",
     "db:seed:default": "mkdir -p .wrangler && tsx scripts/seed-default.ts > .wrangler/seed-default.sql && wrangler d1 execute DB --remote --file .wrangler/seed-default.sql"
   },
   "dependencies": {

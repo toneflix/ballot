@@ -115,7 +115,12 @@ export default function Ballot({ loaderData }: Route.ComponentProps) {
 
   if (voted) {
     return (
-      <VoterScreen workspace={election.workspace.name} title="You have already voted" subtitle={election.title}>
+      <VoterScreen
+        workspace={election.workspace.name}
+        mock={election.mock}
+        title="You have already voted"
+        subtitle={election.title}
+      >
         <VoterNotice tone="accent">
           Your ballot is in the box. Each voter can vote once, and a cast ballot can't be changed.
         </VoterNotice>
@@ -125,7 +130,12 @@ export default function Ballot({ loaderData }: Route.ComponentProps) {
 
   if (!election.voting_open) {
     return (
-      <VoterScreen workspace={election.workspace.name} title="Voting is not open" subtitle={election.title}>
+      <VoterScreen
+        workspace={election.workspace.name}
+        mock={election.mock}
+        title="Voting is not open"
+        subtitle={election.title}
+      >
         <VoterNotice>The ballot opens when voting starts. You're confirmed, so come back then.</VoterNotice>
       </VoterScreen>
     );
@@ -174,6 +184,7 @@ export default function Ballot({ loaderData }: Route.ComponentProps) {
   return (
     <VoterScreen
       workspace={election.workspace.name}
+      mock={election.mock}
       step="Step 3 of 3"
       title={reviewing ? 'Check your choices' : 'Your ballot'}
       subtitle={

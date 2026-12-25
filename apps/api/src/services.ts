@@ -3,8 +3,10 @@ import type {
   AddCandidate,
   Authenticate,
   CheckReceipt,
+  CleanStorage,
   CloseElection,
   CreateElection,
+  CreateMockElection,
   CreateWorkspace,
   EndSession,
   GetBallot,
@@ -38,6 +40,7 @@ import type {
   ProcessImportBatch,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ResetData,
   ResultPermissions,
   ReviewImport,
   RevokeRole,
@@ -78,6 +81,7 @@ export interface Services {
   customRoles: ManageCustomRoles;
   accessCatalog: () => AccessCatalog;
   createElection: CreateElection;
+  createMockElection: CreateMockElection;
   getElection: GetElection;
   updateElection: UpdateElection;
   getBallot: GetBallot;
@@ -113,6 +117,8 @@ export interface Services {
   setColorScheme: SetColorScheme;
   setLogo: SetLogo;
   getLogo: GetLogo;
+  resetData: ResetData;
+  cleanStorage: CleanStorage;
   voting: VotingServices;
 }
 

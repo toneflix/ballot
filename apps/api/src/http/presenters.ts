@@ -30,6 +30,7 @@ export const Present = {
     opens_at: election.opensAt,
     closes_at: election.closesAt,
     sample: election.sample,
+    mock: election.mock,
     created_at: election.createdAt,
   }),
 
