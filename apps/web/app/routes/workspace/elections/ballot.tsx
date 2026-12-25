@@ -186,7 +186,7 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-      {stages.length > 0 && (
+      {!view.election.mock && stages.length > 0 && (
         <div className="lg:col-span-2">
           <ElectionStages election={view.election} stages={stages} base={base} error={errorFor('open_stage')} />
         </div>
