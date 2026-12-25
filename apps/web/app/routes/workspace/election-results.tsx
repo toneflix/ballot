@@ -47,7 +47,7 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
   return { error: result.error?.error.message ?? null };
 }
 
-export default function ElectionResults({ loaderData, actionData, params }: Route.ComponentProps) {
+export default function ElectionResults({ loaderData, actionData }: Route.ComponentProps) {
   const { overview, tallies, signatures, permissions } = loaderData;
   const busy = useNavigation().state !== 'idle';
 
@@ -78,7 +78,7 @@ export default function ElectionResults({ loaderData, actionData, params }: Rout
         title={election.title}
         actions={
           <Link
-            to={`/results/${params.election}`}
+            to={`/results/${election.slug}`}
             className="inline-flex h-10 items-center rounded-xl bg-white px-4 text-sm font-semibold shadow-card hover:bg-canvas"
           >
             Public results page ↗

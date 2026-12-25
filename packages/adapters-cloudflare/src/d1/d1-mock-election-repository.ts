@@ -13,9 +13,9 @@ export class D1MockElectionRepository implements MockElectionRepository {
     await this.db.batch([
       this.db
         .prepare(
-          'INSERT INTO elections (id, workspace_id, title, status, sample, mock, created_at) VALUES (?, ?, ?, ?, 0, 1, ?)',
+          'INSERT INTO elections (id, workspace_id, slug, title, status, sample, mock, created_at) VALUES (?, ?, ?, ?, ?, 0, 1, ?)',
         )
-        .bind(election.id, election.workspaceId, election.title, election.status, election.createdAt),
+        .bind(election.id, election.workspaceId, election.slug, election.title, election.status, election.createdAt),
       this.db
         .prepare(
           `INSERT INTO offices (id, election_id, title, seats, allow_abstain, position, created_at)

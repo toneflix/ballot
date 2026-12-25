@@ -4084,7 +4084,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -4132,7 +4132,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -4183,7 +4183,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -4240,7 +4240,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -4301,7 +4301,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -4347,7 +4347,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -4428,7 +4428,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -4487,7 +4487,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -5354,7 +5354,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -5407,7 +5407,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -5609,7 +5609,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -6205,7 +6205,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -6265,7 +6265,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -6337,7 +6337,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -6408,7 +6408,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Election id. */
+                    /** @description Election id or slug. */
                     election: string;
                 };
                 cookie?: never;
@@ -7966,6 +7966,8 @@ export interface components {
         ElectionSummary: {
             id: string;
             workspace_id: string;
+            /** @description Names the election in public links, where its id works too. */
+            slug: string;
             title: string;
             /** @enum {string} */
             status: "draft" | "nomination" | "accreditation" | "open" | "closed" | "published";
@@ -8343,6 +8345,7 @@ export interface components {
         ResultsOverview: {
             election: {
                 id: string;
+                slug: string;
                 title: string;
                 /** @enum {string} */
                 status: "nomination" | "accreditation" | "open" | "closed" | "published";
@@ -8483,6 +8486,7 @@ export interface components {
         };
         PublicElection: {
             id: string;
+            slug: string;
             title: string;
             /** @enum {string} */
             status: "draft" | "nomination" | "accreditation" | "open" | "closed" | "published";

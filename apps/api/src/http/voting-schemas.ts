@@ -28,6 +28,7 @@ export const FileField = z
 export const PublicElectionSchema = z
   .object({
     id: z.string(),
+    slug: z.string(),
     title: z.string(),
     status: z.enum(ELECTION_STATUSES),
     opens_at: z.string().nullable(),

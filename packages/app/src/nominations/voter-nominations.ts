@@ -313,7 +313,7 @@ export class VoterNominations {
       return;
     }
 
-    const url = new URL(`/vote/${election.id}/nominations/respond`, this.config.appUrl);
+    const url = new URL(`/vote/${election.slug}/nominations/respond`, this.config.appUrl);
     url.searchParams.set('token', token);
 
     await this.notifier.sendNominationNotice({

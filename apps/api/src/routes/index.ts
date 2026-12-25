@@ -1,5 +1,6 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
+import { resolveElection } from '../http/public-election';
 import { registerAccessRoutes } from './access';
 import { registerAccreditationRoutes } from './accreditation';
 import { registerAuditRoutes } from './audit';
@@ -21,6 +22,8 @@ import { registerWorkspaceRoleRoutes } from './workspaces-roles';
 
 /** Every route module. Each feature track adds its own module and one line here. */
 export function registerRoutes(app: OpenAPIHono<AppEnv>) {
+  app.use('/public/elections/:election/*', resolveElection);
+
   registerHealthRoutes(app);
   registerAuthRoutes(app);
   registerMeRoutes(app);

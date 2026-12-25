@@ -4,6 +4,7 @@ import type { Election, User } from '../shared/entities';
 import type { AuditTrail, Clock, ElectionRepository, IdGenerator } from '../shared/ports';
 import type { GetWorkspace } from '../workspaces/get-workspace';
 import { ElectionDetails, type ElectionDetailsInput } from './election-details';
+import { ElectionSlug } from './election-slug';
 
 /** New elections start as drafts; moving them on is a separate step. */
 export class CreateElection {
@@ -20,10 +21,13 @@ export class CreateElection {
     const { workspace } = await this.getWorkspace.execute(user, workspaceIdOrSlug);
     await this.access.ensure(user, 'create_election', Scopes.workspace(workspace.id));
 
+    const id = this.ids.next();
+    const details = ElectionDetails.clean(input);
     const election: Election = {
-      id: this.ids.next(),
+      id,
       workspaceId: workspace.id,
-      ...ElectionDetails.clean(input),
+      slug: await ElectionSlug.unique(this.elections, details.title, id),
+      ...details,
       status: 'draft',
       sample: false,
       mock: false,
@@ -37,7 +41,7 @@ export class CreateElection {
       action: 'election.created',
       targetType: 'election',
       targetId: election.id,
-      payload: { title: election.title },
+      payload: { title: election.title, slug: election.slug },
     });
 
     return election;

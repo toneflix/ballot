@@ -5,6 +5,7 @@ import { pageBinds, toBool } from './rows';
 interface ElectionRow {
   id: string;
   workspace_id: string;
+  slug: string | null;
   title: string;
   status: ElectionStatus;
   opens_at: string | null;
@@ -17,6 +18,7 @@ interface ElectionRow {
 const toElection = (row: ElectionRow): Election => ({
   id: row.id,
   workspaceId: row.workspace_id,
+  slug: row.slug ?? row.id,
   title: row.title,
   status: row.status,
   opensAt: row.opens_at,
@@ -33,6 +35,12 @@ export class D1ElectionRepository implements ElectionRepository {
     const row = await this.db.prepare('SELECT * FROM elections WHERE id = ?').bind(id).first<ElectionRow>();
 
     return row ? toElection(row) : null;
+  }
+
+  async findIdBySlug(slug: string): Promise<string | null> {
+    const row = await this.db.prepare('SELECT id FROM elections WHERE slug = ?').bind(slug).first<{ id: string }>();
+
+    return row?.id ?? null;
   }
 
   async listForWorkspace(workspaceId: string, page: PageRequest): Promise<Page<Election>> {
@@ -65,12 +73,13 @@ export class D1ElectionRepository implements ElectionRepository {
   async create(election: Election): Promise<void> {
     await this.db
       .prepare(
-        `INSERT INTO elections (id, workspace_id, title, status, opens_at, closes_at, sample, mock, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO elections (id, workspace_id, slug, title, status, opens_at, closes_at, sample, mock, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         election.id,
         election.workspaceId,
+        election.slug,
         election.title,
         election.status,
         election.opensAt,

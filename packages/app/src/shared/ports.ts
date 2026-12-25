@@ -101,6 +101,7 @@ export interface WorkspaceRepository {
 
 export interface ElectionRepository {
   findById(id: string): Promise<Election | null>;
+  findIdBySlug(slug: string): Promise<string | null>;
   listForWorkspace(workspaceId: string, page: PageRequest): Promise<Page<Election>>;
   /** Elections in the workspace where the user holds an election-scoped role. */
   listForMember(userId: string, workspaceId: string, page: PageRequest): Promise<Page<Election>>;

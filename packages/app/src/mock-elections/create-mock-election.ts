@@ -3,12 +3,13 @@ import { Scopes } from '../access/rbac';
 import { BallotLimits } from '../elections/ballot-limits';
 import { ElectionDetails } from '../elections/election-details';
 import type { ElectionFinder } from '../elections/election-finder';
+import { ElectionSlug } from '../elections/election-slug';
 import type { Candidate, Office } from '../elections/entities';
 import type { CandidateRepository, OfficeRepository } from '../elections/ports';
 import type { MemberNormalizer } from '../registry/ports';
 import type { Election, User, Workspace } from '../shared/entities';
 import { InvalidInputError } from '../shared/errors';
-import type { AuditTrail, Clock, IdGenerator } from '../shared/ports';
+import type { AuditTrail, Clock, ElectionRepository, IdGenerator } from '../shared/ports';
 import type { GetWorkspace } from '../workspaces/get-workspace';
 import type { MockStage, MockVoter } from './entities';
 import { SAMPLE_BALLOT } from './mock-ballot';
@@ -33,6 +34,7 @@ export class CreateMockElection {
   constructor(
     private readonly getWorkspace: GetWorkspace,
     private readonly finder: ElectionFinder,
+    private readonly elections: ElectionRepository,
     private readonly offices: OfficeRepository,
     private readonly candidates: CandidateRepository,
     private readonly mocks: MockElectionRepository,
@@ -51,10 +53,13 @@ export class CreateMockElection {
       throw new InvalidInputError(`Pick between 1 and ${CreateMockElection.MAX_VOTERS} simulated voters.`);
     }
 
+    const id = this.ids.next();
+    const details = ElectionDetails.clean({ title: input.title, opensAt: null, closesAt: null });
     const election: Election = {
-      id: this.ids.next(),
+      id,
       workspaceId: workspace.id,
-      ...ElectionDetails.clean({ title: input.title, opensAt: null, closesAt: null }),
+      slug: await ElectionSlug.unique(this.elections, details.title, id),
+      ...details,
       status: input.stage,
       sample: false,
       mock: true,
@@ -74,7 +79,7 @@ export class CreateMockElection {
       action: 'mock_election.created',
       targetType: 'election',
       targetId: election.id,
-      payload: { title: election.title, voters: input.voters, copied_from: input.copyFrom },
+      payload: { title: election.title, slug: election.slug, voters: input.voters, copied_from: input.copyFrom },
     });
 
     return election;

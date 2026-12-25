@@ -1,12 +1,12 @@
-/** Reads what a voter pastes: a voting, nomination or results link, or a bare election id. */
+/** Reads what a voter pastes: a voting, nomination or results link, or an election's id or slug on its own. */
 export class ElectionLink {
   private static readonly PATH = /^\/(vote|results)\/[\w-]+(\/|$)/;
-  private static readonly ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  private static readonly NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/i;
 
   /** The page to open in this app, or null when the text is neither. */
   static toPath(input: string): string | null {
     const text = input.trim();
-    if (ElectionLink.ID.test(text)) {
+    if (ElectionLink.NAME.test(text)) {
       return `/vote/${text.toLowerCase()}`;
     }
 

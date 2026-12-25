@@ -392,14 +392,14 @@ function CloseNominations() {
   );
 }
 
-function CopyLink({ electionId }: { electionId: string }) {
+function CopyLink({ slug }: { slug: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
     <Button
       variant="secondary"
       onClick={async () => {
-        await navigator.clipboard.writeText(`${window.location.origin}/vote/${electionId}/nominate`);
+        await navigator.clipboard.writeText(`${window.location.origin}/vote/${slug}/nominate`);
         setCopied(true);
       }}
     >
@@ -435,7 +435,7 @@ export default function Nominations({ loaderData, actionData }: Route.ComponentP
           settings &&
           !closed && (
             <>
-              <CopyLink electionId={election.id} />
+              <CopyLink slug={election.slug} />
               <CloseNominations />
             </>
           )

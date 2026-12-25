@@ -1,9 +1,10 @@
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
+import { PublicElectionParams } from '../http/public-election';
 import { errorResponses, json } from '../http/schemas';
 import { VoterPassCookie } from '../http/voter-pass-cookie';
 import { PresentVoting } from '../http/voting-presenters';
-import { CastRequestSchema, ElectionParams, VoterBallotSchema } from '../http/voting-schemas';
+import { CastRequestSchema, VoterBallotSchema } from '../http/voting-schemas';
 
 const voterPass = { description: `Voter pass cookie, or the ${VoterPassCookie.HEADER} header.` };
 
@@ -13,7 +14,7 @@ const getBallot = createRoute({
   tags: ['Voting'],
   summary: "An accredited voter's ballot",
   description: voterPass.description,
-  request: { params: ElectionParams },
+  request: { params: PublicElectionParams },
   responses: { 200: json(VoterBallotSchema, 'The ballot.'), 401: errorResponses[401], 404: errorResponses[404] },
 });
 
@@ -24,7 +25,7 @@ const castBallot = createRoute({
   summary: 'Cast a ballot',
   description: `${voterPass.description} One choice per office; a null candidate abstains. Final on submit.`,
   request: {
-    params: ElectionParams,
+    params: PublicElectionParams,
     body: { required: true, content: { 'application/json': { schema: CastRequestSchema } } },
   },
   responses: {
@@ -41,7 +42,7 @@ const castBallot = createRoute({
 
 export function registerBallotRoutes(app: OpenAPIHono<AppEnv>) {
   app.openapi(getBallot, async (c) => {
-    const electionId = c.req.valid('param').election;
+    const { electionId } = c.var;
     const ballot = await c.var.services.voting.castBallot.ballot(VoterPassCookie.read(c), electionId);
     const election = await c.var.services.voting.publicElection.execute(electionId);
 
@@ -64,7 +65,7 @@ export function registerBallotRoutes(app: OpenAPIHono<AppEnv>) {
   app.openapi(castBallot, async (c) => {
     const receipt = await c.var.services.voting.castBallot.cast(
       VoterPassCookie.read(c),
-      c.req.valid('param').election,
+      c.var.electionId,
       c.req.valid('json').choices,
     );
     VoterPassCookie.clear(c);

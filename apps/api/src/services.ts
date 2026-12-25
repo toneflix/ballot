@@ -42,6 +42,7 @@ import type {
   PurgeExpiredSignIns,
   RequestSignInLink,
   ResetData,
+  ResolveElectionId,
   ResultPermissions,
   ReviewImport,
   RevokeRole,
@@ -85,6 +86,7 @@ export interface Services {
   createElection: CreateElection;
   createMockElection: CreateMockElection;
   getElection: GetElection;
+  resolveElectionId: ResolveElectionId;
   updateElection: UpdateElection;
   moveElectionStage: MoveElectionStage;
   scheduledOpening: ScheduledOpening;

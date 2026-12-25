@@ -25,6 +25,7 @@ export const Present = {
   election: (election: Election) => ({
     id: election.id,
     workspace_id: election.workspaceId,
+    slug: election.slug,
     title: election.title,
     status: election.status,
     opens_at: election.opensAt,

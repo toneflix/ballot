@@ -1,6 +1,7 @@
 import { Pagination } from '@ballot/app';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
+import { PublicElectionParams } from '../http/public-election';
 import { requireSession } from '../http/require-session';
 import { errorResponses, json, PageQuerySchema, pageOf } from '../http/schemas';
 import { VoterPassCookie } from '../http/voter-pass-cookie';
@@ -32,7 +33,7 @@ const publicElection = createRoute({
   path: '/public/elections/{election}',
   tags: ['Voting'],
   summary: 'What a voter page needs to know about an election',
-  request: { params: ElectionParams },
+  request: { params: PublicElectionParams },
   responses: { 200: json(PublicElectionSchema, 'The election.'), 404: errorResponses[404] },
 });
 
@@ -43,7 +44,7 @@ const requestCode = createRoute({
   summary: 'Send a one-time code to a listed voter',
   description:
     'The code goes to the channel the election policy picks from the contacts on file. A contact that matches nobody gets the same answer.',
-  request: { params: ElectionParams, body: body(CodeRequestSchema) },
+  request: { params: PublicElectionParams, body: body(CodeRequestSchema) },
   responses: {
     202: json(SentCodeSchema, 'Code sent if the contact is on the list.'),
     404: errorResponses[404],
@@ -97,7 +98,7 @@ const submitIdReview = createRoute({
   tags: ['Voting'],
   summary: 'Ask an umpire to check an uploaded ID',
   request: {
-    params: ElectionParams,
+    params: PublicElectionParams,
     body: { required: true, content: { 'multipart/form-data': { schema: IdReviewFormSchema } } },
   },
   responses: {
@@ -244,7 +245,7 @@ const clientIp = (header: string | undefined) => header ?? null;
 
 export function registerAccreditationRoutes(app: OpenAPIHono<AppEnv>) {
   app.openapi(publicElection, async (c) => {
-    const view = await c.var.services.voting.publicElection.execute(c.req.valid('param').election);
+    const view = await c.var.services.voting.publicElection.execute(c.var.electionId);
 
     return c.json(PresentVoting.publicElection(view), 200);
   });
@@ -252,7 +253,7 @@ export function registerAccreditationRoutes(app: OpenAPIHono<AppEnv>) {
   app.openapi(requestCode, async (c) => {
     const input = c.req.valid('json');
     const sent = await c.var.services.voting.requestCode.execute({
-      electionId: c.req.valid('param').election,
+      electionId: c.var.electionId,
       contact: input.contact,
       memberRef: input.member_ref,
       purpose: input.purpose,
@@ -293,7 +294,7 @@ export function registerAccreditationRoutes(app: OpenAPIHono<AppEnv>) {
   app.openapi(submitIdReview, async (c) => {
     const form = c.req.valid('form');
     const { token } = await c.var.services.voting.idReviews.submit({
-      electionId: c.req.valid('param').election,
+      electionId: c.var.electionId,
       fullName: form.full_name,
       memberRef: form.member_ref,
       contact: form.contact,

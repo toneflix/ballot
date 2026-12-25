@@ -77,6 +77,7 @@ export const ElectionSummarySchema = z
   .object({
     id: z.string(),
     workspace_id: z.string(),
+    slug: z.string().openapi({ description: 'Names the election in public links, where its id works too.' }),
     title: z.string(),
     status: z.enum(ELECTION_STATUSES),
     opens_at: z.string().nullable(),

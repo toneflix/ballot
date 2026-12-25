@@ -86,7 +86,7 @@ function Waiting() {
   );
 }
 
-export default function IdReview({ loaderData, actionData }: Route.ComponentProps) {
+export default function IdReview({ loaderData, actionData, params }: Route.ComponentProps) {
   const { election, review } = loaderData;
   const submitting = useNavigation().state === 'submitting';
   const [token, setToken] = useState<string | undefined>();
@@ -94,7 +94,7 @@ export default function IdReview({ loaderData, actionData }: Route.ComponentProp
 
   return (
     <VoterScreen
-      back={`/vote/${election.id}`}
+      back={`/vote/${params.election}`}
       mock={election.mock}
       title="Ask an umpire to check your ID"
       subtitle={`${election.title}. They'll match your photo ID to the voter list. Nobody else sees it.`}
@@ -134,7 +134,7 @@ export default function IdReview({ loaderData, actionData }: Route.ComponentProp
           <Button type="submit" disabled={submitting} className={bigButtonClass}>
             {submitting ? 'Sending…' : 'Send for review'}
           </Button>
-          <Link to={`/vote/${election.id}`} className="text-center text-sm font-medium text-muted hover:underline">
+          <Link to={`/vote/${params.election}`} className="text-center text-sm font-medium text-muted hover:underline">
             Use my email or phone instead
           </Link>
         </Form>
