@@ -1,6 +1,6 @@
 import { Form, Link, useNavigation } from 'react-router';
 import { Notice } from '../../components/ui/auth-card';
-import { Badge, StatusBadge } from '../../components/ui/badge';
+import { Badge, MockBadge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardHeader } from '../../components/ui/card';
 import { EmptyState } from '../../components/ui/empty-state';
@@ -73,6 +73,7 @@ export default function ElectionResults({ loaderData, actionData, params }: Rout
         eyebrow={
           <>
             <StatusBadge status={election.status} label={statusLabel(election.status)} />
+            {election.mock && <MockBadge />}
             {election.sample && <Badge tone="warn">Sample data</Badge>}
           </>
         }

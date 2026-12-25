@@ -6,6 +6,7 @@ const VARIANTS = {
   primary: 'bg-accent-strong text-white shadow-button hover:bg-[#b33a0e]',
   secondary: 'bg-white text-ink shadow-card hover:bg-canvas',
   ghost: 'text-graphite-400 hover:text-white hover:bg-graphite-800',
+  danger: 'bg-danger-bg text-danger-fg hover:bg-[#f9dada]',
   soft: 'bg-canvas text-ink hover:bg-[#ececea]',
 } as const;
 

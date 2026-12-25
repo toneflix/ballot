@@ -24,6 +24,21 @@ export class DurableBallotBox implements BallotBoxPort {
     }
   }
 
+  async castMany(
+    electionId: string,
+    batch: { votedOn: string; sheet: BallotSheet; ballots: Array<{ entryId: string; choices: BallotChoice[] }> },
+  ): Promise<number> {
+    const statuses = await this.box(electionId).castBallots(batch.votedOn, batch.sheet, batch.ballots);
+    if (statuses.includes('closed')) {
+      throw new ForbiddenError('Voting has closed for this election.');
+    }
+    if (statuses.includes('invalid')) {
+      throw new InvalidInputError('This ballot has changed. Reload and try again.');
+    }
+
+    return statuses.filter((status) => status === 'cast').length;
+  }
+
   hasVoted(electionId: string, entryId: string): Promise<boolean> {
     return this.box(electionId).hasVoted(entryId);
   }

@@ -257,6 +257,18 @@ export class ResultsDesk extends RpcTarget {
     }
   }
 
+  /** Drops any pending push and closes every live viewer. */
+  disconnectViewers(): void {
+    if (this.pendingBroadcast !== null) {
+      clearTimeout(this.pendingBroadcast);
+      this.pendingBroadcast = null;
+    }
+
+    for (const socket of this.ctx.getWebSockets(VIEWER_TAG)) {
+      this.viewerClosed(socket, 1000);
+    }
+  }
+
   private broadcast(): void {
     const sockets = this.ctx.getWebSockets(VIEWER_TAG);
     if (sockets.length === 0) {

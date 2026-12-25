@@ -24,7 +24,10 @@ export default {
         const opened = await services.scheduledOpening.openDue(new Date());
         const closed = await services.scheduledResults.closeDue(new Date());
         const committed = await services.scheduledResults.commitOpen();
-        console.log(`Opened ${opened} elections, closed ${closed} and signed ${committed} interim commitments.`);
+        const cleaned = await services.cleanStorage.execute();
+        console.log(
+          `Opened ${opened} elections, closed ${closed} and signed ${committed} interim commitments. Cleaned up ${cleaned} stored items.`,
+        );
         break;
       }
       case CRONS.purge: {

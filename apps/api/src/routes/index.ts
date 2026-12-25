@@ -9,9 +9,11 @@ import { registerElectionRoutes } from './elections';
 import { registerElectionVoterRoutes } from './elections-voters';
 import { registerHealthRoutes } from './health';
 import { registerMeRoutes } from './me';
+import { registerMockElectionRoutes } from './mock-elections';
 import { registerNominationRoutes } from './nominations';
 import { registerRegistryRoutes } from './registry';
 import { registerRegistryImportRoutes } from './registry-imports';
+import { registerResetRoutes } from './resets';
 import { registerResultsRoutes } from './results';
 import { registerWorkspaceRoutes } from './workspaces';
 import { registerWorkspaceRoleRoutes } from './workspaces-roles';
@@ -33,4 +35,6 @@ export function registerRoutes(app: OpenAPIHono<AppEnv>) {
   registerAccreditationRoutes(app);
   registerBallotRoutes(app);
   registerNominationRoutes(app);
+  registerMockElectionRoutes(app);
+  registerResetRoutes(app);
 }

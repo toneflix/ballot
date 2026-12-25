@@ -61,6 +61,17 @@ send the same token as a bearer header. Every sign-in and sign-out is a hash-cha
   voter emails;
   the admin app and the "Powered by Toneflix Ballot" footer keep the Toneflix Ballot logo. Logos are served with a sandbox CSP.
 
+## Mock elections and resets
+
+- A mock election (`elections.mock`) runs through the same code as a real one, with simulated voters whose ballots
+  are filled in at random. `RunMockElection` is the only use case that votes on someone's behalf and it refuses
+  elections without the flag. Mock voters carry `members.mock_election_id`, which keeps them out of the registry and
+  every other voter list. A mock can copy the offices and candidates of a real election, without photos, voters or
+  settings. Public and admin pages label the election as a mock.
+- Resets go through `ResetPolicy`: the deployment must set `RESETS_ENABLED` and the user must be a super admin.
+  `ResetSql` holds the statements for the API and for the reset on deploy. Each reset queues the ballot boxes and
+  files it orphans in `storage_cleanups`, in the same transaction, and the five-minute cron empties the queue.
+
 ## Parallel tracks
 
 After milestone 1 the work splits into three tracks that touch separate folders. Shared files take one line each.

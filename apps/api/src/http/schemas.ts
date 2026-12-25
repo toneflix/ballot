@@ -75,6 +75,7 @@ export const ElectionSummarySchema = z
     opens_at: z.string().nullable(),
     closes_at: z.string().nullable(),
     sample: z.boolean(),
+    mock: z.boolean(),
     created_at: z.string(),
   })
   .openapi('ElectionSummary');

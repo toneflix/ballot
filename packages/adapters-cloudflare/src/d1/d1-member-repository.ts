@@ -42,7 +42,7 @@ export class D1MemberRepository implements MemberRepository {
     const { results } = await this.db
       .prepare(
         `SELECT * FROM members
-          WHERE workspace_id = ?1 AND (?2 IS NULL OR id > ?2)
+          WHERE workspace_id = ?1 AND mock_election_id IS NULL AND (?2 IS NULL OR id > ?2)
             AND (?4 IS NULL OR full_name LIKE ?4 ESCAPE '\\' OR email LIKE ?4 ESCAPE '\\'
                  OR phone LIKE ?4 ESCAPE '\\' OR external_ref LIKE ?4 ESCAPE '\\')
           ORDER BY id
@@ -63,7 +63,7 @@ export class D1MemberRepository implements MemberRepository {
       `SELECT '${kind}' AS kind, ${column} AS value, id,
               ROW_NUMBER() OVER (PARTITION BY ${column} ORDER BY id) AS n
          FROM members
-        WHERE workspace_id = ?1 AND ${column} IN (SELECT value FROM json_each(${bind}))`;
+        WHERE workspace_id = ?1 AND mock_election_id IS NULL AND ${column} IN (SELECT value FROM json_each(${bind}))`;
     const { results } = await this.db
       .prepare(
         `SELECT kind, value, id FROM (
@@ -125,7 +125,7 @@ export class D1MemberRepository implements MemberRepository {
                 COALESCE(SUM(CASE WHEN email IS NULL AND phone IS NOT NULL THEN 1 ELSE 0 END), 0) AS phone_only,
                 COALESCE(SUM(CASE WHEN email IS NULL AND phone IS NULL THEN 1 ELSE 0 END), 0) AS no_contact
            FROM members
-          WHERE workspace_id = ?`,
+          WHERE workspace_id = ? AND mock_election_id IS NULL`,
       )
       .bind(workspaceId)
       .first<{ total: number; reachable_by_email: number; phone_only: number; no_contact: number }>();

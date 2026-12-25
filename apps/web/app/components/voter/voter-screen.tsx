@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { initials } from '../../lib/format';
+import { MockBadge } from '../ui/badge';
 import { Logo } from '../ui/logo';
 
 export function WorkspaceMark({ name }: { name: string }) {
@@ -22,6 +23,7 @@ export function VoterScreen({
   step,
   back,
   brand = false,
+  mock = false,
   hero,
   footer,
   children,
@@ -32,6 +34,7 @@ export function VoterScreen({
   step?: string;
   back?: string;
   brand?: boolean;
+  mock?: boolean;
   hero?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
@@ -60,6 +63,11 @@ export function VoterScreen({
             </div>
           )}
           {hero}
+          {mock && (
+            <div className="mb-2">
+              <MockBadge />
+            </div>
+          )}
           <h1 className="text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-[13px] leading-relaxed text-graphite-400">{subtitle}</p>}
         </header>

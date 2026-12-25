@@ -1,5 +1,6 @@
 import {
   CloudflareImportQueue,
+  CloudflareStorageCleaner,
   D1AuditLog,
   D1AuditTrail,
   D1BrandingRepository,
@@ -10,8 +11,10 @@ import {
   D1ImportRowRepository,
   D1MappingPresets,
   D1MemberRepository,
+  D1MockElectionRepository,
   D1NominationSettingsRepository,
   D1OfficeRepository,
+  D1ResetStore,
   D1RoleAssignmentRepository,
   D1SessionRepository,
   D1SignInLinkRepository,
@@ -38,9 +41,11 @@ import {
   BallotEditor,
   CandidacyRules,
   CheckReceipt,
+  CleanStorage,
   CloseElection,
   ColumnMapper,
   CreateElection,
+  CreateMockElection,
   CreateWorkspace,
   ElectionCloser,
   ElectionFinder,
@@ -81,6 +86,8 @@ import {
   PublicResults,
   PurgeExpiredSignIns,
   RequestSignInLink,
+  ResetData,
+  ResetPolicy,
   ResultPermissions,
   ResultsElections,
   ReviewImport,
@@ -172,6 +179,10 @@ export function buildServices(env: Bindings): Services {
   const stageMover = new ElectionStageMover(elections, stageChecks, audit, clock);
   const addCandidate = new AddCandidate(finder, candidacy, candidates, audit, ids, clock);
 
+  const mocks = new D1MockElectionRepository(env.DB);
+  const cleaner = new CloudflareStorageCleaner(env.DB, env.FILES, env.BALLOT_BOX);
+  const resetPolicy = new ResetPolicy(access, env.RESETS_ENABLED === '1');
+
   return {
     authenticate: new Authenticate(sessions, users, clock),
     requestSignInLink: new RequestSignInLink(users, links, notifier, audit, ids, clock, config),
@@ -201,6 +212,18 @@ export function buildServices(env: Bindings): Services {
     ),
     revokeRole: new RevokeRole(assignments, access, authorizer, audit),
     createElection: new CreateElection(getWorkspace, elections, access, audit, ids, clock),
+    createMockElection: new CreateMockElection(
+      getWorkspace,
+      finder,
+      offices,
+      candidates,
+      mocks,
+      normalizer,
+      access,
+      audit,
+      ids,
+      clock,
+    ),
     getElection: new GetElection(finder, offices, candidates, voters, assignments, rulebook),
     updateElection: new UpdateElection(finder, elections, rulebook, audit),
     moveElectionStage: new MoveElectionStage(finder, stageChecks, stageMover),
@@ -282,6 +305,8 @@ export function buildServices(env: Bindings): Services {
     setColorScheme: new SetColorScheme(getWorkspace, access, branding, getBranding, audit),
     setLogo: new SetLogo(getWorkspace, access, branding, files, getBranding, ids, audit),
     getLogo: new GetLogo(branding, files),
+    resetData: new ResetData(resetPolicy, elections, getWorkspace, new D1ResetStore(env.DB), cleaner, audit),
+    cleanStorage: new CleanStorage(cleaner),
     voting: buildVotingServices(env, {
       config,
       clock,
@@ -294,6 +319,8 @@ export function buildServices(env: Bindings): Services {
       candidacy,
       addCandidate,
       candidates,
+      finder,
+      mocks,
     }),
   };
 }

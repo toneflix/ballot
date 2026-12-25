@@ -47,6 +47,8 @@ export interface Election {
   opensAt: string | null;
   closesAt: string | null;
   sample: boolean;
+  /** A rehearsal with simulated voters, labelled as such everywhere. */
+  mock: boolean;
   createdAt: string;
 }
 

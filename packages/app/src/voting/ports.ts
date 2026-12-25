@@ -16,6 +16,11 @@ export interface BallotBox {
     electionId: string,
     ballot: { entryId: string; votedOn: string; sheet: BallotSheet; choices: BallotChoice[] },
   ): Promise<CastReceipt>;
+  /** Casts several ballots in one call. Voters who already voted are passed over. Returns how many were cast. */
+  castMany(
+    electionId: string,
+    batch: { votedOn: string; sheet: BallotSheet; ballots: Array<{ entryId: string; choices: BallotChoice[] }> },
+  ): Promise<number>;
   hasVoted(electionId: string, entryId: string): Promise<boolean>;
   /** The day each listed entry voted, for those that did. */
   votedOn(electionId: string, entryIds: string[]): Promise<Record<string, string>>;
