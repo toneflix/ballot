@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use super::Permission;
+
 /// The three tiers a role can be held at, widest first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -30,6 +32,15 @@ impl ScopeType {
             ScopeType::System => 0,
             ScopeType::Workspace => 1,
             ScopeType::Election => 2,
+        }
+    }
+
+    /// The permission an actor needs to give access at this scope type.
+    pub fn assigner_permission(self) -> Permission {
+        match self {
+            ScopeType::System => Permission::AssignSystemRoles,
+            ScopeType::Workspace => Permission::AssignWorkspaceRoles,
+            ScopeType::Election => Permission::AssignElectionRoles,
         }
     }
 }

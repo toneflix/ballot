@@ -2,14 +2,17 @@ use serde::{Deserialize, Serialize};
 
 use super::ScopeType;
 
-/// Every action the authorizer answers for. Custom roles will be built from this same list.
+/// Every action the authorizer answers for. Roles are collections of these, and each can be granted on its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Permission {
     CreateWorkspace,
     ViewSystemHealth,
     ViewSystemAudit,
+    AssignSuperAdmin,
     AssignSystemRoles,
+    ManageSystemRoles,
+    ResetData,
 
     ViewWorkspaceProfile,
     ViewWorkspace,
@@ -18,6 +21,7 @@ pub enum Permission {
     ViewWorkspaceAudit,
     AssignWorkspaceOwner,
     AssignWorkspaceRoles,
+    ManageWorkspaceRoles,
     CreateElection,
     ManageRegistry,
     RunImports,
@@ -41,11 +45,14 @@ pub enum Permission {
 }
 
 impl Permission {
-    pub const ALL: [Permission; 30] = [
+    pub const ALL: [Permission; 34] = [
         Permission::CreateWorkspace,
         Permission::ViewSystemHealth,
         Permission::ViewSystemAudit,
+        Permission::AssignSuperAdmin,
         Permission::AssignSystemRoles,
+        Permission::ManageSystemRoles,
+        Permission::ResetData,
         Permission::ViewWorkspaceProfile,
         Permission::ViewWorkspace,
         Permission::ReadWorkspaceSettings,
@@ -53,6 +60,7 @@ impl Permission {
         Permission::ViewWorkspaceAudit,
         Permission::AssignWorkspaceOwner,
         Permission::AssignWorkspaceRoles,
+        Permission::ManageWorkspaceRoles,
         Permission::CreateElection,
         Permission::ManageRegistry,
         Permission::RunImports,
@@ -79,9 +87,8 @@ impl Permission {
         use Permission::*;
 
         match self {
-            CreateWorkspace | ViewSystemHealth | ViewSystemAudit | AssignSystemRoles => {
-                ScopeType::System
-            }
+            CreateWorkspace | ViewSystemHealth | ViewSystemAudit | AssignSuperAdmin
+            | AssignSystemRoles | ManageSystemRoles | ResetData => ScopeType::System,
             ViewWorkspaceProfile
             | ViewWorkspace
             | ReadWorkspaceSettings
@@ -89,6 +96,7 @@ impl Permission {
             | ViewWorkspaceAudit
             | AssignWorkspaceOwner
             | AssignWorkspaceRoles
+            | ManageWorkspaceRoles
             | CreateElection
             | ManageRegistry
             | RunImports
@@ -102,8 +110,37 @@ impl Permission {
         matches!(self, Permission::ViewWorkspaceProfile)
     }
 
-    /// Secret permissions only count when the role is held on the election itself, never inherited.
-    pub fn is_secret(self) -> bool {
-        matches!(self, Permission::ViewParticipation)
+    /// Umpire duties. They only count when held on the election itself, never inherited from a wider scope.
+    pub fn is_direct_only(self) -> bool {
+        matches!(self, Permission::ViewParticipation | Permission::SignResult)
+    }
+
+    /// True when a role or grant held at `scope_type` can carry this permission.
+    pub fn can_be_held_at(self, scope_type: ScopeType) -> bool {
+        if self.is_direct_only() {
+            return scope_type == self.scope_type();
+        }
+
+        scope_type.depth() <= self.scope_type().depth()
+    }
+
+    /// Read access that comes with this permission, so it is usable when granted on its own.
+    pub fn implied(self) -> &'static [Permission] {
+        use Permission::*;
+
+        match self {
+            AssignWorkspaceOwner | AssignWorkspaceRoles | ManageWorkspaceRoles => &[ViewWorkspace],
+            ManageWorkspace => &[ReadWorkspaceSettings],
+            ManageRegistry | RunImports => &[ReadImportStatus],
+            EditVoterList => &[ViewElection, ViewVoterList],
+            ViewElection => &[],
+            _ if self.scope_type() == ScopeType::Election => &[ViewElection],
+            _ => &[],
+        }
+    }
+
+    /// True when holding this permission also gives `other`.
+    pub fn covers(self, other: Permission) -> bool {
+        self == other || self.implied().contains(&other)
     }
 }

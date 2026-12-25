@@ -54,6 +54,7 @@ export class ResetSql {
       ...ResetSql.deleteElections(ResetSql.ALL_ELECTIONS),
       'DELETE FROM members',
       "DELETE FROM role_assignments WHERE scope_type <> 'system'",
+      "DELETE FROM custom_roles WHERE scope_type <> 'system'",
       'DELETE FROM workspaces',
       "DELETE FROM users WHERE id NOT IN (SELECT user_id FROM role_assignments WHERE scope_type = 'system')",
       'DELETE FROM audit_events',

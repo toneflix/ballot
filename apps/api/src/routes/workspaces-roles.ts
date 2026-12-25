@@ -1,10 +1,10 @@
-import { Pagination, ROLES } from '@ballot/app';
+import { Pagination } from '@ballot/app';
 import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
 import { requireSession } from '../http/require-session';
 import { errorResponses, json, PageQuerySchema, pageOf } from '../http/schemas';
 import { ElectionParams } from './elections-shapes';
-import { presentAssignment, RoleAssignmentSchema } from './workspaces-shapes';
+import { presentAssignment, RoleAssignmentSchema, RoleGrantRequestSchema } from './workspaces-shapes';
 
 const session = { security: [{ session: [] }], middleware: [requireSession] };
 const WorkspaceParams = z.object({ workspace: z.string().min(1).openapi({ description: 'Workspace id or slug.' }) });
@@ -43,7 +43,7 @@ const grantRole = createRoute({
   method: 'post',
   path: '/workspaces/{workspace}/roles',
   tags: ['Roles'],
-  summary: 'Assign a workspace or election role by email',
+  summary: 'Give a role or a single permission in a workspace or election by email',
   description: 'Creates the person’s account when they have none; `name` is then required.',
   ...session,
   request: {
@@ -52,14 +52,7 @@ const grantRole = createRoute({
       required: true,
       content: {
         'application/json': {
-          schema: z
-            .object({
-              email: z.email().max(320),
-              name: z.string().max(200).optional(),
-              role: z.enum(ROLES),
-              election_id: z.string().optional(),
-            })
-            .openapi('RoleGrantRequest'),
+          schema: RoleGrantRequestSchema,
         },
       },
     },
@@ -78,7 +71,7 @@ const revokeRole = createRoute({
   method: 'delete',
   path: '/roles/{assignment}',
   tags: ['Roles'],
-  summary: 'Remove a role assignment',
+  summary: 'Remove a role or permission held at any level',
   ...session,
   request: { params: z.object({ assignment: z.string().min(1) }) },
   responses: {
@@ -115,10 +108,12 @@ export function registerWorkspaceRoleRoutes(app: OpenAPIHono<AppEnv>) {
 
   app.openapi(grantRole, async (c) => {
     const body = c.req.valid('json');
-    const assignment = await c.var.services.grantRole.execute(c.var.auth.user, c.req.valid('param').workspace, {
+    const assignment = await c.var.services.grantRole.inWorkspace(c.var.auth.user, c.req.valid('param').workspace, {
       email: body.email,
       name: body.name,
       role: body.role,
+      customRoleId: body.custom_role_id,
+      permission: body.permission,
       electionId: body.election_id,
     });
 

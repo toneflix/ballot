@@ -1,7 +1,7 @@
 import type { User } from '../shared/entities';
 import { ForbiddenError } from '../shared/errors';
 import type { Authorizer, RoleAssignmentRepository } from '../shared/ports';
-import type { Permission, RoleAssignment, Scope } from './rbac';
+import type { AccessCatalog, Decision, GrantRequest, Permission, RoleDefinition, Scope } from './rbac';
 
 /** Loads a user's relevant role assignments and asks the domain authorizer. Use cases call only this. */
 export class AccessControl {
@@ -29,9 +29,31 @@ export class AccessControl {
     return this.authorizer.decideAcross(assignments, permission, within).outcome === 'allow';
   }
 
-  /** The user's assignments that bear on `scope`, for questions such as whether they may grant a role. */
-  assignmentsAt(user: User, scope: Scope): Promise<RoleAssignment[]> {
-    return this.assignments.forUserAt(user.id, scope);
+  /** Whether the user may give, or take away, the requested access. */
+  async decideGrant(user: User, request: GrantRequest): Promise<Decision> {
+    const assignments = await this.assignments.forUserAt(user.id, request.target);
+
+    return this.authorizer.decideGrant(assignments, request);
+  }
+
+  /** Whether the user may save, or remove, a custom role with these permissions. */
+  async decideDefinition(user: User, definition: RoleDefinition): Promise<Decision> {
+    const assignments = await this.assignments.forUserAt(user.id, definition.owner);
+
+    return this.authorizer.decideDefinition(assignments, definition);
+  }
+
+  catalog(): AccessCatalog {
+    return this.authorizer.catalog();
+  }
+
+  /** How many people hold the permission on the election itself, through any kind of assignment. */
+  countHoldersOn(electionId: string, permission: Permission): Promise<number> {
+    const roles = this.catalog()
+      .roles.filter((entry) => entry.scope_type === 'election' && entry.permissions.includes(permission))
+      .map((entry) => entry.role);
+
+    return this.assignments.countHoldersOn(electionId, permission, roles);
   }
 
   async permissionsAt(user: User, scope: Scope): Promise<Permission[]> {

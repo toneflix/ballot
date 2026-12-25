@@ -16,8 +16,16 @@ apps/web ──(generated client)──▶ apps/api ──▶ packages/app (use 
 - **One authority for permissions.** Every permission question goes through `AccessControl`
   (`packages/app/src/access`), which loads the user's relevant role assignments and asks the Rust `Authorizer`.
   Routes, jobs and the ballot box never check roles themselves.
-- **Roles reach down for management, never for secrecy.** A workspace owner manages every election in the
-  workspace but cannot see who voted; only `view_participation`, held directly on the election (umpires), can.
+- **Roles are collections of permissions.** `role_assignments` gives a person one of three things on the system, a
+  workspace or an election: a built-in role, a custom role, or a single permission. Built-in roles are fixed in
+  `packages/domain/src/rbac/role.rs`; custom roles live in `custom_roles` and belong to one workspace or are shared
+  by all. A new permission goes in `permission.rs` and `packages/app/src/access/rbac.ts`, and super admins hold it
+  automatically.
+- **Roles reach down for management, never for secrecy.** Super admins control every workspace and election, and a
+  workspace owner every election in the workspace. Umpire duties, `view_participation` (who voted) and
+  `sign_result`, count only when held directly on the election.
+- **Nobody gives more than they have.** Giving access, or saving a custom role, needs every permission in it to be
+  one the person holds there or could assign through a built-in role.
 - **The contract is `packages/api-client/openapi.json`.** It is generated from the API's route definitions
   (`pnpm generate`) and committed; CI fails when it drifts. The app uses only the generated client.
 - **Plain SQL.** Migrations in `apps/api/migrations` avoid SQLite-only features. Ids are UUIDv7 text, times are
@@ -68,7 +76,8 @@ send the same token as a bearer header. Every sign-in and sign-out is a hash-cha
   elections without the flag. Mock voters carry `members.mock_election_id`, which keeps them out of the registry and
   every other voter list. A mock can copy the offices and candidates of a real election, without photos, voters or
   settings. Public and admin pages label the election as a mock.
-- Resets go through `ResetPolicy`: the deployment must set `RESETS_ENABLED` and the user must be a super admin.
+- Resets go through `ResetPolicy`: the deployment must set `RESETS_ENABLED` and the user must hold `reset_data`, which
+  super admins do. System custom roles survive a system reset, since the people holding them do.
   `ResetSql` holds the statements for the API and for the reset on deploy. Each reset queues the ballot boxes and
   files it orphans in `storage_cleanups`, in the same transaction, and the five-minute cron empties the queue.
 

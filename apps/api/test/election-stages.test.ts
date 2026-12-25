@@ -122,6 +122,18 @@ describe('opening stages by hand', () => {
     });
   });
 
+  it('counts anyone allowed to sign the result as an umpire', async () => {
+    const { electionId } = await createVotingElection('accreditation');
+    const token = await signIn('manager@ochs2010.test');
+
+    await run(
+      "UPDATE role_assignments SET role = NULL, permission = 'sign_result' WHERE scope_id = ? AND role = 'umpire'",
+      electionId,
+    );
+
+    expect(await blockersOf(electionId, token)).toEqual({ open: [] });
+  });
+
   it('waits for nominations to be closed', async () => {
     const { electionId } = await createVotingElection('draft');
     const token = await signIn('manager@ochs2010.test');

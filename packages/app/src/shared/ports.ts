@@ -1,7 +1,17 @@
-import type { Decision, GrantRequest, Permission, Role, RoleAssignment, Scope } from '../access/rbac';
+import type {
+  AccessCatalog,
+  Decision,
+  GrantRequest,
+  Permission,
+  Role,
+  RoleAssignment,
+  RoleDefinition,
+  Scope,
+} from '../access/rbac';
 import type {
   AssignedRole,
   AuditEventInput,
+  CustomRole,
   Election,
   ElectionStatus,
   RoleAssignmentRecord,
@@ -56,9 +66,26 @@ export interface RoleAssignmentRepository {
   delete(id: string): Promise<void>;
   /** Roles held on the workspace and its elections, or on one election when `electionId` is given. */
   listInWorkspace(workspaceId: string, page: PageRequest, electionId?: string): Promise<Page<AssignedRole>>;
-  countAt(role: Role, scopeId: string): Promise<number>;
+  listOnSystem(page: PageRequest): Promise<Page<AssignedRole>>;
+  /** Holders of a built-in role on one workspace or election, or system-wide when `scopeId` is null. */
+  countAt(role: Role, scopeId: string | null): Promise<number>;
+  /** People given `permission` directly on the election: on its own, by a custom role or by one of `roles`. */
+  countHoldersOn(electionId: string, permission: Permission, roles: Role[]): Promise<number>;
   /** True when a user with this email holds any role on the election. */
   electionRoleHeldByEmail(electionId: string, email: string): Promise<boolean>;
+}
+
+export interface CustomRoleRepository {
+  findById(id: string): Promise<CustomRole | null>;
+  /** Roles a workspace can assign: its own and the shared ones for workspaces and elections. */
+  listForWorkspace(workspaceId: string, page: PageRequest): Promise<Page<CustomRole>>;
+  listShared(page: PageRequest): Promise<Page<CustomRole>>;
+  /** Returns false when the name is taken in the same workspace, or among shared roles. */
+  create(role: CustomRole): Promise<boolean>;
+  /** Saves the name, description and permissions. Returns false when the name is taken. */
+  update(role: CustomRole): Promise<boolean>;
+  /** Returns false when someone still holds the role. */
+  deleteUnassigned(id: string): Promise<boolean>;
 }
 
 export interface WorkspaceRepository {
@@ -131,6 +158,8 @@ export interface Authorizer {
   decideAcross(assignments: RoleAssignment[], permission: Permission, within: Scope): Decision;
   permissionsAt(assignments: RoleAssignment[], target: Scope): Permission[];
   decideGrant(actor: RoleAssignment[], request: GrantRequest): Decision;
+  decideDefinition(actor: RoleAssignment[], definition: RoleDefinition): Decision;
+  catalog(): AccessCatalog;
 }
 
 export interface AppConfig {

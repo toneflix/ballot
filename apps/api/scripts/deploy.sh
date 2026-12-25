@@ -19,10 +19,19 @@ reset() {
   pnpm run db:reset
 }
 
+# Uses ADMIN_EMAIL and ADMIN_NAME when set, otherwise the default data in sample-data.ts.
+ensure_admin() {
+  if [ -n "${ADMIN_EMAIL:-}" ]; then
+    pnpm run admin:create --remote
+  else
+    pnpm run db:seed:default
+  fi
+}
+
 migrate() {
   pnpm exec wrangler d1 migrations apply DB --remote --force
   reset
-  pnpm run db:seed:default
+  ensure_admin
 }
 
 if pnpm exec wrangler d1 info ballot >/dev/null 2>&1; then

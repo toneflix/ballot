@@ -34,6 +34,22 @@ pnpm dev:web             # http://localhost:3000, proxies /api to the API
 Sign in at http://localhost:3000/sign-in with a seeded address such as `admin@ballot.test`. Email is not sent
 while building: the sign-in link is printed in the API's terminal.
 
+### Creating the default admin
+
+A database without sample data has nobody to sign in as. Create the first super admin with:
+
+```sh
+pnpm admin:create --email you@example.org --name "Your Name"            # local database
+pnpm admin:create --email you@example.org --name "Your Name" --remote   # deployed database
+```
+
+`--remote` needs `wrangler login` or a `CLOUDFLARE_API_TOKEN` with D1 edit access. Deploys from the dashboard do
+the same from the `ADMIN_EMAIL` build variable; see [docs/deploy.md](docs/deploy.md#5-create-the-default-admin).
+Then sign in at `/sign-in` with that address. The command is safe to repeat: someone who already has an account
+keeps it and becomes a super admin, which also restores access if every super admin is lost.
+
+Super admins invite everyone else from **Who runs this**, or from a workspace's **Roles** page.
+
 ## Checks
 
 ```sh
@@ -41,6 +57,7 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 pnpm lint && pnpm typecheck && pnpm test
 pnpm build:domain && pnpm generate   # regenerate Wasm, contract and client; CI fails if they drift
 pnpm screenshots milestone-1         # desktop and mobile screenshots into docs/screenshots/
+node scripts/screenshots-access.mjs rbac # people, custom roles and system-wide access screens
 pnpm screenshots:results milestone-6 # results, branding and audit screens from a fresh local database
 ```
 

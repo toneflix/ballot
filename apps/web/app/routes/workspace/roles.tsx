@@ -1,13 +1,12 @@
-import { Form, Link, useNavigation } from 'react-router';
-import { Button } from '../../components/ui/button';
-import { Card, CardHeader } from '../../components/ui/card';
-import { Field, FormMessage, Select, TextInput } from '../../components/ui/form';
+import { Link } from 'react-router';
+import { AssignAccessCard } from '../../components/access/assign-access-card';
+import { Field, Select } from '../../components/ui/form';
 import { PageHeader } from '../../components/ui/page-header';
 import { RoleList } from '../../components/ui/role-list';
+import { Tabs } from '../../components/ui/tabs';
+import { assignerPermission } from '../../lib/access';
 import { api, expectData } from '../../lib/api';
-import { ELECTION_ROLES } from '../../lib/election';
-import { roleLabel } from '../../lib/format';
-import { roleAction } from '../../lib/roles';
+import { loadAccessChoices, roleAction } from '../../lib/roles';
 import { workspaceViews } from '../../lib/workspace';
 import type { Route } from './+types/roles';
 
@@ -16,11 +15,17 @@ const ELECTION_CHOICES = 50;
 
 export const meta: Route.MetaFunction = () => [{ title: 'Roles · Toneflix Ballot' }];
 
+/** The people and custom role screens, side by side. */
+export const roleTabs = (workspace: string) => [
+  { label: 'People', to: `/w/${workspace}/roles`, end: true },
+  { label: 'Roles and permissions', to: `/w/${workspace}/roles/custom` },
+];
+
 export async function clientLoader({ params, request }: Route.ClientLoaderArgs) {
   const view = await workspaceViews.load(params.workspace);
   const path = { workspace: view.workspace.id };
   const cursor = new URL(request.url).searchParams.get('cursor') ?? undefined;
-  const [roles, elections] = await Promise.all([
+  const [roles, elections, choices] = await Promise.all([
     api
       .GET('/workspaces/{workspace}/roles', {
         params: { path, query: { limit: PAGE_SIZE, cursor } },
@@ -31,9 +36,10 @@ export async function clientLoader({ params, request }: Route.ClientLoaderArgs) 
         params: { path, query: { limit: ELECTION_CHOICES } },
       })
       .then(expectData),
+    loadAccessChoices(view.workspace.id),
   ]);
 
-  return { view, roles, elections: elections.items };
+  return { view, roles, elections: elections.items, ...choices };
 }
 
 export async function clientAction({ params, request }: Route.ClientActionArgs) {
@@ -41,21 +47,23 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
 }
 
 export default function Roles({ loaderData, actionData }: Route.ComponentProps) {
-  const { view, roles, elections } = loaderData;
-  const busy = useNavigation().state === 'submitting';
-  const canOwners = view.permissions.includes('assign_workspace_owner');
+  const { view, roles, elections, catalog, customRoles } = loaderData;
   const canAssign = view.permissions.includes('assign_workspace_roles');
-  const workspaceRoles = ['owner', 'admin', 'registrar'].filter((role) => role !== 'owner' || canOwners);
 
   return (
     <>
       <PageHeader eyebrow={view.workspace.name} title="Roles" />
+      <Tabs items={roleTabs(view.workspace.slug)} />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           <RoleList
             assignments={roles.items}
             showScope
-            canRemove={(assignment) => (assignment.role === 'owner' ? canOwners : canAssign)}
+            canRemove={(assignment) =>
+              assignment.scope_type === 'election'
+                ? canAssign
+                : view.permissions.includes(assignerPermission(assignment))
+            }
           />
           {roles.next_cursor && (
             <div className="mt-3 text-right text-[13px]">
@@ -67,50 +75,25 @@ export default function Roles({ loaderData, actionData }: Route.ComponentProps) 
         </div>
 
         {canAssign && (
-          <Card>
-            <CardHeader title="Assign a role" />
-            <Form method="post" className="flex flex-col gap-4 px-5 pb-5">
-              <Field label="Email">
-                <TextInput name="email" type="email" required placeholder="name@example.com" />
-              </Field>
-              <Field label="Name" hint="Only if they're new here.">
-                <TextInput name="name" maxLength={120} />
-              </Field>
-              <Field label="Role">
-                <Select name="role" defaultValue="admin">
-                  <optgroup label="Whole workspace">
-                    {workspaceRoles.map((role) => (
-                      <option key={role} value={role}>
-                        {roleLabel(role)}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="One election">
-                    {ELECTION_ROLES.map((role) => (
-                      <option key={role} value={role}>
-                        {roleLabel(role)}
-                      </option>
-                    ))}
-                  </optgroup>
-                </Select>
-              </Field>
-              <Field label="Election" hint="Only for roles in one election.">
-                <Select name="election_id" defaultValue="">
-                  <option value="">Choose an election</option>
-                  {elections.map((election) => (
-                    <option key={election.id} value={election.id}>
-                      {election.title}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Button type="submit" disabled={busy}>
-                Assign
-              </Button>
-              {actionData && 'error' in actionData && <FormMessage>{actionData.error}</FormMessage>}
-              {actionData && 'ok' in actionData && <FormMessage tone="ok">{actionData.ok}</FormMessage>}
-            </Form>
-          </Card>
+          <AssignAccessCard
+            levels={['workspace', 'election']}
+            catalog={catalog}
+            customRoles={customRoles}
+            permissions={view.permissions}
+            defaultRole="admin"
+            result={actionData}
+          >
+            <Field label="Election" hint="Only for something in one election.">
+              <Select name="election_id" defaultValue="">
+                <option value="">Whole workspace</option>
+                {elections.map((election) => (
+                  <option key={election.id} value={election.id}>
+                    {election.title}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </AssignAccessCard>
         )}
       </div>
     </>

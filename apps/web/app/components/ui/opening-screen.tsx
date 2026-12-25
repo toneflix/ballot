@@ -3,7 +3,7 @@ import { Logo } from './logo';
 import { ResultsSkeleton, VoterSkeleton, WorkspaceSkeleton } from './skeleton';
 
 const SKELETONS: [RegExp, ComponentType][] = [
-  [/^\/w\//, WorkspaceSkeleton],
+  [/^\/(w|system)(\/|$)/, WorkspaceSkeleton],
   [/^\/results\//, ResultsSkeleton],
   [/^\/vote\//, VoterSkeleton],
 ];

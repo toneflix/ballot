@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{Permission, Scope, ScopeType};
 
-/// The fixed MVP roles. Each belongs to exactly one scope type.
+/// The built-in roles. Each belongs to exactly one scope type and has a fixed set of permissions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Role {
@@ -53,15 +53,10 @@ impl Role {
         use Permission::*;
 
         match self {
-            Role::SuperAdmin => vec![
-                CreateWorkspace,
-                ViewSystemHealth,
-                ViewSystemAudit,
-                AssignSystemRoles,
-                ViewWorkspace,
-                AssignWorkspaceOwner,
-                ViewElection,
-            ],
+            Role::SuperAdmin => Permission::ALL
+                .into_iter()
+                .filter(|permission| permission.can_be_held_at(ScopeType::System))
+                .collect(),
             Role::Support => vec![
                 ViewWorkspace,
                 ReadWorkspaceSettings,
@@ -76,6 +71,7 @@ impl Role {
                     ViewWorkspaceAudit,
                     AssignWorkspaceOwner,
                     AssignWorkspaceRoles,
+                    ManageWorkspaceRoles,
                     CreateElection,
                     ManageRegistry,
                     RunImports,
@@ -92,6 +88,7 @@ impl Role {
                     ReadWorkspaceSettings,
                     ViewWorkspaceAudit,
                     AssignWorkspaceRoles,
+                    ManageWorkspaceRoles,
                     CreateElection,
                     ManageRegistry,
                     RunImports,
@@ -144,41 +141,107 @@ impl Role {
 
     /// The permission an actor needs to assign or remove this role.
     pub fn assigner_permission(self) -> Permission {
-        match self.scope_type() {
-            ScopeType::System => Permission::AssignSystemRoles,
-            ScopeType::Workspace if self == Role::Owner => Permission::AssignWorkspaceOwner,
-            ScopeType::Workspace => Permission::AssignWorkspaceRoles,
-            ScopeType::Election => Permission::AssignElectionRoles,
+        match self {
+            Role::SuperAdmin => Permission::AssignSuperAdmin,
+            Role::Owner => Permission::AssignWorkspaceOwner,
+            _ => self.scope_type().assigner_permission(),
         }
     }
 }
 
-/// A role held by a user at one scope, shaped like a `role_assignment` row.
+/// A role made by an administrator: a set of permissions held at one scope type.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CustomRole {
+    pub scope_type: ScopeType,
+    pub permissions: Vec<Permission>,
+}
+
+impl CustomRole {
+    /// True when every permission can be held at the role's scope type.
+    pub fn is_well_formed(&self) -> bool {
+        self.permissions
+            .iter()
+            .all(|permission| permission.can_be_held_at(self.scope_type))
+    }
+}
+
+/// What an assignment gives its holder: a built-in role, a custom role or a single permission.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Access {
+    Role(Role),
+    CustomRole(CustomRole),
+    Permission(Permission),
+}
+
+impl Access {
+    pub fn can_be_held_at(&self, scope_type: ScopeType) -> bool {
+        match self {
+            Access::Role(role) => role.scope_type() == scope_type,
+            Access::CustomRole(role) => role.scope_type == scope_type && role.is_well_formed(),
+            Access::Permission(permission) => permission.can_be_held_at(scope_type),
+        }
+    }
+
+    pub fn grants(&self, permission: Permission) -> bool {
+        match self {
+            Access::Role(role) => role.grants(permission),
+            Access::CustomRole(role) => {
+                permission == Permission::ViewWorkspaceProfile
+                    || role.permissions.iter().any(|held| held.covers(permission))
+            }
+            Access::Permission(held) => {
+                permission == Permission::ViewWorkspaceProfile || held.covers(permission)
+            }
+        }
+    }
+}
+
+/// Access held by a user at one scope, shaped like a `role_assignment` row.
 /// `workspace_id` names the workspace an election-scoped role sits in.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RoleAssignment {
-    pub role: Role,
+    #[serde(flatten)]
+    pub access: Access,
     pub scope_type: ScopeType,
     pub scope_id: Option<String>,
     #[serde(default)]
     pub workspace_id: Option<String>,
 }
 
+impl From<Role> for Access {
+    fn from(role: Role) -> Self {
+        Access::Role(role)
+    }
+}
+
+impl From<CustomRole> for Access {
+    fn from(role: CustomRole) -> Self {
+        Access::CustomRole(role)
+    }
+}
+
+impl From<Permission> for Access {
+    fn from(permission: Permission) -> Self {
+        Access::Permission(permission)
+    }
+}
+
 impl RoleAssignment {
-    pub fn system(role: Role) -> Self {
+    pub fn system(access: impl Into<Access>) -> Self {
         Self {
-            role,
+            access: access.into(),
             scope_type: ScopeType::System,
             scope_id: None,
             workspace_id: None,
         }
     }
 
-    pub fn workspace(role: Role, workspace_id: impl Into<String>) -> Self {
+    pub fn workspace(access: impl Into<Access>, workspace_id: impl Into<String>) -> Self {
         let workspace_id = workspace_id.into();
 
         Self {
-            role,
+            access: access.into(),
             scope_type: ScopeType::Workspace,
             scope_id: Some(workspace_id.clone()),
             workspace_id: Some(workspace_id),
@@ -186,23 +249,23 @@ impl RoleAssignment {
     }
 
     pub fn election(
-        role: Role,
+        access: impl Into<Access>,
         workspace_id: impl Into<String>,
         election_id: impl Into<String>,
     ) -> Self {
         Self {
-            role,
+            access: access.into(),
             scope_type: ScopeType::Election,
             scope_id: Some(election_id.into()),
             workspace_id: Some(workspace_id.into()),
         }
     }
 
-    /// True when the role matches its scope type and carries an id exactly when it needs one.
+    /// True when the access fits its scope type and carries an id exactly when it needs one.
     pub fn is_well_formed(&self) -> bool {
         let needs_id = self.scope_type != ScopeType::System;
 
-        self.role.scope_type() == self.scope_type && self.scope_id.is_some() == needs_id
+        self.access.can_be_held_at(self.scope_type) && self.scope_id.is_some() == needs_id
     }
 
     /// True when the target is this assignment's scope or sits inside it.

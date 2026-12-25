@@ -3,9 +3,9 @@ import { type Permission, Scopes } from '../access/rbac';
 import type { User } from '../shared/entities';
 import { ForbiddenError } from '../shared/errors';
 
-/** Resets need a super admin and the deployment's reset flag. */
+/** Resets need the reset permission and the deployment's reset flag. */
 export class ResetPolicy {
-  private static readonly PERMISSION: Permission = 'assign_system_roles';
+  private static readonly PERMISSION: Permission = 'reset_data';
 
   constructor(
     private readonly access: AccessControl,

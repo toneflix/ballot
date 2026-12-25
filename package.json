@@ -11,6 +11,7 @@
     "dev:api": "pnpm --filter @ballot/api dev",
     "dev:web": "pnpm --filter @ballot/web dev",
     "db:migrate": "pnpm --filter @ballot/api db:migrate",
+    "admin:create": "pnpm --filter @ballot/api admin:create",
     "db:seed": "pnpm --filter @ballot/api db:seed",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",

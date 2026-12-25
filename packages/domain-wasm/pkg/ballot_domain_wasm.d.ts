@@ -1,6 +1,8 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export function accessCatalog(): string;
+
 export function accreditationRoute(input: string): string;
 
 /**
@@ -19,6 +21,8 @@ export function codeRules(): string;
 export function decide(input: string): string;
 
 export function decideAcross(input: string): string;
+
+export function decideDefinition(input: string): string;
 
 export function decideGrant(input: string): string;
 
@@ -78,6 +82,7 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly accessCatalog: (a: number) => void;
     readonly accreditationRoute: (a: number, b: number, c: number) => void;
     readonly auditFirstBreak: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly auditGenesis: (a: number) => void;
@@ -86,6 +91,7 @@ export interface InitOutput {
     readonly codeRules: (a: number) => void;
     readonly decide: (a: number, b: number, c: number) => void;
     readonly decideAcross: (a: number, b: number, c: number) => void;
+    readonly decideDefinition: (a: number, b: number, c: number) => void;
     readonly decideGrant: (a: number, b: number, c: number) => void;
     readonly electionPublicKey: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly electionRules: (a: number, b: number, c: number) => void;
@@ -109,10 +115,10 @@ export interface InitOutput {
     readonly verifyInclusion: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
-    readonly __wbindgen_export: (a: number, b: number) => number;
-    readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
-    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
-    readonly __wbindgen_export4: (a: number) => void;
+    readonly __wbindgen_export: (a: number) => void;
+    readonly __wbindgen_export2: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export3: (a: number, b: number) => number;
+    readonly __wbindgen_export4: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_start: () => void;
 }
 

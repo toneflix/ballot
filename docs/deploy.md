@@ -118,7 +118,14 @@ The following live in `apps/api/wrangler.jsonc` and are reset to those values on
 the repository, not the dashboard: `ENVIRONMENT` (`production`), `SESSION_TTL_HOURS` (`12`),
 `SIGN_IN_LINK_TTL_MINUTES` (`15`), `SIGN_IN_LINKS_PER_HOUR` (`3`) and `NOTIFICATIONS_MODE` (`queue`).
 
-The API needs no build variables. While testing, two of them make every deploy start from empty data:
+Two optional **build variables** create the default admin on each deploy (section 5):
+
+| Name          | Where          | Required        | Value                                   |
+| ------------- | -------------- | --------------- | --------------------------------------- |
+| `ADMIN_EMAIL` | Build variable | For a new setup | Email address of the first super admin. |
+| `ADMIN_NAME`  | Build variable | No              | Their name. Defaults to `System Admin`. |
+
+While testing, two more make every deploy start from empty data:
 
 | Name              | Where          | Value                                                                          |
 | ----------------- | -------------- | ------------------------------------------------------------------------------ |
@@ -129,8 +136,8 @@ See [Resetting data](#resetting-data) before setting them.
 
 ### Resetting data
 
-With the variable `RESETS_ENABLED` = `1` on `ballot-api`, super admins get reset forms that ask for a name to be
-typed back:
+With the variable `RESETS_ENABLED` = `1` on `ballot-api`, super admins, and anyone given the permission to clear data, get
+reset forms that ask for a name to be typed back:
 
 | Reset     | Where                      | Removes                                                                    | Keeps                                      |
 | --------- | -------------------------- | -------------------------------------------------------------------------- | ------------------------------------------ |
@@ -157,13 +164,31 @@ The app has no runtime variables or secrets. Never put a secret in a `VITE_` var
 Create one widget under **Turnstile > Add widget** and list the hostname the app is served from (the
 `workers.dev` host and any custom domain). Its site key goes to `ballot-web`, its secret key to `ballot-api`.
 
+## 5. Create the default admin
+
+Accounts are created by invitation, so a new database needs its first super admin:
+
+1. On `ballot-api`, add the build variable `ADMIN_EMAIL` (and `ADMIN_NAME` if you like) under _Settings > Build >
+   Build variables and secrets_.
+2. Retry the build, or push to `main`. After the migrations, the deploy creates the account and makes it a super admin.
+3. Open the app's `/sign-in` page, enter that address and follow the emailed link. If `EMAIL_DRIVER` is still `log`,
+   the link is in the `ballot-api` logs (_Observability > Logs_).
+4. Create the first workspace and give others access from **Who runs this**.
+
+Every deploy makes sure that address is a super admin, so change or remove the variable before removing their
+access in the app. Without `ADMIN_EMAIL`, the deploy adds the default accounts listed in
+`apps/api/scripts/sample-data.ts` instead.
+
+From a computer with Wrangler signed in, `pnpm admin:create --email you@example.org --name "Your Name" --remote`
+does the same without a deploy.
+
 ## What happens on a push to `main`
 
 1. Workers Builds clones the repository and installs dependencies with pnpm (the version comes from
    `packageManager` in the root `package.json`). The Wasm package and API client are committed, so no Rust is
    needed.
 2. `ballot-api` (if `apps/api` or `packages` changed): pending migrations, the data reset if it is
-   turned on, then deploy.
+   turned on, the default admin, then deploy.
 3. `ballot-web` (if `apps/web` or `packages` changed): build, then deploy.
 
 Build logs are under _Worker > Deployments > View build_. A failed migration stops the API build before the new

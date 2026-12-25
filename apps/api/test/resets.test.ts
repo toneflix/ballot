@@ -61,7 +61,7 @@ describe('resets', () => {
     expect(await count('elections', 'id = ?', SAMPLE_ELECTIONS.exco)).toBe(1);
   });
 
-  it('refuses anyone but a super admin, and a wrong confirmation', async () => {
+  it('refuses anyone without the reset permission, and a wrong confirmation', async () => {
     const owner = await signIn('owner@ochs2010.test');
     expect((await call('/system/resets', owner)).body).toEqual({ enabled: true, allowed: false });
     expect((await reset('/system', owner, 'reset everything')).status).toBe(403);
@@ -137,6 +137,34 @@ describe('resets', () => {
     const { results } = await env.DB.prepare('SELECT seq, action FROM audit_events').all();
     expect(results).toEqual([{ seq: 1, action: 'system.reset' }]);
 
+    await env.DB.batch(sampleDataSql().map((sql) => env.DB.prepare(sql)));
+  });
+
+  it('lets a system role with the reset permission clear everything and keep its access', async () => {
+    const admin = await signIn(ADMIN);
+    const create = (path: string, body: object) => call<{ id: string }>(path, admin, { method: 'POST', body });
+    const resetter = await create('/system/custom-roles', {
+      name: 'Test runner',
+      scope_type: 'system',
+      permissions: ['reset_data'],
+    });
+    const helper = await create('/workspaces/ochs2010-alumni/custom-roles', {
+      name: 'Helper',
+      scope_type: 'workspace',
+      permissions: ['manage_registry'],
+    });
+    expect([resetter.status, helper.status]).toEqual([201, 201]);
+
+    const person = { email: 'runner@ballot.test', name: 'Runner', custom_role_id: resetter.body.id };
+    expect((await create('/system/roles', person)).status).toBe(201);
+
+    const runner = await signIn(person.email);
+    expect((await reset('/system', runner, 'reset everything')).status).toBe(204);
+    expect((await call('/system/resets', runner)).body).toEqual({ enabled: true, allowed: true });
+    expect(await count('custom_roles')).toBe(1);
+
+    await env.DB.prepare('DELETE FROM custom_roles').run();
+    await env.DB.prepare('DELETE FROM users WHERE email = ?').bind(person.email).run();
     await env.DB.batch(sampleDataSql().map((sql) => env.DB.prepare(sql)));
   });
 

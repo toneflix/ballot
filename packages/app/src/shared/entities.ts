@@ -1,4 +1,4 @@
-import type { Role, ScopeType } from '../access/rbac';
+import type { Permission, Role, ScopeType } from '../access/rbac';
 
 export interface User {
   id: string;
@@ -52,10 +52,27 @@ export interface Election {
   createdAt: string;
 }
 
-/** A role assignment with the name of the workspace or election it is held on. */
-export interface RoleGrant {
+/** What an assignment gives: exactly one of the three is set. */
+export interface AssignedAccess {
+  role: Role | null;
+  customRole: { id: string; name: string } | null;
+  permission: Permission | null;
+}
+
+/** A role made by an administrator. Shared roles have no workspace and can be assigned in all of them. */
+export interface CustomRole {
   id: string;
-  role: Role;
+  workspaceId: string | null;
+  name: string;
+  description: string | null;
+  scopeType: ScopeType;
+  permissions: Permission[];
+  createdAt: string;
+}
+
+/** A role assignment with the name of the workspace or election it is held on. */
+export interface RoleGrant extends AssignedAccess {
+  id: string;
   scopeType: ScopeType;
   scopeId: string | null;
   scopeName: string | null;
@@ -63,10 +80,9 @@ export interface RoleGrant {
 }
 
 /** A stored role assignment. `workspaceId` is the workspace the scope sits in, null for system roles. */
-export interface RoleAssignmentRecord {
+export interface RoleAssignmentRecord extends AssignedAccess {
   id: string;
   userId: string;
-  role: Role;
   scopeType: ScopeType;
   scopeId: string | null;
   workspaceId: string | null;

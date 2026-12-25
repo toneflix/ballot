@@ -34,6 +34,13 @@ export const RoleSchema = z.enum(ROLES).openapi('Role');
 export const PermissionSchema = z.enum(PERMISSIONS).openapi('Permission');
 export const ScopeTypeSchema = z.enum(['system', 'workspace', 'election']).openapi('ScopeType');
 
+/** The access an assignment gives. Exactly one of the three is set. */
+export const ASSIGNED_ACCESS = {
+  role: z.enum(ROLES).nullable().openapi({ description: 'A built-in role.' }),
+  custom_role: z.object({ id: z.string(), name: z.string() }).nullable(),
+  permission: z.enum(PERMISSIONS).nullable().openapi({ description: 'A permission granted on its own.' }),
+};
+
 export const UserSchema = z
   .object({
     id: z.string(),
@@ -46,7 +53,7 @@ export const UserSchema = z
 export const RoleGrantSchema = z
   .object({
     id: z.string(),
-    role: RoleSchema,
+    ...ASSIGNED_ACCESS,
     scope_type: ScopeTypeSchema,
     scope_id: z.string().nullable(),
     scope_name: z.string().nullable(),

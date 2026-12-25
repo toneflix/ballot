@@ -1,37 +1,35 @@
 import type { AccessControl } from '../access/access-control';
-import type { Scope } from '../access/rbac';
+import type { AccessRules } from '../access/access-rules';
+import { type Scope, Scopes } from '../access/rbac';
 import type { RoleAssignmentRecord, User } from '../shared/entities';
 import { ForbiddenError, InvalidInputError, NotFoundError } from '../shared/errors';
-import type { AuditTrail, Authorizer, RoleAssignmentRepository } from '../shared/ports';
+import type { AuditTrail, RoleAssignmentRepository } from '../shared/ports';
+import { GrantRole } from './grant-role';
 
-/** Removes a workspace or election role. Whoever may assign a role may also remove it. */
+/** Removes a role or a single permission. Whoever may assign it may also remove it. */
 export class RevokeRole {
   constructor(
     private readonly assignments: RoleAssignmentRepository,
     private readonly access: AccessControl,
-    private readonly authorizer: Authorizer,
+    private readonly rules: AccessRules,
     private readonly audit: AuditTrail,
   ) {}
 
   async execute(actor: User, assignmentId: string): Promise<void> {
     const assignment = await this.assignments.findById(assignmentId);
-    if (!assignment || assignment.scopeType === 'system' || !assignment.workspaceId || !assignment.scopeId) {
+    if (!assignment) {
       throw new NotFoundError('Role assignment not found.');
     }
 
-    const scope = this.scopeOf(assignment.scopeType, assignment.workspaceId, assignment.scopeId);
-    const actorAssignments = await this.access.assignmentsAt(actor, scope);
-    const decision = this.authorizer.decideGrant(actorAssignments, {
-      role: assignment.role,
-      target: scope,
+    const decision = await this.access.decideGrant(actor, {
+      ...(await this.rules.of(assignment)),
+      target: this.scopeOf(assignment),
       grantee_is_candidate: false,
     });
     if (decision.outcome === 'deny') {
-      throw new ForbiddenError('You cannot remove this role.');
+      throw new ForbiddenError("You can't remove this.");
     }
-    if (assignment.role === 'owner' && (await this.assignments.countAt('owner', assignment.scopeId)) <= 1) {
-      throw new InvalidInputError('A workspace needs at least one owner. Add another owner first.');
-    }
+    await this.ensureNotLast(assignment);
 
     await this.assignments.delete(assignment.id);
     await this.audit.record({
@@ -40,18 +38,33 @@ export class RevokeRole {
       action: 'role.revoked',
       targetType: 'role_assignment',
       targetId: assignment.id,
-      payload: {
-        user_id: assignment.userId,
-        role: assignment.role,
-        scope_type: assignment.scopeType,
-        scope_id: assignment.scopeId,
-      },
+      payload: GrantRole.auditPayload(assignment),
     });
   }
 
-  private scopeOf(scopeType: RoleAssignmentRecord['scopeType'], workspaceId: string, scopeId: string): Scope {
-    return scopeType === 'election'
-      ? { type: 'election', workspace_id: workspaceId, election_id: scopeId }
-      : { type: 'workspace', workspace_id: workspaceId };
+  /** Every workspace keeps an owner, and the system keeps a super admin. */
+  private async ensureNotLast({ role, scopeId }: RoleAssignmentRecord): Promise<void> {
+    if (role !== 'owner' && role !== 'super_admin') {
+      return;
+    }
+
+    if ((await this.assignments.countAt(role, scopeId)) <= 1) {
+      throw new InvalidInputError(
+        role === 'owner'
+          ? 'Every workspace needs an owner. Add another one first.'
+          : 'There has to be at least one super admin. Add another one first.',
+      );
+    }
+  }
+
+  private scopeOf({ scopeType, scopeId, workspaceId }: RoleAssignmentRecord): Scope {
+    if (scopeType === 'system') {
+      return Scopes.system();
+    }
+    if (!workspaceId || !scopeId) {
+      throw new NotFoundError('Role assignment not found.');
+    }
+
+    return scopeType === 'election' ? Scopes.forElection({ id: scopeId, workspaceId }) : Scopes.workspace(workspaceId);
   }
 }

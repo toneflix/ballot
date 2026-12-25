@@ -1,4 +1,5 @@
 import type {
+  AccessCatalog,
   AddCandidate,
   Authenticate,
   CheckReceipt,
@@ -31,6 +32,7 @@ import type {
   ListWorkspaceElections,
   ListWorkspaces,
   ManageCandidates,
+  ManageCustomRoles,
   ManageOffices,
   MapImport,
   MemberNormalizer,
@@ -78,6 +80,8 @@ export interface Services {
   listRoleAssignments: ListRoleAssignments;
   grantRole: GrantRole;
   revokeRole: RevokeRole;
+  customRoles: ManageCustomRoles;
+  accessCatalog: () => AccessCatalog;
   createElection: CreateElection;
   createMockElection: CreateMockElection;
   getElection: GetElection;

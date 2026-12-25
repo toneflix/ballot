@@ -11,6 +11,10 @@ export default [
   route('sign-out', 'routes/sign-out.tsx'),
   route('workspaces', 'routes/workspaces.tsx'),
   route('workspaces/new', 'routes/workspaces-new.tsx'),
+  route('system', 'routes/system/layout.tsx', [
+    index('routes/system/people.tsx'),
+    route('roles', 'routes/system/roles.tsx'),
+  ]),
   route('system/reset', 'routes/system-reset.tsx'),
   ...prefix('results/:election', [
     layout(publicPage('routes/results/layout.tsx'), [
@@ -35,6 +39,7 @@ export default [
       route('registry', 'routes/workspace/registry.tsx'),
       route('registry/imports/:import', 'routes/workspace/registry/import.tsx'),
       route('roles', 'routes/workspace/roles.tsx'),
+      route('roles/custom', 'routes/workspace/roles/custom.tsx'),
       route('audit', 'routes/workspace/audit.tsx'),
       route('settings', 'routes/workspace/settings.tsx'),
       route('settings/branding', 'routes/workspace/branding.tsx'),
