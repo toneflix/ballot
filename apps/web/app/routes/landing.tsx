@@ -10,8 +10,7 @@ export const meta: Route.MetaFunction = () => [
   { title: 'Toneflix Ballot · Secure elections everyone can trust' },
   {
     name: 'description',
-    content:
-      'Online voting for alumni groups, associations and clubs. Your vote stays secret, and anyone can check the count.',
+    content: 'Online voting for any group, big or small. Every vote stays secret, and anyone can check the count.',
   },
 ];
 
@@ -58,8 +57,8 @@ function Hero() {
           Secure elections everyone can trust.
         </h1>
         <p className="mt-6 mb-10 max-w-lg text-lg leading-relaxed text-graphite-300">
-          Toneflix Ballot is online voting for alumni groups, associations and clubs. Your vote stays secret, and anyone
-          can check the count.
+          Toneflix Ballot is online voting for any group, big or small. Every vote stays secret, and anyone can check
+          the count.
         </p>
         <ElectionFinder />
       </div>
