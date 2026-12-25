@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 import type { Route } from './+types/root';
 import { AuthCard } from './components/ui/auth-card';
-import { Logo } from './components/ui/logo';
+import { NavigationProgress } from './components/ui/navigation-progress';
+import { OpeningScreen } from './components/ui/opening-screen';
 
 export const meta: Route.MetaFunction = () => [
   { title: 'Toneflix Ballot' },
@@ -33,18 +34,15 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
-}
-
-export function HydrateFallback() {
   return (
-    <div className="grid min-h-dvh place-items-center">
-      <div className="animate-pulse">
-        <Logo tone="dark" />
-      </div>
-    </div>
+    <>
+      <NavigationProgress />
+      <Outlet />
+    </>
   );
 }
+
+export const HydrateFallback = OpeningScreen;
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;

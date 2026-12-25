@@ -76,7 +76,7 @@ function Waiting() {
       <Button
         variant="secondary"
         onClick={() => revalidator.revalidate()}
-        disabled={revalidator.state === 'loading'}
+        pending={revalidator.state === 'loading'}
         className={bigButtonClass}
       >
         {revalidator.state === 'loading' ? 'Checking…' : 'Check again'}

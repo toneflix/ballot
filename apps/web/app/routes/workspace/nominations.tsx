@@ -2,7 +2,7 @@ import type { Schemas } from '@ballot/api-client';
 import { useState } from 'react';
 import { Form, Link, useNavigation, useSearchParams } from 'react-router';
 import { Badge } from '../../components/ui/badge';
-import { Button } from '../../components/ui/button';
+import { Button, PlainButton } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { PageHeader } from '../../components/ui/page-header';
 import { api, errorMessage, expectData } from '../../lib/api';
@@ -142,13 +142,13 @@ function StatusCell({ nomination }: { nomination: Nomination }) {
         <input type="hidden" name="nomination" value={nomination.id} />
         <Badge tone="accent">Ready for review</Badge>
         <span className="flex gap-1 text-xs">
-          <button type="submit" name="intent" value="approve" className="text-accent-strong underline">
+          <PlainButton type="submit" name="intent" value="approve" className="text-accent-strong underline">
             Approve
-          </button>
+          </PlainButton>
           ·
-          <button type="submit" name="intent" value="reject" className="text-accent-strong underline">
+          <PlainButton type="submit" name="intent" value="reject" className="text-accent-strong underline">
             Reject
-          </button>
+          </PlainButton>
         </span>
       </Form>
     );
@@ -376,7 +376,7 @@ function CloseNominations() {
   return (
     <Form method="post" className="flex gap-2">
       <input type="hidden" name="intent" value="close" />
-      <Button variant="soft" onClick={() => setConfirming(false)}>
+      <Button type="button" variant="soft" onClick={() => setConfirming(false)}>
         Keep open
       </Button>
       <Button type="submit">Close and add approved nominees</Button>

@@ -1,5 +1,6 @@
 import { Form, redirect } from 'react-router';
 import { AuthCard } from '../components/ui/auth-card';
+import { PlainButton } from '../components/ui/button';
 import { api, expectData } from '../lib/api';
 import type { Route } from './+types/workspaces';
 
@@ -26,9 +27,9 @@ export default function Workspaces({ loaderData }: Route.ComponentProps) {
         you.
       </p>
       <Form method="post" action="/sign-out" className="mt-6">
-        <button type="submit" className="text-sm font-medium text-accent-strong hover:underline">
+        <PlainButton type="submit" className="text-sm font-medium text-accent-strong hover:underline">
           Sign out
-        </button>
+        </PlainButton>
       </Form>
     </AuthCard>
   );

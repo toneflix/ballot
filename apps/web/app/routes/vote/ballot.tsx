@@ -1,7 +1,6 @@
 import type { Schemas } from '@ballot/api-client';
 import { useState } from 'react';
 import { redirect, useFetcher } from 'react-router';
-
 import { Button } from '../../components/ui/button';
 import { ChoiceRow } from '../../components/voter/choice-row';
 import { bigButtonClass, VoterNotice, VoterScreen } from '../../components/voter/voter-screen';
@@ -152,7 +151,7 @@ export default function Ballot({ loaderData }: Route.ComponentProps) {
           <Button variant="soft" onClick={() => setReviewing(false)} className="h-13 rounded-2xl px-5">
             Change
           </Button>
-          <Button onClick={submit} disabled={sending} className="h-13 flex-1 rounded-2xl text-[15px]">
+          <Button onClick={submit} pending={sending} className="h-13 flex-1 rounded-2xl text-[15px]">
             {sending ? 'Casting…' : 'Cast my ballot'}
           </Button>
         </div>

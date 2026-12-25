@@ -4,12 +4,12 @@ import {
   type ClientLoaderFunctionArgs,
   type MetaFunction,
   NavLink,
-  Outlet,
   useLoaderData,
   useParams,
   useRevalidator,
 } from 'react-router';
 import { BrandedLayout } from '../../components/shell/branded-layout';
+import { PendingOutlet } from '../../components/shell/pending-outlet';
 import { Badge } from '../../components/ui/badge';
 import { api, expectPublic } from '../../lib/api';
 import { shortDate } from '../../lib/format';
@@ -123,9 +123,9 @@ export default function ResultsLayout() {
             key={tab.label}
             to={tab.to ? `${base}/${tab.to}` : base}
             end
-            className={({ isActive }) =>
+            className={({ isActive, isPending }) =>
               `flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-center text-[13px] font-medium ${
-                isActive ? 'bg-graphite-950 text-white' : 'text-muted hover:text-ink'
+                isActive ? 'bg-graphite-950 text-white' : isPending ? 'bg-canvas text-ink' : 'text-muted hover:text-ink'
               }`
             }
           >
@@ -133,7 +133,7 @@ export default function ResultsLayout() {
           </NavLink>
         ))}
       </nav>
-      <Outlet context={{ overview, results, live } satisfies ResultsContext} />
+      <PendingOutlet scope="tab" context={{ overview, results, live } satisfies ResultsContext} />
     </BrandedLayout>
   );
 }

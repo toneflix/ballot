@@ -125,7 +125,7 @@ function ChainCheck({ workspaceId }: { workspaceId: string }) {
             Broken
           </Badge>
         )}
-        <Button variant="secondary" onClick={run} disabled={state.kind === 'running'}>
+        <Button variant="secondary" onClick={run} pending={state.kind === 'running'}>
           {state.kind === 'running' ? 'Checking…' : 'Verify chain'}
         </Button>
       </div>

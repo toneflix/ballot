@@ -5,6 +5,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { EmptyState } from '../../components/ui/empty-state';
+import { Spinner } from '../../components/ui/spinner';
 import { api } from '../../lib/api';
 import { shortHash } from '../../lib/format';
 import { CHECKS, type CheckName, type CheckState, ResultVerifier } from '../../lib/result-verifier';
@@ -29,9 +30,8 @@ export async function load(client: ApiClient, electionId: string, request: Reque
 export const clientLoader = ({ params, request }: ClientLoaderFunctionArgs) =>
   load(api, params.election ?? '', request);
 
-const MARKS: Record<CheckState, string> = {
+const MARKS: Record<Exclude<CheckState, 'running'>, string> = {
   waiting: '○',
-  running: '…',
   passed: '✓',
   failed: '✕',
 };
@@ -62,7 +62,7 @@ function VerifyPanel({ electionId, publicKey }: { electionId: string; publicKey:
             server uses. Nothing is sent back.
           </p>
         </div>
-        <Button onClick={run} disabled={outcome === 'running'}>
+        <Button onClick={run} pending={outcome === 'running'}>
           {outcome === 'running' ? 'Checking…' : 'Verify in my browser'}
         </Button>
       </div>
@@ -76,7 +76,9 @@ function VerifyPanel({ electionId, publicKey }: { electionId: string; publicKey:
                 key={check.name}
                 className={`flex gap-2.5 ${state === 'failed' ? 'text-warn-fg' : state === 'passed' ? '' : 'text-muted'}`}
               >
-                <span className="w-4 text-center font-semibold">{MARKS[state]}</span>
+                <span className="w-4 text-center font-semibold">
+                  {state === 'running' ? <Spinner className="inline size-3" /> : MARKS[state]}
+                </span>
                 {check.label}
               </li>
             );
