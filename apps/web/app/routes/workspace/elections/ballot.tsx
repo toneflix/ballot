@@ -1,5 +1,6 @@
 import type { Schemas } from '@ballot/api-client';
 import { Form, Link, useNavigation } from 'react-router';
+import { ElectionStages } from '../../../components/elections/election-stages';
 import { Avatar } from '../../../components/ui/avatar';
 import { Badge } from '../../../components/ui/badge';
 import { Button, PlainButton } from '../../../components/ui/button';
@@ -17,12 +18,15 @@ const ROLES_PAGE = 100;
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const path = { election: params.election };
-  const [ballot, roles] = await Promise.all([
+  const [ballot, roles, stages] = await Promise.all([
     api.GET('/elections/{election}/ballot', { params: { path } }).then(expectData),
     api.GET('/elections/{election}/roles', { params: { path, query: { limit: ROLES_PAGE } } }).then(expectData),
+    api
+      .GET('/elections/{election}/stages', { params: { path } })
+      .then((result) => (result.response.status === 403 ? { stages: [] } : expectData(result))),
   ]);
 
-  return { offices: ballot.offices, roles: roles.items };
+  return { offices: ballot.offices, roles: roles.items, stages: stages.stages };
 }
 
 export async function clientAction({ params, request }: Route.ClientActionArgs) {
@@ -37,6 +41,11 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
 
   const result = await (async () => {
     switch (intent) {
+      case 'open_stage':
+        return api.POST('/elections/{election}/stages', {
+          params: { path: { election: params.election } },
+          body: { stage: String(form.get('stage')) as Schemas['ElectionStage'] },
+        });
       case 'add_office':
         return api.POST('/elections/{election}/offices', {
           params: { path: { election: params.election } },
@@ -166,7 +175,7 @@ function OfficeCard({
 }
 
 export default function BallotEditor({ loaderData, actionData }: Route.ComponentProps) {
-  const { offices, roles } = loaderData;
+  const { offices, roles, stages } = loaderData;
   const { view, workspace } = useElection();
   const busy = useNavigation().state === 'submitting';
   const editable = view.permissions.includes('edit_ballot') && view.rules.ballot_editable;
@@ -177,6 +186,11 @@ export default function BallotEditor({ loaderData, actionData }: Route.Component
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      {stages.length > 0 && (
+        <div className="lg:col-span-2">
+          <ElectionStages election={view.election} stages={stages} base={base} error={errorFor('open_stage')} />
+        </div>
+      )}
       <div>
         {!view.rules.ballot_editable && (
           <div className="mb-4">
