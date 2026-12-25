@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Form, Link, redirect, useNavigation, useSearchParams } from 'react-router';
-import { Button } from '../../components/ui/button';
+import { Button, PlainButton } from '../../components/ui/button';
 import { CodeInput } from '../../components/voter/code-input';
 import { bigButtonClass, VoterNotice, VoterScreen } from '../../components/voter/voter-screen';
 import { api, errorMessage, expectData } from '../../lib/api';
@@ -87,9 +87,9 @@ function Alternative({ option }: { option: SentCode['alternatives'][number] }) {
     <Form method="post">
       <input type="hidden" name="intent" value="resend" />
       <input type="hidden" name="channel" value={option.channel ?? ''} />
-      <button type="submit" className="text-left text-sm font-medium text-accent-strong hover:underline">
+      <PlainButton type="submit" className="text-left text-sm font-medium text-accent-strong hover:underline">
         Send to my {option.channel === 'sms' ? 'phone' : 'email'} on file ({option.sent_to})
-      </button>
+      </PlainButton>
     </Form>
   );
 }
@@ -145,9 +145,9 @@ function ResendOptions({ sent, electionId, idReview }: { sent: SentCode; electio
       ) : (
         <Form method="post">
           <input type="hidden" name="intent" value="resend" />
-          <button type="submit" className="text-sm font-medium text-accent-strong hover:underline">
+          <PlainButton type="submit" className="text-sm font-medium text-accent-strong hover:underline">
             Resend my code
-          </button>
+          </PlainButton>
         </Form>
       )}
       {sent.alternatives.map((option) => (

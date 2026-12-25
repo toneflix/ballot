@@ -1,4 +1,5 @@
-import { Link, Outlet } from 'react-router';
+import { Link } from 'react-router';
+import { PendingOutlet } from '../../../components/shell/pending-outlet';
 import { MockBadge, StatusBadge } from '../../../components/ui/badge';
 import { PageHeader } from '../../../components/ui/page-header';
 import { Tabs } from '../../../components/ui/tabs';
@@ -70,7 +71,7 @@ export default function ElectionLayout({ loaderData }: Route.ComponentProps) {
         }
       />
       <Tabs items={tabs} />
-      <Outlet context={context} />
+      <PendingOutlet scope="tab" context={context} />
     </>
   );
 }

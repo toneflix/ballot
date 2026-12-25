@@ -30,6 +30,33 @@
 
   --shadow-card: 0 1px 2px rgb(21 21 21 / 0.04), 0 6px 20px rgb(21 21 21 / 0.05);
   --shadow-button: 0 1px 2px rgb(201 66 16 / 0.25), 0 4px 12px rgb(240 96 43 / 0.25);
+
+  --animate-progress-creep: progress-creep 10s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+  --animate-progress-finish: progress-finish 0.35s ease-out forwards;
+
+  @keyframes progress-creep {
+    from {
+      transform: scaleX(0.08);
+    }
+    to {
+      transform: scaleX(0.92);
+    }
+  }
+
+  @keyframes progress-finish {
+    from {
+      transform: scaleX(0.7);
+      opacity: 1;
+    }
+    60% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
 }
 
 html {

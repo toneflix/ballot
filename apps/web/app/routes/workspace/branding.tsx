@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { Form, useNavigation } from 'react-router';
 import { BrandedLayout, WorkspaceLogo } from '../../components/shell/branded-layout';
 import { Notice } from '../../components/ui/auth-card';
-import { Button } from '../../components/ui/button';
+import { Button, PlainButton } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { PageHeader } from '../../components/ui/page-header';
+import { Spinner } from '../../components/ui/spinner';
 import { api, expectData } from '../../lib/api';
 import { workspaceViews } from '../../lib/workspace';
 import type { Route } from './+types/branding';
@@ -102,7 +103,9 @@ function VoterPreview({ branding }: { branding: Schemas['Branding'] }) {
 
 export default function BrandingSettings({ loaderData, actionData }: Route.ComponentProps) {
   const { branding, schemes, canEdit } = loaderData;
-  const busy = useNavigation().state !== 'idle';
+  const navigation = useNavigation();
+  const busy = navigation.state !== 'idle';
+  const uploading = navigation.formData?.get('intent') === 'upload';
   const custom = branding.color_scheme.startsWith('#');
   const [accent, setAccent] = useState(custom ? branding.color_scheme : branding.palette.accent);
 
@@ -126,9 +129,10 @@ export default function BrandingSettings({ loaderData, actionData }: Route.Compo
                 <Form method="post" encType="multipart/form-data">
                   <input type="hidden" name="intent" value="upload" />
                   <label
-                    className={`inline-flex h-10 cursor-pointer items-center rounded-xl bg-graphite-950 px-4 text-sm font-semibold text-white ${canEdit ? '' : 'pointer-events-none opacity-60'}`}
+                    className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-graphite-950 px-4 text-sm font-semibold text-white ${canEdit ? '' : 'pointer-events-none opacity-60'}`}
                   >
-                    Upload logo
+                    {uploading && <Spinner />}
+                    {uploading ? 'Uploading…' : 'Upload logo'}
                     <input
                       type="file"
                       name="logo"
@@ -168,7 +172,7 @@ export default function BrandingSettings({ loaderData, actionData }: Route.Compo
                 const selected = scheme.value === branding.color_scheme;
 
                 return (
-                  <button
+                  <PlainButton
                     key={scheme.value}
                     type="submit"
                     name="color_scheme"
@@ -181,7 +185,7 @@ export default function BrandingSettings({ loaderData, actionData }: Route.Compo
                   >
                     <Swatches palette={scheme.palette} />
                     {scheme.label}
-                  </button>
+                  </PlainButton>
                 );
               })}
             </Form>

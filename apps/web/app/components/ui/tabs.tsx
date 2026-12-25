@@ -8,9 +8,13 @@ export function Tabs({ items }: { items: Array<{ label: string; to: string; end?
           key={item.to}
           to={item.to}
           end={item.end}
-          className={({ isActive }) =>
+          className={({ isActive, isPending }) =>
             `shrink-0 rounded-lg px-3 py-1.5 text-[13px] transition-colors ${
-              isActive ? 'bg-canvas font-medium text-ink' : 'text-muted hover:text-ink'
+              isActive
+                ? 'bg-canvas font-medium text-ink'
+                : isPending
+                  ? 'bg-canvas/60 text-ink'
+                  : 'text-muted hover:text-ink'
             }`
           }
         >

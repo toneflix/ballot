@@ -2,6 +2,7 @@ import type { Schemas } from '@ballot/api-client';
 import { useEffect, useRef, useState } from 'react';
 import { Form, redirect, useNavigation } from 'react-router';
 import { Button } from '../../components/ui/button';
+import { Spinner } from '../../components/ui/spinner';
 import { HumanCheck, humanCheckEnabled, useRetryKey } from '../../components/voter/human-check';
 import {
   bigButtonClass,
@@ -69,6 +70,7 @@ export async function clientAction({ params, request }: Route.ClientActionArgs) 
  */
 function useNomineeSearch(electionId: string, query: string, takeToken: () => string | undefined | false) {
   const [matches, setMatches] = useState<Match[]>([]);
+  const [searching, setSearching] = useState(false);
   const take = useRef(takeToken);
   take.current = takeToken;
 
@@ -86,13 +88,17 @@ function useNomineeSearch(electionId: string, query: string, takeToken: () => st
         return;
       }
 
-      const { data } = await api.GET('/public/elections/{election}/nominees', {
-        params: {
-          path: { election: electionId },
-          query: { q: query, ...(token ? { turnstile_token: token } : {}) },
-        },
-      });
+      setSearching(true);
+      const { data } = await api
+        .GET('/public/elections/{election}/nominees', {
+          params: {
+            path: { election: electionId },
+            query: { q: query, ...(token ? { turnstile_token: token } : {}) },
+          },
+        })
+        .catch(() => ({ data: undefined }));
       if (active) {
+        setSearching(false);
         setMatches(data?.items ?? []);
       }
     }, SEARCH_DELAY_MS);
@@ -100,10 +106,11 @@ function useNomineeSearch(electionId: string, query: string, takeToken: () => st
     return () => {
       active = false;
       clearTimeout(timer);
+      setSearching(false);
     };
   }, [electionId, query]);
 
-  return matches;
+  return { matches, searching };
 }
 
 function OfficeChips({ offices }: { offices: { id: string; title: string }[] }) {
@@ -134,7 +141,7 @@ function OfficeChips({ offices }: { offices: { id: string; title: string }[] }) 
 function NomineePicker({ electionId, takeToken }: { electionId: string; takeToken: () => string | undefined | false }) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Match | null>(null);
-  const matches = useNomineeSearch(electionId, picked ? '' : query, takeToken);
+  const { matches, searching } = useNomineeSearch(electionId, picked ? '' : query, takeToken);
 
   return (
     <VoterField label="Nominee">
@@ -149,6 +156,12 @@ function NomineePicker({ electionId, takeToken }: { electionId: string; takeToke
         autoComplete="off"
         className={inputClass}
       />
+      {searching && (
+        <span role="status" className="flex items-center gap-2 text-xs font-normal text-muted">
+          <Spinner className="size-3" />
+          Searching the voter list…
+        </span>
+      )}
       {!picked && matches.length > 0 && (
         <ul className="overflow-hidden rounded-xl bg-white font-normal shadow-card">
           {matches.map((match) => (
